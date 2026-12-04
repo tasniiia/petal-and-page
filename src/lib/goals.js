@@ -40,6 +40,12 @@ export function getPeriodBounds(period, referenceDate = new Date()) {
   return { start: null, end: null, key: 'all' };
 }
 
+/** The book's place in its series, from a Goodreads title like "Dune (Dune, #1)". 0 when it isn't numbered. */
+export function seriesNumber(title) {
+  const m = /\([^()]*?,?\s*#\s*(\d+(?:\.\d+)?)[^()]*\)/.exec(String(title || ''));
+  return m ? Number(m[1]) : 0;
+}
+
 function inRange(date, start, end) {
   if (!date) return false;
   if (start && date < start) return false;
@@ -58,12 +64,21 @@ export function periodLabel(period) {
   return PERIOD_LABELS[period] || period;
 }
 
+// The cut-offs behind the newer goals. Everything is counted from your own export.
+export const SLOW_BURN_PAGES = 500;
+export const CLASSIC_BEFORE = 1950;
+export const BACKLOG_DAYS = 365;
+
 const GOAL_TYPE_LABELS = {
   books: 'books read',
   pages: 'pages read',
   authors: 'new authors',
-  genres: 'genres explored',
   vocab: 'words logged',
+  slowburn: `slow burns (${SLOW_BURN_PAGES}+ pages)`,
+  classics: `classics (published before ${CLASSIC_BEFORE})`,
+  decades: 'decades of publication',
+  sequels: 'sequels (books #2 and up in a series)',
+  backlog: `backlog books (on your list ${BACKLOG_DAYS / 365}+ year)`,
 };
 
 export function goalTypeLabel(type) {
@@ -105,47 +120,54 @@ export function computeLocalGoalProgress(goal, library, vocabEntries) {
   if (goal.type === 'authors') {
     const periodBooks = library.read.filter((b) => inRange(b.dateRead, start, end));
     const priorAuthors = new Set(
-      library.read.filter((b) => b.dateRead && (!start || b.dateRead < start)).map((b) => b.author)
+      library.read.filter((b) => b.dateRead && start && b.dateRead < start).map((b) => b.author)
     );
     const newAuthors = [...new Set(periodBooks.filter((b) => !priorAuthors.has(b.author)).map((b) => b.author))];
     return { current: newAuthors.length, target: goal.target, items: newAuthors };
   }
 
-  return null; // 'genres' needs async data — see computeGenreGoalProgress
-}
+  if (goal.type === 'slowburn') {
+    const hits = library.read.filter((b) => inRange(b.dateRead, start, end) && (b.pages || 0) >= SLOW_BURN_PAGES);
+    return { current: hits.length, target: goal.target, items: hits.map((b) => `${b.title} (${b.pages}pg)`) };
+  }
 
-/**
- * Genre diversity within the period — see the chat note on why this
- * measures "how many different genres this period" rather than "genres
- * truly new to you," which would need a much larger fetch across your
- * entire reading history just to establish a baseline.
- *
- * Takes pre-fetched genre data (a Map of "title::author" -> genre Set) so
- * the actual network layer stays in the component, same split used for
- * the Genre Dialect card.
- */
-export function computeGenreGoalProgress(goal, library, genreByBook) {
-  const { start, end } = getPeriodBounds(goal.period);
-  const periodBooks = library.read.filter((b) => inRange(b.dateRead, start, end));
+  if (goal.type === 'classics') {
+    const hits = library.read.filter(
+      (b) => inRange(b.dateRead, start, end) && b.originalPublicationYear && b.originalPublicationYear < CLASSIC_BEFORE
+    );
+    return { current: hits.length, target: goal.target, items: hits.map((b) => `${b.title} (${b.originalPublicationYear})`) };
+  }
 
-  const genres = new Set();
-  periodBooks.forEach((book) => {
-    const key = `${book.title}::${book.author}`;
-    const bookGenres = genreByBook.get(key);
-    const topGenre = bookGenres && bookGenres.size ? [...bookGenres][0] : null;
-    if (topGenre) genres.add(topGenre);
-  });
+  if (goal.type === 'decades') {
+    const byDecade = new Map();
+    library.read
+      .filter((b) => inRange(b.dateRead, start, end) && b.originalPublicationYear)
+      .forEach((b) => {
+        const d = Math.floor(b.originalPublicationYear / 10) * 10;
+        if (!byDecade.has(d)) byDecade.set(d, []);
+        byDecade.get(d).push(b);
+      });
+    const decades = [...byDecade.keys()].sort((x, y) => x - y);
+    return { current: decades.length, target: goal.target, items: decades.map((d) => `${d}s (${byDecade.get(d).length})`) };
+  }
 
-  return { current: genres.size, target: goal.target, items: [...genres] };
-}
+  if (goal.type === 'sequels') {
+    const hits = library.read.filter((b) => inRange(b.dateRead, start, end) && seriesNumber(b.title) > 1);
+    return { current: hits.length, target: goal.target, items: hits.map((b) => b.title) };
+  }
 
-/**
- * Returns the unique read-shelf books from the CURRENT period only — for
- * a targeted genre fetch, not the whole read shelf.
- */
-export function booksNeedingGenreForGoal(goal, library) {
-  const { start, end } = getPeriodBounds(goal.period);
-  return library.read.filter((b) => inRange(b.dateRead, start, end));
+  if (goal.type === 'backlog') {
+    const hits = library.read.filter(
+      (b) => inRange(b.dateRead, start, end) && b.dateAdded && (b.dateRead - b.dateAdded) / 86400000 >= BACKLOG_DAYS
+    );
+    return {
+      current: hits.length,
+      target: goal.target,
+      items: hits.map((b) => `${b.title} (waited ${Math.round(((b.dateRead - b.dateAdded) / 86400000 / 365) * 10) / 10} yrs)`),
+    };
+  }
+
+  return null;
 }
 
 /**

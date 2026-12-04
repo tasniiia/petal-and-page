@@ -1,6 +1,17 @@
-import { useMemo } from 'react';
-import { GENRE_BY_ID } from '../lib/genres';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Sprout, X } from 'lucide-react';
 import { Tappable, bloomDelay, plural } from './parts';
+import { FlowerIcon } from './FlowerDefs';
+
+// In the shelf grid the whole bouquet is one tap target; inside the book list each flower is tappable.
+function Pick({ plain, label, onPick, children, ...rest }) {
+  if (plain) return <g {...rest}>{children}</g>;
+  return (
+    <Tappable label={label} onPick={onPick} {...rest}>
+      {children}
+    </Tappable>
+  );
+}
 
 const SEASONS = ['Winter', 'Spring', 'Summer', 'Autumn'];
 
@@ -92,16 +103,14 @@ const TIES = ['#8A6A45', '#B38B54', '#D98B96', '#8FB09A', '#C9775B', '#E3D3A2', 
 /** Everything that varies from one bunch to the next, from the season's name. */
 function look(k) {
   const r = (x) => hash(`${k}:${x}`);
-  const style = Math.floor(r('w') * 5); // 0 kraft cone, 1 tissue, 2 newsprint, 3 sleeve, 4 bare stems
-  const tw = 42 + r('tw') * 18;
+  const style = [0, 1, 2, 0, 1, 4][Math.floor(r('w') * 6)]; // 0 kraft paper, 1 tissue, 2 newsprint, 4 bare stems
   return {
     r,
     style,
-    tw: style === 3 ? tw * 0.78 : tw,
-    bw: style === 3 ? tw * 0.66 : 14 + r('bw') * 16,
-    top: 138 + r('top') * 16,
+    W: 48 + r('tw') * 16, // half-width of the paper where it opens out
+    top: 100 + r('top') * 12, // where the paper's top edge sits
     tilt: (r('tilt') - 0.5) * 13,
-    tie: 170 + r('tie') * 16,
+    tie: style === 4 ? 176 + r('tie') * 8 : 194 + r('tie') * 8, // where the bunch is gathered and tied
     bow: pick(['bow', 'knot', 'band', 'bow'], r('bow')),
     tieCol: pick(TIES, r('tc')),
     mirror: r('m') > 0.5,
@@ -109,95 +118,166 @@ function look(k) {
   };
 }
 
+// One sheet of paper gathered at the tie and flaring out to a soft, uneven top edge.
+function sheet({ G, W, topY, dip, skew }) {
+  const h = G - topY;
+  const lx = 100 - W;
+  const rx = 100 + W;
+  return (
+    `M100 ${G} C${100 - W * 0.22} ${G - h * 0.32} ${lx + W * 0.04} ${topY + h * 0.3} ${lx} ${topY + skew} ` +
+    `Q${100 - W * 0.5} ${topY - 7 + dip} 100 ${topY + 2} Q${100 + W * 0.5} ${topY + 9 - dip} ${rx} ${topY - skew} ` +
+    `C${rx - W * 0.04} ${topY + h * 0.3} ${100 + W * 0.22} ${G - h * 0.32} 100 ${G}Z`
+  );
+}
+
 function Wrap({ P }) {
-  const { style, tw, bw, top, tie, bow, tieCol, mirror, paper } = P;
-  const bot = 236;
-  const y0 = top + 8;
-  const hw = (y) => tw + (bw - tw) * ((y - y0) / (bot - y0));
+  const { style, W, top, tie, bow, tieCol, mirror, paper } = P;
   const sd = mirror ? -1 : 1;
   const ribbon = tieCol !== TIES[0] && tieCol !== TIES[1];
-  const tiePath = `M${100 - hw(tie) + 1} ${tie} Q100 ${tie + 11 * sd * 0.5 + 5} ${100 + hw(tie) - 1} ${tie}`;
+  const bare = style === 4;
+  const pal = [
+    ['#B48E5A', '#CDAA76', '#E0C494', '#8F6D3F'], // kraft
+    null, // tissue (tinted below)
+    ['#CBC4B4', '#E1DBCC', '#EFEBDF', '#9C9585'], // newsprint
+    null,
+  ];
+  let c = pal[style];
+  if (style === 1) {
+    const t = [['#E9B9B6', '#F4D3D0', '#FBE6E3'], ['#BCD1BC', '#D5E4D3', '#E8F1E5'], ['#EAD39A', '#F3E4BC', '#FAF0D6'], ['#C9BEDB', '#DDD5E8', '#EEE9F4']][Math.floor(paper * 4)];
+    c = [...t, '#00000030'];
+  }
+  const op = style === 1 ? [0.95, 0.92, 0.9] : [1, 1, 1];
   let body = null;
-  if (style === 0 || style === 3) {
-    const base = style === 3 ? ['#C9A878', '#D2B484', '#BF9D6C'][Math.floor(paper * 3)] : ['#D9BC8E', '#D4B386', '#DCC196'][Math.floor(paper * 3)];
-    const fy = y0 + (bot - y0) * (0.6 + paper * 0.2);
-    body = (
-      <>
-        <path d={`M${100 - tw + 6} ${top} L${100 + tw - 6} ${top} L${100 + tw} ${y0 + 4} L${100 - tw} ${y0 + 4}Z`} fill="#BD9A68" transform={`rotate(${(paper - 0.5) * 3} 100 ${top})`} />
-        <path d={`M${100 - tw} ${y0} L${100 + tw} ${y0} L${100 + bw} ${bot} L${100 - bw} ${bot}Z`} fill={base} />
-        <path d={`M${100 - sd * tw} ${y0} L${100 + sd * 4} ${fy} L${100 - sd * bw} ${bot}Z`} fill="#EAD5AE" opacity=".7" />
-        <path d={`M${100 + sd * tw} ${y0} L${100 + sd * 4} ${fy} L${100 + sd * bw} ${bot}Z`} fill="#C3A06D" opacity=".5" />
-        {style === 3 && <path d={`M${100 - tw} ${y0} L${100 + tw} ${y0} L${100 + tw - 2} ${y0 + 14} L${100 - tw + 2} ${y0 + 14}Z`} fill="#E3C99B" opacity=".8" />}
-      </>
-    );
-  } else if (style === 1) {
-    const tint = ['#F7EFE6', '#F4D9D6', '#DEE8DA', '#F2E4C8'][Math.floor(paper * 4)];
-    let wave = `M${100 - tw - 3} ${y0 + 6}`;
-    const n = 7;
-    for (let i = 0; i < n; i++) wave += ` q${(tw * 2 + 6) / n / 2} ${i % 2 ? 8 : -10} ${(tw * 2 + 6) / n} ${(i % 3) - 1}`;
-    wave += ` L${100 + bw} ${bot} L${100 - bw} ${bot}Z`;
-    body = (
-      <>
-        <path d={`M${100 - tw + 8} ${top + 2} L${100 + tw - 4} ${top - 2} L${100 + tw} ${y0 + 6} L${100 - tw} ${y0 + 6}Z`} fill="#E6DACB" />
-        <path d={wave} fill={tint} />
-        <path d={`M${100 - sd * tw} ${y0 + 4} L${100 + sd * 8} ${y0 + (bot - y0) * 0.66} L${100 - sd * bw} ${bot}Z`} fill="#fff" opacity=".45" />
-        <path d={`M${100 + sd * tw} ${y0 + 4} L${100 + sd * 8} ${y0 + (bot - y0) * 0.66} L${100 + sd * bw} ${bot}Z`} fill="#000" opacity=".05" />
-      </>
-    );
-  } else if (style === 2) {
-    const lines = [];
-    for (let y = y0 + 12, i = 0; y < bot - 6; y += 8.5, i++) {
-      const h = hw(y) - 5;
-      lines.push(<path key={i} d={`M${100 - h} ${y} L${100 + h} ${y}`} stroke="#A9A395" strokeWidth="1.5" strokeDasharray={['7 2 12 3', '12 3 5 2', '4 2 9 2 6 3'][i % 3]} opacity=".65" />);
+  if (!bare) {
+    const back = sheet({ G: tie, W: W + 7, topY: top - 5, dip: 3, skew: 2 });
+    const mid = sheet({ G: tie, W: W + 1, topY: top + 1, dip: -2, skew: -3 });
+    const front = sheet({ G: tie, W: W - 5, topY: top + 8, dip: 2, skew: 1 });
+    const pleats = [-0.62, -0.28, 0.12, 0.5].map((f, i) => {
+      const tx = 100 + (W - 5) * f;
+      return (
+        <g key={i}>
+          <path d={`M100 ${tie - 2} Q${100 + (tx - 100) * 0.35} ${(tie + top) / 2 + 6} ${tx} ${top + 12 + (i % 2) * 3}`} stroke={c[3]} strokeWidth="1" fill="none" opacity=".35" strokeLinecap="round" />
+          <path d={`M${100 + sd * 2} ${tie - 6} Q${100 + (tx - 100) * 0.4 + 3} ${(tie + top) / 2 + 4} ${tx + 3} ${top + 15}`} stroke="#fff" strokeWidth="1.4" fill="none" opacity=".35" strokeLinecap="round" />
+        </g>
+      );
+    });
+    const print = [];
+    if (style === 2) {
+      for (let y = top + 22, i = 0; y < tie - 14; y += 8, i++) {
+        const w = ((W - 8) * (tie - y)) / (tie - top) * 0.85;
+        print.push(<path key={i} d={`M${100 - w} ${y} L${100 + w} ${y}`} stroke="#7F7A6C" strokeWidth="1.4" strokeDasharray={['6 2 11 3', '11 3 4 2', '4 2 8 2 5 3'][i % 3]} opacity=".4" />);
+      }
     }
     body = (
       <>
-        <path d={`M${100 - tw + 5} ${top + 2} L${100 + tw - 5} ${top} L${100 + tw} ${y0 + 4} L${100 - tw} ${y0 + 4}Z`} fill="#D9D3C5" />
-        <path d={`M${100 - tw} ${y0} L${100 + tw} ${y0} L${100 + bw} ${bot} L${100 - bw} ${bot}Z`} fill="#EAE5D8" />
-        {lines}
-        <path d={`M${100 + sd * tw} ${y0} L${100 + sd * 4} ${y0 + (bot - y0) * 0.7} L${100 + sd * bw} ${bot}Z`} fill="#000" opacity=".06" />
+        <path d={back} fill={c[0]} opacity={op[0]} transform={`rotate(${-12 * sd} 100 ${tie})`} />
+        <path d={mid} fill={c[1]} opacity={op[1]} transform={`rotate(${10 * sd} 100 ${tie})`} />
+        <path d={front} fill={c[2]} opacity={op[2]} />
+        {print}
+        {pleats}
       </>
     );
   }
-  // hand-tied with no paper: the stems just fan out below the tie
-  const bare = style === 4;
+  const col = ribbon ? tieCol : TWINE[Math.floor(paper * TWINE.length)];
+  const y = tie;
+  // paper crinkles where the sheets are gathered into the tie
+  const crinkles = bare ? null : [-9, -4.5, 0, 4.5, 9].map((dx, i) => (
+    <path key={i} d={`M${100 + dx * 0.5} ${y - 1} Q${100 + dx * 0.9} ${y - 7} ${100 + dx * 1.5} ${y - 13 - (i % 2) * 3}`} stroke={c ? c[3] : '#0004'} strokeWidth=".9" fill="none" strokeLinecap="round" opacity=".45" />
+  ));
   return (
     <g pointerEvents="none">
       {bare &&
         [-12, -6, -1, 5, 11, 15].map((dx, i) => (
-          <path key={i} d={`M${100 + dx * 0.15} ${tie} L${100 + dx} ${240 + ((i * 7) % 9)}`} stroke={i % 2 ? '#4A8A5C' : '#5C9468'} strokeWidth="2.6" strokeLinecap="round" />
+          <path key={i} d={`M${100 + dx * 0.15} ${tie - 6} L${100 + dx} ${242 + ((i * 7) % 9)}`} stroke={i % 2 ? '#4A8A5C' : '#5C9468'} strokeWidth="2.6" strokeLinecap="round" />
         ))}
-      {!bare && body}
-      {bare ? (
+      {body}
+      {crinkles}
+      {ribbon ? <RibbonTie y={y} col={col} sd={sd} bow={bow === 'knot' ? 'knot' : 'bow'} /> : <TwineTie y={y} col={col} sd={sd} bow={bow} />}
+    </g>
+  );
+}
+
+const TWINE = ['#A67C4E', '#B8905C', '#8E6B42', '#C2A06A'];
+
+function shade(hex, amt) {
+  const n = parseInt(hex.slice(1), 16);
+  const f = (v) => Math.max(0, Math.min(255, Math.round(v + amt)));
+  return `#${[(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => f(v).toString(16).padStart(2, '0')).join('')}`;
+}
+
+/** A satin ribbon: a snug band, a knot, two teardrop loops and two forked tails. */
+function RibbonTie({ y, col, sd, bow }) {
+  const dark = shade(col, -38);
+  const light = shade(col, 40);
+  const loop = (m) => `M100 ${y + 1} C${100 + m * 9} ${y - 13} ${100 + m * 21} ${y - 11} ${100 + m * 20} ${y + 1} C${100 + m * 19} ${y + 10} ${100 + m * 9} ${y + 8} 100 ${y + 1}Z`;
+  const tail = (m, len) => `M${100 + m * 1.5} ${y + 3} L${100 + m * (3 + len * 0.45)} ${y + len} L${100 + m * (3 + len * 0.45 - 4.5)} ${y + len - 3} L${100 + m * (3 + len * 0.45 - 6)} ${y + len + 3} L${100 + m * 0.5} ${y + 5}Z`;
+  return (
+    <g transform={`translate(${sd * 1.5} 0)`}>
+      <path d={`M${100 - 9} ${y} Q100 ${y + 4} ${100 + 9} ${y}`} stroke={col} strokeWidth="5" strokeLinecap="round" fill="none" />
+      <path d={`M${100 - 9} ${y - 1.4} Q100 ${y + 2.6} ${100 + 9} ${y - 1.4}`} stroke={light} strokeWidth="1" strokeLinecap="round" fill="none" opacity=".7" />
+      {bow === 'bow' && (
         <>
-          <path d={`M${100 - 9} ${tie} Q100 ${tie + 5} ${100 + 9} ${tie}`} stroke={ribbon ? tieCol : '#C9A86A'} strokeWidth="5" strokeLinecap="round" fill="none" />
-          <path d={`M${100 - 8} ${tie + 4} Q100 ${tie + 9} ${100 + 8} ${tie + 4}`} stroke={ribbon ? tieCol : '#B38B54'} strokeWidth="2.6" strokeLinecap="round" fill="none" />
+          <path d={tail(-1, 22)} fill={col} stroke={dark} strokeWidth=".6" strokeLinejoin="round" />
+          <path d={tail(1, 19)} fill={col} stroke={dark} strokeWidth=".6" strokeLinejoin="round" />
+          <path d={loop(-1)} fill={col} stroke={dark} strokeWidth=".7" strokeLinejoin="round" />
+          <path d={loop(1)} fill={col} stroke={dark} strokeWidth=".7" strokeLinejoin="round" />
+          <path d={`M${100 - 6} ${y - 1} C${100 - 11} ${y - 7} ${100 - 15} ${y - 6} ${100 - 15} ${y}`} stroke={light} strokeWidth="1.2" fill="none" strokeLinecap="round" opacity=".8" />
+          <path d={`M${100 + 6} ${y - 1} C${100 + 11} ${y - 7} ${100 + 15} ${y - 6} ${100 + 15} ${y}`} stroke={light} strokeWidth="1.2" fill="none" strokeLinecap="round" opacity=".8" />
         </>
-      ) : (
+      )}
+      {bow === 'knot' && (
         <>
-          <path d={tiePath} stroke={tieCol} strokeWidth={ribbon ? 4.4 : 3.2} fill="none" strokeLinecap="round" />
-          {!ribbon && <path d={tiePath} stroke="#C9A878" strokeWidth="1" fill="none" strokeDasharray="2 3" />}
+          <path d={tail(-1, 17)} fill={col} stroke={dark} strokeWidth=".6" strokeLinejoin="round" />
+          <path d={tail(1, 14)} fill={col} stroke={dark} strokeWidth=".6" strokeLinejoin="round" />
         </>
       )}
-      {(bow === 'bow' || bare) && (
-        <g transform={`translate(${sd * 3} 0)`}>
-          <path d={`M100 ${tie + 7} C82 ${tie - 8} 78 ${tie + 14} 98 ${tie + 9}Z M100 ${tie + 7} C118 ${tie - 8} 122 ${tie + 14} 102 ${tie + 9}Z`} fill={tieCol} />
-          <path d={`M99 ${tie + 9} L${92 - sd * 2} ${tie + 28} M101 ${tie + 9} L${109 + sd * 2} ${tie + 26}`} stroke={tieCol} strokeWidth="2.4" strokeLinecap="round" />
-          <circle cx="100" cy={tie + 8} r="2.6" fill={tieCol} stroke="#00000022" strokeWidth=".6" />
-        </g>
+      <rect x="96.5" y={y - 3} width="7" height="7" rx="2.6" fill={col} stroke={dark} strokeWidth=".7" />
+      <path d={`M98 ${y - 1.2} Q100 ${y - 2.2} 102 ${y - 1.2}`} stroke={light} strokeWidth=".9" fill="none" strokeLinecap="round" />
+    </g>
+  );
+}
+
+/** Natural jute twine: two wraps with a twisted look, tied in a loose bow with frayed ends. */
+function TwineTie({ y, col, sd, bow }) {
+  const dark = shade(col, -30);
+  const light = shade(col, 36);
+  const strand = (d, w = 2.2) => (
+    <>
+      <path d={d} stroke={col} strokeWidth={w} fill="none" strokeLinecap="round" />
+      <path d={d} stroke={light} strokeWidth={w * 0.45} fill="none" strokeLinecap="round" strokeDasharray="1.6 1.8" opacity=".85" />
+    </>
+  );
+  const loopL = `M100 ${y + 1} C${100 - 8} ${y - 12} ${100 - 21} ${y - 9} ${100 - 19} ${y + 1} C${100 - 17} ${y + 8} ${100 - 8} ${y + 6} 100 ${y + 1}`;
+  const loopR = `M100 ${y + 1} C${100 + 8} ${y - 12} ${100 + 21} ${y - 9} ${100 + 19} ${y + 1} C${100 + 17} ${y + 8} ${100 + 8} ${y + 6} 100 ${y + 1}`;
+  const fray = (x, y0, dx) => [0, 1, 2].map((i) => (
+    <path key={i} d={`M${x} ${y0} l${dx * (1 + i * 0.9) - dx} ${3 + i * 0.6}`} stroke={dark} strokeWidth=".7" strokeLinecap="round" fill="none" />
+  ));
+  return (
+    <g transform={`translate(${sd * 1.5} 0)`}>
+      {strand(`M${100 - 9} ${y - 2.2} Q100 ${y + 1.8} ${100 + 9} ${y - 2.2}`)}
+      {strand(`M${100 - 9} ${y + 1.2} Q100 ${y + 5.2} ${100 + 9} ${y + 1.2}`)}
+      {bow !== 'band' && (
+        <>
+          {bow === 'bow' && (
+            <>
+              {strand(loopL, 1.8)}
+              {strand(loopR, 1.8)}
+            </>
+          )}
+          {strand(`M99 ${y + 3} Q${94 - sd * 2} ${y + 14} ${90 - sd * 2} ${y + 23}`, 1.8)}
+          {strand(`M101 ${y + 3} Q${106 + sd * 2} ${y + 13} ${110 + sd * 2} ${y + 20}`, 1.8)}
+          {fray(90 - sd * 2, y + 23, -1)}
+          {fray(110 + sd * 2, y + 20, 1)}
+        </>
       )}
-      {bow === 'knot' && !bare && (
-        <g transform={`translate(${sd * 12} 0)`}>
-          <circle cx="100" cy={tie + 6} r="3.4" fill={tieCol} />
-          <path d={`M99 ${tie + 8} q${-6 * sd} 10 ${-3 * sd} 20 M101 ${tie + 8} q${3 * sd} 8 ${8 * sd} 14`} stroke={tieCol} strokeWidth="2.2" strokeLinecap="round" fill="none" />
-        </g>
-      )}
+      <circle cx="100" cy={y + 1.2} r="3" fill={col} stroke={dark} strokeWidth=".7" />
+      <path d={`M98.4 ${y} Q100 ${y - 1} 101.6 ${y}`} stroke={light} strokeWidth=".8" fill="none" strokeLinecap="round" />
     </g>
   );
 }
 
 // ---------- a bunch (3 books or more) ----------
-function Bunch({ books, genreOf, choices, picked, onPick, k }) {
+function Bunch({ books, genreOf, choices, picked, onPick, k, plain }) {
   const P = useMemo(() => look(k), [k]);
   const r = P.r;
   const n = books.length;
@@ -239,7 +319,7 @@ function Bunch({ books, genreOf, choices, picked, onPick, k }) {
       {P.style !== 4 &&
         Array.from({ length: tips }).map((_, i) => {
           const dx = (i - (tips - 1) / 2) * (4 + r(`t${i}`) * 3);
-          return <path key={`e${i}`} d={`M${100 + dx * 0.9} 226 L${100 + dx * 1.15} ${240 + r(`tl${i}`) * 9}`} stroke="#4A8A5C" strokeWidth="2.6" strokeLinecap="round" />;
+          return <path key={`e${i}`} d={`M${100 + dx * 0.5} ${P.tie} L${100 + dx * 1.2} ${244 + r(`tl${i}`) * 8}`} stroke="#4A8A5C" strokeWidth="2.6" strokeLinecap="round" />;
         })}
       <Wrap P={P} />
       {order.map((h, i) => {
@@ -247,7 +327,7 @@ function Bunch({ books, genreOf, choices, picked, onPick, k }) {
         const s = hs * (0.9 + 0.04 * (h.book.myRating || 3));
         const dim = picked && picked !== h.book;
         return (
-          <Tappable key={`${h.book.title}-${i}`} label={`${h.book.title} by ${h.book.author}`} onPick={() => onPick(h.book)} transform={`translate(${h.x.toFixed(1)} ${h.y.toFixed(1)})`} opacity={dim ? 0.4 : 1}>
+          <Pick plain={plain} key={`${h.book.title}-${i}`} label={`${h.book.title} by ${h.book.author}`} onPick={() => onPick(h.book)} transform={`translate(${h.x.toFixed(1)} ${h.y.toFixed(1)})`} opacity={dim ? 0.4 : 1}>
             {g ? (
               <g className="pp-bloom" style={bloomDelay(i)}>
                 <g transform={`scale(${s.toFixed(2)}) rotate(${h.rot.toFixed(0)})`}>
@@ -261,7 +341,7 @@ function Bunch({ books, genreOf, choices, picked, onPick, k }) {
               </g>
             )}
             <circle r="11" fill="transparent" />
-          </Tappable>
+          </Pick>
         );
       })}
     </g>
@@ -276,7 +356,7 @@ const VASES = [
   ['#AFC4D6', '#93AEC4'],
 ];
 
-function BudVase({ books, genreOf, choices, picked, onPick, seed }) {
+function BudVase({ books, genreOf, choices, picked, onPick, seed, plain }) {
   const [c1, c2] = VASES[Math.floor(seed * VASES.length)];
   const spots = books.length === 1 ? [{ x: 100, y: 70, lean: 0 }] : [{ x: 85, y: 84, lean: -1 }, { x: 117, y: 62, lean: 1 }];
   return (
@@ -305,7 +385,7 @@ function BudVase({ books, genreOf, choices, picked, onPick, seed }) {
         const g = genreOf(b);
         const dim = picked && picked !== b;
         return (
-          <Tappable key={`${b.title}-${i}`} label={`${b.title} by ${b.author}`} onPick={() => onPick(b)} transform={`translate(${spots[i].x} ${spots[i].y})`} opacity={dim ? 0.4 : 1}>
+          <Pick plain={plain} key={`${b.title}-${i}`} label={`${b.title} by ${b.author}`} onPick={() => onPick(b)} transform={`translate(${spots[i].x} ${spots[i].y})`} opacity={dim ? 0.4 : 1}>
             {g ? (
               <g className="pp-bloom">
                 <g transform={`scale(${(books.length === 1 ? 0.82 : 0.7).toFixed(2)}) rotate(${spots[i].lean * 14})`}>
@@ -319,42 +399,161 @@ function BudVase({ books, genreOf, choices, picked, onPick, seed }) {
               </g>
             )}
             <circle r="16" fill="transparent" />
-          </Tappable>
+          </Pick>
         );
       })}
     </>
   );
 }
 
-function Bouquet({ title, books, genreOf, choices, picked, onPick }) {
+const fmtDay = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+function Stars({ n }) {
+  if (!n) return <span className="text-[12.5px] text-ink/55">Not rated</span>;
+  return (
+    <span className="inline-flex items-center gap-1 text-[13px] font-display font-semibold text-ink/80" aria-label={`${n} out of 5 stars`}>
+      <span className="tracking-[1px] text-[13px] leading-none" aria-hidden="true">
+        <span className="text-moss">{'★'.repeat(n)}</span>
+        <span className="text-ink/20">{'★'.repeat(5 - n)}</span>
+      </span>
+      {n}
+    </span>
+  );
+}
+
+const avgOf = (books) => {
+  const rated = books.filter((b) => b.myRating > 0);
+  return rated.length ? rated.reduce((t, b) => t + b.myRating, 0) / rated.length : null;
+};
+
+function Bouquet({ title, books, genreOf, choices, onOpen }) {
   const n = books.length;
   const seed = hash(title);
-  const counts = {};
-  books.forEach((b) => {
-    const g = genreOf(b) || 'seed';
-    counts[g] = (counts[g] || 0) + 1;
-  });
-  const top = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
-  const topLabel = top === 'seed' ? 'still seeds' : GENRE_BY_ID[top].label.toLowerCase();
+  const avg = avgOf(books);
   const Cmp = n < 3 ? BudVase : Bunch;
   const big = n < 3 ? '' : 'translate(100 132) scale(1.1) translate(-100 -132)';
   return (
-    <div className="rounded-2xl border border-line bg-white p-2.5 pb-3 text-center min-w-0">
-      <svg viewBox="0 0 200 262" className="block w-full h-auto rounded-xl bg-[#F3EEE3]" role="group" aria-label={`${title}: ${plural(n, 'book', 'books')}`}>
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label={`${title}: ${plural(n, 'book', 'books')}. Open the list.`}
+      onClick={onOpen}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onOpen();
+        }
+      }}
+      className="rounded-2xl border border-line bg-white p-2.5 pb-3 text-center min-w-0 cursor-pointer transition-shadow hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-moss"
+    >
+      <svg viewBox="0 0 200 262" className="block w-full h-auto rounded-xl bg-[#F3EEE3]" aria-hidden="true">
         <g transform={big}>
-          <Cmp books={books} genreOf={genreOf} choices={choices} picked={picked} onPick={onPick} seed={seed} k={title} />
+          <Cmp plain books={books} genreOf={genreOf} choices={choices} picked={null} onPick={() => {}} seed={seed} k={title} />
         </g>
       </svg>
       <p className="mt-2 font-display font-semibold text-[15px] leading-tight">{title}</p>
       <p className="text-[13px] text-ink/65 leading-snug px-1">
-        {plural(n, 'book', 'books')}, mostly {topLabel}
+        {plural(n, 'book', 'books')}
+        {avg ? `, ${avg.toFixed(1)} avg rating` : ''}
       </p>
     </div>
   );
 }
 
+/** The books in one bouquet: a bottom sheet on phones, a dialog on larger screens. */
+function BunchSheet({ group, genreOf, choices, onClose }) {
+  const [hl, setHl] = useState(null);
+  const rows = useRef({});
+  const list = useMemo(() => [...group.books].sort((a, b) => (a.dateRead?.getTime() || 0) - (b.dateRead?.getTime() || 0)), [group]);
+  const seed = hash(group.title);
+  const Cmp = group.books.length < 3 ? BudVase : Bunch;
+  const big = group.books.length < 3 ? '' : 'translate(100 132) scale(1.1) translate(-100 -132)';
+  const avg = avgOf(group.books);
+
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [onClose]);
+
+  function flowerTapped(book) {
+    setHl((h) => (h === book ? null : book));
+    requestAnimationFrame(() => rows.current[list.indexOf(book)]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label={`${group.title}: books`}>
+      <div className="absolute inset-0 bg-ink/55" onClick={onClose} />
+      <div className="relative w-full sm:w-[min(46rem,94vw)] max-h-[88vh] bg-paper sm:rounded-2xl rounded-t-3xl shadow-2xl flex flex-col overflow-hidden">
+        <div className="flex items-start justify-between gap-3 px-5 pt-4 pb-3 border-b border-line bg-white">
+          <div className="min-w-0">
+            <h3 className="font-serif text-[22px] leading-tight">{group.title}</h3>
+            <p className="text-[13.5px] text-ink/65">
+              {plural(group.books.length, 'book', 'books')}
+              {avg ? `, ${avg.toFixed(1)} average rating` : ''}
+            </p>
+          </div>
+          <button onClick={onClose} className="shrink-0 -mr-1 p-1.5 rounded-full text-ink/60 hover:text-ink hover:bg-mint" aria-label="Close">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="flex-1 min-h-0 overflow-y-auto sm:overflow-hidden sm:grid sm:grid-cols-[15rem_minmax(0,1fr)] sm:grid-rows-[minmax(0,1fr)]">
+          <div className="p-4 sm:border-r border-line bg-white sm:overflow-y-auto">
+            <svg viewBox="0 0 200 262" className="block mx-auto w-40 sm:w-full h-auto rounded-xl bg-[#F3EEE3]" role="group" aria-label="The bouquet. Tap a flower to find its book.">
+              <g transform={big}>
+                <Cmp books={group.books} genreOf={genreOf} choices={choices} picked={hl} onPick={flowerTapped} seed={seed} k={group.title} />
+              </g>
+            </svg>
+            <p className="mt-2 text-[12.5px] text-ink/60 text-center leading-snug">Tap a flower to find its book.</p>
+          </div>
+
+          <ul className="p-3 sm:overflow-y-auto space-y-1.5" aria-label="Books in this bouquet">
+            {list.map((b, i) => {
+              const g = genreOf(b);
+              const on = hl === b;
+              return (
+                <li key={`${b.title}-${i}`}>
+                  <button
+                    ref={(el) => (rows.current[i] = el)}
+                    onClick={() => setHl((h) => (h === b ? null : b))}
+                    aria-pressed={on}
+                    className={`w-full flex items-center gap-3 rounded-xl border p-2 text-left transition-colors ${on ? 'border-moss bg-mint' : 'border-line bg-white hover:border-ink/30'}`}
+                  >
+                    {g ? (
+                      <FlowerIcon id={choices[g]} size={44} className="shrink-0 bg-mint rounded-lg" />
+                    ) : (
+                      <span className="shrink-0 w-[35px] h-11 rounded-lg bg-mint grid place-items-center text-moss">
+                        <Sprout className="w-5 h-5" aria-hidden="true" />
+                      </span>
+                    )}
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-display font-bold text-[14.5px] leading-snug break-words">{b.title}</span>
+                      <span className="block text-[13px] text-ink/70 leading-snug break-words">{b.author}</span>
+                      <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12.5px] text-ink/60">
+                        <Stars n={b.myRating} />
+                        {b.dateRead && <span>Finished {fmtDay(b.dateRead)}</span>}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** Every book you've finished, as one bunch of flowers per season. */
-export function Shelf({ books, genreOf, choices, picked, onPick }) {
+export function Shelf({ books, genreOf, choices }) {
+  const [open, setOpen] = useState(null);
   const bunches = useMemo(() => {
     const groups = new Map();
     books.forEach((b) => {
@@ -371,11 +570,17 @@ export function Shelf({ books, genreOf, choices, picked, onPick }) {
     if (groups.has('none')) keys.push('none');
     return keys.map((k) => ({ key: k, title: k === 'none' ? 'No finish date' : seasonTitle(groups.get(k).s), books: groups.get(k).books }));
   }, [books]);
+  const openGroup = bunches.find((j) => j.key === open);
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-      {bunches.map((j) => (
-        <Bouquet key={j.key} title={j.title} books={j.books} genreOf={genreOf} choices={choices} picked={picked} onPick={onPick} />
-      ))}
-    </div>
+    <>
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+        {bunches.map((j) => (
+          <Bouquet key={j.key} title={j.title} books={j.books} genreOf={genreOf} choices={choices} onOpen={() => setOpen(j.key)} />
+        ))}
+      </div>
+      {openGroup && <BunchSheet group={openGroup} genreOf={genreOf} choices={choices} onClose={() => setOpen(null)} />}
+    </>
   );
 }
+
+export { BunchSheet };

@@ -149,7 +149,7 @@ export function buildSlides({ metrics, insights = {}, library, year = 'all' }) {
       hero: { type: 'reel', big: A.count, unit: `of ${A.total} books on screen`, pct: Math.round((A.count / A.total) * 100), film: filmCount, tv: tvCount },
       chartWithHero: true,
       screen: { film: filmRows.map((r) => r), tv: tvRows.map((r) => r), filmCount, tvCount },
-      body: A.ratingGap != null && A.ratingGap ? `You rate the adapted ones ${Math.abs(A.ratingGap).toFixed(1)} stars ${A.ratingGap > 0 ? 'higher' : 'lower'} than the rest.${top.books > 1 ? ` ${top.name} accounts for ${top.books} of them.` : ''}` : (top.books > 1 ? `${top.name} accounts for ${top.books} of them.` : 'Film and TV adaptations, matched through Wikidata.'),
+      body: A.ratingGap != null && A.ratingGap ? `You rate the adapted ones ${Math.abs(A.ratingGap).toFixed(1)} stars ${A.ratingGap > 0 ? 'higher' : 'lower'} than the rest.${top.books > 1 ? ` ${top.name} accounts for ${top.books} of them.` : ''}` : (top.books > 1 ? `${top.name} accounts for ${top.books} of them.` : 'Film and TV adaptations, matched from a built-in list and Wikidata.'),
     });
   }
 
@@ -172,7 +172,7 @@ export function buildSlides({ metrics, insights = {}, library, year = 'all' }) {
       },
       chartWithHero: true,
       donut: { segments: H.tiers.slice().reverse().filter((x) => x.count > 0).map((x) => ({ label: x.label, value: x.count })), centerLabel: `${H.mainstream}%` },
-      body: `${H.mainstream}% of your books are shelved by thousands of readers. ${H.gems}% are hidden gems with under 200. Counts are from Open Library.`,
+      body: `${H.mainstream}% of your books are shelved by ${(H.tiers.find((t) => t.id === 'known')?.min || 1000).toLocaleString('en-US')}+ readers. ${H.gems}% are hidden gems with under ${H.tiers.find((t) => t.id === 'quiet')?.min || 200}. Counts are from Open Library.`,
     });
   }
 

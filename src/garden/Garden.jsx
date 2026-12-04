@@ -228,7 +228,7 @@ export default function Garden({ library, choices, onChoicesChange }) {
 
       {art &&
         (year === 'all' ? (
-          <Shelf key="shelf" books={books} genreOf={genreOf} choices={choices} picked={selected} onPick={onPick} />
+          <Shelf key="shelf" books={books} genreOf={genreOf} choices={choices} />
         ) : (
           <YearGarden
             key={`y${year}`}
@@ -244,7 +244,7 @@ export default function Garden({ library, choices, onChoicesChange }) {
         ))}
       <p className="mt-2 text-[13px] text-ink/65 leading-snug">
         {year === 'all'
-          ? 'One bunch for each season, with a bud vase when there are only one or two. Bigger blooms are higher ratings. Tap a flower to see which book it is.'
+          ? 'One bunch for each season, with a bud vase when there are only one or two. Bigger blooms are higher ratings. Tap a bouquet to see its books.'
           : 'Left to right is the calendar. Taller stems are longer books and bigger blooms are higher ratings. Tap a flower to see which book it is.'}
         {year !== 'all' && <span className="sm:hidden"> Swipe sideways to walk through the year.</span>}
       </p>

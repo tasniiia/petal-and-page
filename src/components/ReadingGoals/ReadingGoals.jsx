@@ -4,13 +4,10 @@ import Button from '../ui/Button';
 import GoalCard from './GoalCard';
 import { addGoal, getAllGoals, updateGoal, deleteGoal } from '../../lib/goalsDb';
 import { getAllVocabEntries } from '../../lib/vocabularyDb';
-import { getBookMetadata } from '../../lib/bookMetadata';
 import {
   buildGoal,
   getPeriodBounds,
   computeLocalGoalProgress,
-  computeGenreGoalProgress,
-  booksNeedingGenreForGoal,
   checkStreakRollover,
 } from '../../lib/goals';
 
@@ -18,8 +15,12 @@ const GOAL_TYPES = [
   { value: 'books', label: 'Books read' },
   { value: 'pages', label: 'Pages read' },
   { value: 'authors', label: 'New authors' },
-  { value: 'genres', label: 'Genres explored' },
   { value: 'vocab', label: 'Vocabulary words logged' },
+  { value: 'slowburn', label: 'Slow burns (500+ pages)', hint: 'Doorstoppers of 500 pages or more.' },
+  { value: 'classics', label: 'Classics (before 1950)', hint: 'Books first published before 1950.' },
+  { value: 'decades', label: 'Time travel (decades)', hint: 'Books from this many different decades of publication.' },
+  { value: 'sequels', label: 'Sequels (series books #2+)', hint: 'Carry on with a series you already started.' },
+  { value: 'backlog', label: 'Backlog rescue (1+ year waiting)', hint: 'Books that sat on your list for a year or more before you read them.' },
 ];
 
 const PERIODS = [
@@ -41,14 +42,15 @@ export default function ReadingGoals({ library }) {
 
   // Load goals, run the streak-rollover check for each (comparing against
   // whichever period just ended, if any), then compute progress for the
-  // CURRENT period. Local goal types resolve instantly; genre goals need
-  // their own small fetch, scoped to just the books read in that goal's
-  // period, so they land a moment later without blocking the rest.
+  // CURRENT period. Every goal type is counted from the library and the
+  // vocabulary vault, so there is nothing to wait for on the network.
   useEffect(() => {
     let cancelled = false;
 
     async function load() {
-      const [loadedGoals, vocabEntries] = await Promise.all([getAllGoals(), getAllVocabEntries()]);
+      const [allGoals, vocabEntries] = await Promise.all([getAllGoals(), getAllVocabEntries()]);
+      // Genre goals were retired (the genres we could look up were unreliable), so any old ones are hidden.
+      const loadedGoals = allGoals.filter((g) => g.type !== 'genres');
       if (cancelled) return;
 
       const updatedGoals = [];
@@ -58,13 +60,7 @@ export default function ReadingGoals({ library }) {
         if (goal.lastCheckedPeriodKey && goal.lastCheckedPeriodKey !== currentKey) {
           // The period rolled over since we last checked — figure out
           // whether the goal was met during that now-finished period.
-          // Genre goals are skipped for streak purposes — recomputing
-          // genre data for a past period on every load would be the same
-          // large-fetch problem flagged earlier, so genre goals track
-          // progress but don't contribute to streaks.
-          if (goal.type !== 'genres') {
-            pastProgress = computeLocalGoalProgress(goal, library, vocabEntries);
-          }
+          pastProgress = computeLocalGoalProgress(goal, library, vocabEntries);
         }
         const rolled = checkStreakRollover(goal, currentKey, pastProgress);
         if (rolled !== goal) {
@@ -80,31 +76,10 @@ export default function ReadingGoals({ library }) {
       // Compute current-period progress for every goal.
       const nextProgress = {};
       for (const goal of updatedGoals) {
-        if (goal.type === 'genres') continue; // filled in below, async
         nextProgress[goal.id] = computeLocalGoalProgress(goal, library, vocabEntries);
       }
       setProgressById((prev) => ({ ...prev, ...nextProgress }));
-      setIsLoading(false); // don't hold the cards back while genre lookups finish
-
-      // Genre goals: fetch genre data only for the books actually read in
-      // each goal's own period, not the whole read shelf.
-      const genreGoals = updatedGoals.filter((g) => g.type === 'genres');
-      for (const goal of genreGoals) {
-        const books = booksNeedingGenreForGoal(goal, library);
-        const genreByBook = new Map();
-        await Promise.all(
-          books.map(async (book) => {
-            try {
-              const meta = await getBookMetadata(book);
-              if (meta?.genres?.size) genreByBook.set(`${book.title}::${book.author}`, meta.genres);
-            } catch (err) {
-              console.warn(`[ShelfLife] Genre lookup failed for "${book.title}":`, err.message || err);
-            }
-          })
-        );
-        if (cancelled) return;
-        setProgressById((prev) => ({ ...prev, [goal.id]: computeGenreGoalProgress(goal, library, genreByBook) }));
-      }
+      setIsLoading(false); 
     }
 
     load().catch((err) => {
@@ -119,20 +94,6 @@ export default function ReadingGoals({ library }) {
 
   // Counts one goal against the current library (used right after adding a goal).
   async function computeProgressFor(goal) {
-    if (goal.type === 'genres') {
-      const genreByBook = new Map();
-      await Promise.all(
-        booksNeedingGenreForGoal(goal, library).map(async (book) => {
-          try {
-            const meta = await getBookMetadata(book);
-            if (meta?.genres?.size) genreByBook.set(`${book.title}::${book.author}`, meta.genres);
-          } catch {
-            /* a missing lookup just counts as no genre */
-          }
-        })
-      );
-      return computeGenreGoalProgress(goal, library, genreByBook);
-    }
     const vocabEntries = await getAllVocabEntries();
     return computeLocalGoalProgress(goal, library, vocabEntries);
   }
@@ -201,6 +162,9 @@ export default function ReadingGoals({ library }) {
                   </option>
                 ))}
               </select>
+              {GOAL_TYPES.find((t) => t.value === newType)?.hint && (
+                <span className="block text-[12.5px] text-ink/65 mt-1.5 leading-snug">{GOAL_TYPES.find((t) => t.value === newType).hint}</span>
+              )}
             </label>
             <label className="block">
               <span className="block font-display text-[13px] font-semibold mb-1.5">Target</span>
