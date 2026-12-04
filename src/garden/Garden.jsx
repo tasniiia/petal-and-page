@@ -16,7 +16,7 @@ const SEASON = ['#E3EDF1', '#E3EDF1', '#E4F1E6', '#E4F1E6', '#E4F1E6', '#F4F0D6'
 // Four rows from back to front: baseline y and scale.
 const ROWS = [[262, 0.72], [288, 0.8], [314, 0.9], [340, 1.0]];
 // Plants further back sit a little softer, like a garden seen with some depth.
-const ROW_OPACITY = [0.62, 0.78, 0.9, 1];
+const ROW_OPACITY = [0.88, 0.94, 0.98, 1];
 const GAP = 38; // room between neighbours in a row, so stems and leaves don't pile up
 const jig = (title, salt) => {
   let h = 2166136261;
