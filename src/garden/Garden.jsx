@@ -14,7 +14,18 @@ const SOIL_Y = 350;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const SEASON = ['#E3EDF1', '#E3EDF1', '#E4F1E6', '#E4F1E6', '#E4F1E6', '#F4F0D6', '#F4F0D6', '#F4F0D6', '#F3E5D5', '#F3E5D5', '#F3E5D5', '#E3EDF1'];
 // Four rows from back to front: baseline y and scale.
-const ROWS = [[262, 0.78], [288, 0.86], [314, 0.95], [340, 1.04]];
+const ROWS = [[262, 0.72], [288, 0.8], [314, 0.9], [340, 1.0]];
+// Plants further back sit a little softer, like a garden seen with some depth.
+const ROW_OPACITY = [0.62, 0.78, 0.9, 1];
+const GAP = 38; // room between neighbours in a row, so stems and leaves don't pile up
+const jig = (title, salt) => {
+  let h = 2166136261;
+  for (const c of `${title}${salt}`) {
+    h ^= c.charCodeAt(0);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0) / 4294967296 - 0.5;
+};
 const STEMS = [88, 128, 168, 204];
 
 const PLURAL = {
@@ -39,24 +50,24 @@ function placeYear(list) {
       let x = xt;
       for (let k = 0; k < 4; k++) {
         const rr = (n + k) % 4;
-        if (last[rr] <= xt - 21 * ROWS[rr][1]) {
+        if (last[rr] <= xt - GAP * ROWS[rr][1]) {
           r = rr;
           break;
         }
       }
       if (r < 0) {
         r = last.indexOf(Math.min(...last));
-        x = last[r] + 21 * ROWS[r][1];
+        x = last[r] + GAP * ROWS[r][1];
       }
       x = Math.min(x, W - 22);
       last[r] = x;
-      out.push({ book, x, r });
+      out.push({ book, x: Math.min(W - 22, x + jig(book.title, 'x') * 8), r, lean: jig(book.title, 'l') * 7 });
     });
   return out.sort((a, b) => a.r - b.r);
 }
 
 /** One year, laid out left to right by the month each book was finished. */
-function YearGarden({ books, genreOf, choices, picked, onPick, growing, showGrowing, label }) {
+function YearGarden({ books, genreOf, choices, picked, focus, onPick, growing, showGrowing, label }) {
   const placed = useMemo(() => placeYear(books.filter((b) => b.dateRead)), [books]);
   const bw = (W - 60) / 12;
   return (
@@ -73,11 +84,11 @@ function YearGarden({ books, genreOf, choices, picked, onPick, growing, showGrow
           {[['Winter', 1.5], ['Spring', 4], ['Summer', 7], ['Autumn', 10]].map(([n, m]) => (
             <text key={n} x={30 + m * bw} y="20" textAnchor="middle" fontSize="12" fontWeight="600" fill="#566E66">{n}</text>
           ))}
-          {placed.map(({ book, x, r }, i) => {
+          {placed.map(({ book, x, r, lean }, i) => {
             const R = ROWS[r];
             const s = R[1] * (0.9 + 0.04 * (book.myRating || 3));
             const g = genreOf(book);
-            const dim = picked && picked !== book;
+            const dim = (picked && picked !== book) || (focus && g !== focus);
             const bucket = bucketForPages(book.pages);
             return (
               <Tappable
@@ -85,11 +96,11 @@ function YearGarden({ books, genreOf, choices, picked, onPick, growing, showGrow
                 label={`${book.title} by ${book.author}`}
                 onPick={() => onPick(book)}
                 transform={`translate(${x.toFixed(1)} ${R[0]})`}
-                opacity={dim ? 0.4 : 1}
+                opacity={dim ? 0.4 : ROW_OPACITY[r]}
               >
                 {g ? (
                   <g className="pp-bloom" style={bloomDelay(i)}>
-                    <g transform={`scale(${s.toFixed(3)})`}>
+                    <g transform={`rotate(${lean.toFixed(1)}) scale(${s.toFixed(3)})`}>
                       <use href={`#pp-${choices[g]}-${bucket}`} />
                     </g>
                   </g>
@@ -125,6 +136,7 @@ export default function Garden({ library, choices, onChoicesChange }) {
   const [year, setYear] = useState(years[0] ?? 'all');
   const [picked, setPicked] = useState(null);
   const [editing, setEditing] = useState(false);
+  const [focus, setFocus] = useState(null);
   // Bumped when a lookup finishes or you sort a seed, so genres are worked out again.
   const [tick, setTick] = useState(0);
   const [sorting, setSorting] = useState(null);
@@ -198,7 +210,7 @@ export default function Garden({ library, choices, onChoicesChange }) {
             {books.length === 0
               ? 'Finish a book and the first flower comes up.'
               : `${plural(books.length - seeds.length, 'book', 'books')} in bloom${
-                  top ? `, mostly ${PLURAL[top.flower] || top.flower}` : ''
+                  top ? `, mostly ${top.label.toLowerCase()} (${PLURAL[top.flower] || top.flower})` : ''
                 }${seeds.length ? `, ${plural(seeds.length, 'seed', 'seeds')} waiting to be sorted` : ''}${growing ? `, ${growing} still growing` : ''}.`}
           </p>
           {sorting && (
@@ -214,6 +226,7 @@ export default function Garden({ library, choices, onChoicesChange }) {
               onClick={() => {
                 setYear(y);
                 setPicked(null);
+                setFocus(null);
               }}
               aria-pressed={year === y}
               className={`shrink-0 font-display font-semibold text-[14px] px-3.5 py-1.5 rounded-full border transition-colors ${
@@ -236,6 +249,7 @@ export default function Garden({ library, choices, onChoicesChange }) {
             genreOf={genreOf}
             choices={choices}
             picked={selected}
+            focus={focus}
             onPick={onPick}
             growing={growing}
             showGrowing={year === years[0]}
@@ -245,9 +259,89 @@ export default function Garden({ library, choices, onChoicesChange }) {
       <p className="mt-2 text-[13px] text-ink/65 leading-snug">
         {year === 'all'
           ? 'One bunch for each season, with a bud vase when there are only one or two. Bigger blooms are higher ratings. Tap a bouquet to see its books.'
-          : 'Left to right is the calendar. Taller stems are longer books and bigger blooms are higher ratings. Tap a flower to see which book it is.'}
+          : 'Left to right is the calendar. Taller stems are longer books and bigger blooms are higher ratings. Tap a flower to see its book and genre.'}
         {year !== 'all' && <span className="sm:hidden"> Swipe sideways to walk through the year.</span>}
       </p>
+
+      <section className="mt-5 min-w-0" aria-labelledby="key-h">
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 mb-3">
+          <div className="min-w-0">
+            <h2 id="key-h" className="text-[22px]">Key to the garden</h2>
+            <p className="text-[14px] text-ink/70 leading-snug">
+              {editing
+                ? 'Pick a genre, then pick the flower you want for it.'
+                : 'Each genre has its own flower.' + (year !== 'all' && counts.length > 0 ? ' Tap one to find it in the garden.' : '')}
+            </p>
+          </div>
+          <button
+            onClick={() => setEditing((v) => !v)}
+            aria-expanded={editing}
+            className="inline-flex items-center gap-1.5 font-display font-semibold text-[14px] text-ink/80 hover:text-ink underline underline-offset-4 decoration-line hover:decoration-ink"
+          >
+            <Flower2 className="w-4 h-4" aria-hidden="true" /> {editing ? 'Done' : 'Change flowers'}
+          </button>
+        </div>
+
+        {editing ? (
+          <div className="max-w-4xl">
+            <FlowerSettings choices={choices} onChange={onChoicesChange} />
+          </div>
+        ) : counts.length === 0 ? (
+          <p className="flex items-center gap-2 text-[15px] text-ink/70">
+            <Sprout className="w-5 h-5 text-moss shrink-0" aria-hidden="true" /> No flowers yet.
+          </p>
+        ) : (
+          <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            {counts.map((g) => {
+              const on = focus === g.id;
+              const canFocus = year !== 'all';
+              const body = (
+                <>
+                  <FlowerIcon id={g.flower} size={48} className="shrink-0 bg-mint rounded-lg" />
+                  <span className="min-w-0 flex-1 text-left">
+                    <span className="flex justify-between items-baseline gap-3">
+                      <span className="font-display font-semibold text-[15px] leading-tight break-words min-w-0">{g.label}</span>
+                      <span className="font-display font-bold text-[15px] shrink-0">{g.n}</span>
+                    </span>
+                    <span className="block text-[13px] text-ink/65 leading-tight">{speciesName(g.flower)}</span>
+                    <span className="block h-1.5 rounded-full bg-mint overflow-hidden mt-1.5">
+                      <span className="block h-full rounded-full bg-moss" style={{ width: `${(g.n / counts[0].n) * 100}%` }} />
+                    </span>
+                  </span>
+                </>
+              );
+              const cls = `w-full flex items-center gap-3 rounded-xl border p-2.5 min-w-0 transition-colors ${
+                on ? 'border-ink bg-white shadow-sm' : 'border-line bg-white'
+              }`;
+              return (
+                <li key={g.id} className="min-w-0">
+                  {canFocus ? (
+                    <button type="button" aria-pressed={on} onClick={() => setFocus(on ? null : g.id)} className={`${cls} hover:border-ink/50`}>
+                      {body}
+                    </button>
+                  ) : (
+                    <div className={cls}>{body}</div>
+                  )}
+                </li>
+              );
+            })}
+            {seeds.length > 0 && (
+              <li className="min-w-0">
+                <div className="w-full flex items-center gap-3 rounded-xl border border-dashed border-line bg-white p-2.5">
+                  <span className="shrink-0 w-[38px] h-12 rounded-lg bg-mint grid place-items-center text-moss">
+                    <Sprout className="w-5 h-5" aria-hidden="true" />
+                  </span>
+                  <span className="flex-1 min-w-0">
+                    <span className="block font-display font-semibold text-[15px] leading-tight">Seeds</span>
+                    <span className="block text-[13px] text-ink/65 leading-tight">Genre not found yet</span>
+                  </span>
+                  <span className="font-display font-bold text-[15px]">{seeds.length}</span>
+                </div>
+              </li>
+            )}
+          </ul>
+        )}
+      </section>
 
       {selected && (
         <div className="mt-4 rounded-xl border border-line bg-white p-4 flex gap-4 items-start" role="status">
@@ -310,55 +404,8 @@ export default function Garden({ library, choices, onChoicesChange }) {
           </ul>
         </section>
       )}
-
-      <div className="mt-8 min-w-0">
-        <div className="flex items-center justify-between gap-3 mb-3">
-          <h2 className="text-[22px]">What grew</h2>
-          <button
-            onClick={() => setEditing((v) => !v)}
-            aria-expanded={editing}
-            className="inline-flex items-center gap-1.5 font-display font-semibold text-[14px] text-ink/80 hover:text-ink underline underline-offset-4 decoration-line hover:decoration-ink"
-          >
-            <Flower2 className="w-4 h-4" aria-hidden="true" /> {editing ? 'Done' : 'Change flowers'}
-          </button>
-        </div>
-
-        {editing ? (
-          <div className="max-w-4xl">
-            <FlowerSettings choices={choices} onChange={onChoicesChange} />
-          </div>
-        ) : counts.length === 0 ? (
-          <p className="flex items-center gap-2 text-[15px] text-ink/70">
-            <Sprout className="w-5 h-5 text-moss shrink-0" aria-hidden="true" /> No flowers yet.
-          </p>
-        ) : (
-          <ul className="grid sm:grid-cols-2 gap-x-8 gap-y-2.5">
-            {counts.map((g) => (
-              <li key={g.id} className="flex items-center gap-3 min-w-0">
-                <FlowerIcon id={g.flower} size={44} className="shrink-0 bg-mint rounded-lg" />
-                <div className="min-w-0 flex-1">
-                  <div className="flex justify-between items-baseline gap-3">
-                    <span className="font-display font-semibold text-[15px] break-words min-w-0">{g.label}</span>
-                    <span className="font-display font-bold text-[15px] shrink-0">{g.n}</span>
-                  </div>
-                  <div className="h-2 rounded-full bg-mint overflow-hidden mt-1">
-                    <div className="h-full rounded-full bg-moss" style={{ width: `${(g.n / counts[0].n) * 100}%` }} />
-                  </div>
-                </div>
-              </li>
-            ))}
-            {seeds.length > 0 && (
-              <li className="flex items-center gap-3 min-w-0">
-                <span className="shrink-0 w-[35px] h-11 rounded-lg bg-mint grid place-items-center text-moss">
-                  <Sprout className="w-5 h-5" aria-hidden="true" />
-                </span>
-                <span className="font-display font-semibold text-[15px] flex-1">Still seeds</span>
-                <span className="font-display font-bold text-[15px]">{seeds.length}</span>
-              </li>
-            )}
-          </ul>
-        )}
-      </div>
     </div>
   );
 }
+
+export { YearGarden };
