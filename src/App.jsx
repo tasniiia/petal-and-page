@@ -1,20 +1,23 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import ErrorBoundary from './components/Layout/ErrorBoundary';
 import Header from './components/Layout/Header';
 import CsvUpload from './components/Upload/CsvUpload';
-import WhatsNext from './components/WhatsNext/WhatsNext';
 import Garden from './garden/Garden';
 import FlowerDefs from './garden/FlowerDefs';
 import CurrentlyReadingHero from './components/CurrentlyReading/CurrentlyReadingHero';
 import ReadingGoals from './components/ReadingGoals/ReadingGoals';
 import { loadFlowerChoices } from './lib/genres';
-import ShelfAwareness from './components/ShelfAwareness/ShelfAwareness';
-import VocabularyVault from './components/VocabularyVault/VocabularyVault';
 import { prefetchLibraryMetadata, clearMetadataCache } from './lib/bookMetadata';
 import { filterSensibleCandidates } from './lib/metadataMatcher';
 import { saveLibraryToStorage, loadLibraryFromStorage, clearStoredLibrary } from './lib/libraryStorage';
 import { applyCompletedOverrides, reconcileOverrides } from './lib/libraryOverrides';
 import { bookProgressKey } from './lib/readingProgress';
 import { addOverride, getAllOverrides, deleteOverride } from './lib/completedOverridesDb';
+
+// The garden opens first; the other tabs load the first time you visit them.
+const WhatsNext = lazy(() => import('./components/WhatsNext/WhatsNext'));
+const ShelfAwareness = lazy(() => import('./components/ShelfAwareness/ShelfAwareness'));
+const VocabularyVault = lazy(() => import('./components/VocabularyVault/VocabularyVault'));
 
 export default function App() {
   const [rawLibrary, setRawLibrary] = useState(() => loadLibraryFromStorage());
@@ -30,7 +33,7 @@ export default function App() {
   useEffect(() => {
     getAllOverrides()
       .then(setOverrides)
-      .catch((err) => console.warn('[ShelfLife] Could not load completed-book overrides:', err.message || err));
+      .catch((err) => console.warn('[Petal & Page] Could not load completed-book overrides:', err.message || err));
   }, []);
 
   // The effective library every tab actually sees: the raw CSV-derived one
@@ -50,14 +53,14 @@ export default function App() {
       await addOverride(override);
       setOverrides((prev) => [...prev.filter((o) => o.bookKey !== override.bookKey), override]);
     } catch (err) {
-      console.warn('[ShelfLife] Could not save "marked finished" override:', err.message || err);
+      console.warn('[Petal & Page] Could not save "marked finished" override:', err.message || err);
     }
   }
 
   async function handleLibraryParsed(parsedLibrary) {
     setRawLibrary(parsedLibrary);
     if (!saveLibraryToStorage(parsedLibrary)) {
-      console.warn('[ShelfLife] Library could not be saved — it will need to be re-uploaded after a refresh.');
+      console.warn('[Petal & Page] Library could not be saved — it will need to be re-uploaded after a refresh.');
     }
 
     // A fresh upload might mean Goodreads has genuinely caught up to a
@@ -71,7 +74,7 @@ export default function App() {
         await Promise.all(retired.map((o) => deleteOverride(o.bookKey)));
         setOverrides(stillNeeded);
       } catch (err) {
-        console.warn('[ShelfLife] Could not reconcile completed-book overrides:', err.message || err);
+        console.warn('[Petal & Page] Could not reconcile completed-book overrides:', err.message || err);
       }
     }
   }
@@ -90,19 +93,17 @@ export default function App() {
       const target = eligible.length ? eligible : library.toRead;
       if (!target.length) return;
 
-      console.info(`[ShelfLife] Starting background prefetch for ${target.length} to-read books…`);
       setPrefetchProgress({ done: 0, total: target.length });
       prefetchLibraryMetadata(target, {
         onProgress: (done, total) => setPrefetchProgress({ done, total }),
       })
-        .then(() => console.info('[ShelfLife] Background prefetch complete.'))
-        .catch((err) => console.warn('[ShelfLife] Background prefetch failed:', err?.message || err))
+        .catch((err) => console.warn('[Petal & Page] Background prefetch failed:', err?.message || err))
         .finally(() => {
           // Leave the "done" state visible briefly rather than snapping away.
           setTimeout(() => setPrefetchProgress(null), 1500);
         });
     } catch (err) {
-      console.warn('[ShelfLife] Could not start background prefetch:', err?.message || err);
+      console.warn('[Petal & Page] Could not start background prefetch:', err?.message || err);
     }
   }, [library]);
 
@@ -124,21 +125,23 @@ export default function App() {
       <Header view={view} onChangeView={setView} hasLibrary={!!library} onNewUpload={handleNewUpload} />
 
       <main className="flex-1">
-        {!library && <CsvUpload onLibraryParsed={handleLibraryParsed} />}
+        <ErrorBoundary key={view}>
+          <Suspense fallback={<p className="text-center text-[15px] text-ink/60 py-16" role="status">Loading…</p>}>
+            {!library && <CsvUpload onLibraryParsed={handleLibraryParsed} />}
 
-        {library && view === 'garden' && (
-          <>
-            <Garden library={library} choices={flowers} onChoicesChange={setFlowers} />
-            <CurrentlyReadingHero library={library} onMarkFinished={handleMarkFinished} />
-            <ReadingGoals library={library} />
-          </>
-        )}
+            {library && view === 'garden' && (
+              <>
+                <Garden library={library} choices={flowers} onChoicesChange={setFlowers} />
+                <CurrentlyReadingHero library={library} onMarkFinished={handleMarkFinished} />
+                <ReadingGoals library={library} />
+              </>
+            )}
 
-        {library && view === 'next' && <WhatsNext library={library} />}
-
-        {library && view === 'awareness' && <ShelfAwareness library={library} />}
-
-        {library && view === 'vocab' && <VocabularyVault library={library} />}
+            {library && view === 'next' && <WhatsNext library={library} />}
+            {library && view === 'awareness' && <ShelfAwareness library={library} />}
+            {library && view === 'vocab' && <VocabularyVault library={library} />}
+          </Suspense>
+        </ErrorBoundary>
       </main>
 
       {library && (

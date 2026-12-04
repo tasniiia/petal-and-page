@@ -12,16 +12,6 @@ export function bookProgressKey(book) {
   return book.isbn || `${book.title}::${book.author}`;
 }
 
-/**
- * Converts a page number into a percentage, clamped to a sane 0-100
- * range — defensive against someone typing a page number larger than the
- * book's actual length.
- */
-export function pageToPercent(page, totalPages) {
-  if (!totalPages) return 0;
-  return Math.max(0, Math.min(100, Math.round((page / totalPages) * 100)));
-}
-
 export function percentToPage(pct, totalPages) {
   if (!totalPages) return null;
   return Math.round((pct / 100) * totalPages);

@@ -2,7 +2,7 @@
 // data. These are just normal search URLs, functional immediately even
 // before any affiliate account exists.
 
-const AMAZON_ASSOCIATE_TAG = ''; // TODO: your Amazon Associates tracking ID, e.g. 'yourtag-20'
+const AMAZON_ASSOCIATE_TAG = ''; // Set to your Amazon Associates tracking ID (e.g. 'yourtag-20') to turn on affiliate links.
 
 // Only Amazon is an affiliate relationship — WorldCat is a nonprofit
 // library service with no commission of any kind, so it must never affect

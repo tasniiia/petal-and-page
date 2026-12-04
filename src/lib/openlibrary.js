@@ -26,15 +26,6 @@ function save() {
     /* storage full or private mode: results last for this visit */
   }
 }
-export function clearOpenLibraryCache() {
-  cache = {};
-  try {
-    localStorage.removeItem(CACHE_KEY);
-  } catch {
-    /* ignore */
-  }
-}
-
 const cleanTitle = (t) => String(t).replace(/\s*\([^()]*\)\s*$/, '').split(':')[0].trim();
 
 async function fetchJson(url) {

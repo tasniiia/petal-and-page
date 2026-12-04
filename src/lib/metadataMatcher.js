@@ -117,13 +117,6 @@ function isSensibleSeriesEntry(candidate, seriesHistory) {
 export function filterSensibleCandidates(toReadBooks, readBooks) {
   const seriesHistory = buildSeriesReadHistory(readBooks);
   const eligible = toReadBooks.filter((book) => isSensibleSeriesEntry(book, seriesHistory));
-  const excludedCount = toReadBooks.length - eligible.length;
-  if (excludedCount > 0) {
-    console.info(
-      `[ShelfLife] Excluded ${excludedCount} book(s) from What's Next candidates — later entries or prequels ` +
-        `in a series you haven't started yet.`
-    );
-  }
   return eligible;
 }
 
@@ -398,13 +391,6 @@ export async function matchBooksMetadata({
 }) {
   const finishedMeta = await getBookMetadata(finishedBook);
 
-  if (!finishedMeta || !finishedMeta.genres.size) {
-    console.info(
-      `[ShelfLife] No genre data found for the book you just finished ("${finishedBook.title}" by ${finishedBook.author}). ` +
-        `Since genre matching needs both sides to have data, every result will fall back to author/length/era until this ` +
-        `one resolves. Check the warnings above for why the lookup failed.`
-    );
-  }
 
   const candidateMetas = await getBookMetadataBatch(candidates, 6, (done, total, partialResults) => {
     onProgress?.(done, total);

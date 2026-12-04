@@ -31,14 +31,6 @@ function save() {
     /* storage full or private mode: results last for this visit */
   }
 }
-export function clearWikidataCache() {
-  cache = { authors: {}, works: {} };
-  try {
-    localStorage.removeItem(CACHE_KEY);
-  } catch {
-    /* ignore */
-  }
-}
 
 async function timed(url, init) {
   const ctl = new AbortController();

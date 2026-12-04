@@ -54,9 +54,8 @@ function hydrateCacheFromStorage() {
       });
       count += 1;
     });
-    if (count) console.info(`[ShelfLife] Loaded ${count} cached book(s) from a previous session.`);
   } catch (err) {
-    console.warn('[ShelfLife] Could not read metadata cache, starting fresh:', err.message || err);
+    console.warn('[Petal & Page] Could not read metadata cache, starting fresh:', err.message || err);
   }
 }
 
@@ -70,7 +69,7 @@ function schedulePersist() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeCache()));
     } catch (err) {
-      console.warn('[ShelfLife] Could not save metadata cache (storage may be full):', err.message || err);
+      console.warn('[Petal & Page] Could not save metadata cache (storage may be full):', err.message || err);
     }
   }, 1000);
 }
@@ -232,7 +231,7 @@ async function runOpenLibraryQuery(q) {
     const data = await res.json();
     return data.docs?.[0] || null;
   } catch (err) {
-    console.warn(`[ShelfLife] Open Library search failed for query "${q}":`, err.message || err);
+    console.warn(`[Petal & Page] Open Library search failed for query "${q}":`, err.message || err);
     throw err;
   }
 }
@@ -287,7 +286,7 @@ async function fetchOpenLibraryByIsbn(isbn) {
     const description = entry.excerpts?.[0]?.text || entry.notes || '';
     return { subjects, description, rating: null };
   } catch (err) {
-    console.warn(`[ShelfLife] Open Library ISBN lookup failed for ${isbn}:`, err.message || err);
+    console.warn(`[Petal & Page] Open Library ISBN lookup failed for ${isbn}:`, err.message || err);
     throw err;
   }
 }
@@ -348,7 +347,7 @@ async function runGoogleBooksQuery(q) {
     res = await fetchWithTimeout(url);
   } catch (err) {
     releaseGoogleBooksSlot();
-    console.warn(`[ShelfLife] Google Books query failed for "${q}":`, err.message || err);
+    console.warn(`[Petal & Page] Google Books query failed for "${q}":`, err.message || err);
     return null;
   }
   releaseGoogleBooksSlot();
@@ -358,7 +357,7 @@ async function runGoogleBooksQuery(q) {
     if (!googleBooksCooldownWarned) {
       googleBooksCooldownWarned = true;
       console.warn(
-        `[ShelfLife] Google Books is rate-limiting this session (HTTP 429). Pausing Google Books lookups ` +
+        `[Petal & Page] Google Books is rate-limiting this session (HTTP 429). Pausing Google Books lookups ` +
           `for ${GOOGLE_BOOKS_COOLDOWN_MS / 1000}s — Open Library lookups are unaffected and will continue ` +
           `to provide genre data in the meantime.`
       );
@@ -366,7 +365,7 @@ async function runGoogleBooksQuery(q) {
     return null;
   }
   if (!res.ok) {
-    console.warn(`[ShelfLife] Google Books query failed for "${q}": HTTP ${res.status}`);
+    console.warn(`[Petal & Page] Google Books query failed for "${q}": HTTP ${res.status}`);
     return null;
   }
   const data = await res.json();
@@ -498,19 +497,10 @@ export async function getBookMetadataBatch(books, concurrency = 6, onProgress) {
   const workers = Array.from({ length: Math.min(concurrency, books.length) }, worker);
   await Promise.all(workers);
 
-  // One summary line makes it obvious at a glance whether lookups are
-  // actually failing at the network level vs. just coming back thin —
-  // open the browser console after a search to see this.
-  const withGenres = results.filter((r) => r?.genres.size).length;
-  const withKeywords = results.filter((r) => r?.keywords.size).length;
-  const withNothing = results.filter((r) => !r).length;
-  console.info(
-    `[ShelfLife] Metadata lookup for ${books.length} books: ${withGenres} had genre data, ` +
-      `${withKeywords} had description keywords, ${withNothing} returned nothing at all.` +
-      (withNothing === books.length
-        ? ' Every lookup failed — check the warnings above for the actual network error (likely CORS, an ad-blocker, or a firewall blocking openlibrary.org / googleapis.com).'
-        : '')
-  );
+  // Tell the console when every lookup fails, which points at the network rather than thin data.
+  if (books.length && results.every((r) => !r)) {
+    console.warn('[Petal & Page] Every genre lookup failed. A blocker, firewall or offline connection may be stopping openlibrary.org and googleapis.com.');
+  }
 
   return results;
 }

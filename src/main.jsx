@@ -14,7 +14,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch((err) => {
-      console.warn('[ShelfLife] Service worker registration failed:', err);
+      console.warn('[Petal & Page] Service worker registration failed:', err);
     });
   });
 }
