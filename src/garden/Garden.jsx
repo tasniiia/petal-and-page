@@ -101,7 +101,7 @@ function YearGarden({ books, genreOf, choices, picked, focus, onPick, growing, s
                 transform={`translate(${x.toFixed(1)} ${R[0]})`}
                 opacity={dim ? 0.4 : ROW_OPACITY[r]}
               >
-                <ellipse rx={17 * s} ry={3.4 * s} fill="#4F7A62" opacity=".22" />
+                <path d="M-9 1 Q-10 -7 -14 -12 M-4 1 Q-5 -9 -6 -16 M3 1 Q4 -8 8 -14 M9 1 Q11 -5 15 -8" transform={`scale(${s.toFixed(3)})`} fill="none" stroke="#6FA384" strokeWidth="1.5" strokeLinecap="round" opacity=".75" />
                 {g ? (
                   <g className="pp-bloom" style={bloomDelay(i)}>
                     <g transform={`rotate(${lean.toFixed(1)}) scale(${s.toFixed(3)})`}>
