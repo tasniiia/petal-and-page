@@ -1,0 +1,287 @@
+import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { toPng } from 'html-to-image';
+import { Sparkles, Download, X, ChevronLeft, ChevronRight, Share2 } from 'lucide-react';
+import Button from '../ui/Button';
+import Slide from './Slide';
+import ShelfAwarenessGrid from './ShelfAwarenessGrid';
+import RecapModal from './RecapModal';
+import { computeAllMetrics, getAvailableYears, filterLibraryByYear } from '../../lib/metrics';
+import { buildSlides, buildHeroStats } from '../../lib/slides';
+import { getAllVocabEntries } from '../../lib/vocabularyDb';
+import { computeScrabblePower, computeLinguisticEra, buildVocabInsightSlides } from '../../lib/vocabularyInsights';
+
+export default function ShelfAwareness({ library }) {
+  const availableYears = useMemo(() => getAvailableYears(library), [library]);
+  const [scope, setScope] = useState('all');
+
+  const scopedLibrary = useMemo(() => filterLibraryByYear(library, scope), [library, scope]);
+  const metrics = useMemo(() => computeAllMetrics(scopedLibrary), [scopedLibrary]);
+  const coreSlides = useMemo(() => buildSlides({ metrics, library: scopedLibrary, year: scope }), [
+    metrics,
+    scopedLibrary,
+    scope,
+  ]);
+
+  // Pressed Words lives in IndexedDB, which is async, unlike the rest
+  // of this deck (built synchronously from the CSV-derived library) — so
+  // these cards necessarily arrive an instant after the rest of the deck
+  // renders, once this resolves, rather than being part of the same
+  // synchronous buildSlides() pass.
+  const [vocabSlides, setVocabSlides] = useState([]);
+  useEffect(() => {
+    let cancelled = false;
+    const scopeLabel = scope === 'all' ? 'All Time' : String(scope);
+
+    getAllVocabEntries()
+      .then((entries) => {
+        if (cancelled || !entries.length) return;
+
+        const scrabblePower = computeScrabblePower(entries, scope);
+        const linguisticEra = computeLinguisticEra(entries, library, scope);
+
+        setVocabSlides(buildVocabInsightSlides({ scrabblePower, linguisticEra, scopeLabel }));
+      })
+      .catch((err) => {
+        console.warn('[ShelfLife] Could not load vocabulary insights:', err.message || err);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [library, scope]);
+
+  // Vocab-derived cards slot in just before the closing "outro" card, which
+  // buildSlides always places last.
+  const slides = useMemo(() => {
+    if (!vocabSlides.length) return coreSlides;
+    return [...coreSlides.slice(0, -1), ...vocabSlides, coreSlides[coreSlides.length - 1]];
+  }, [coreSlides, vocabSlides]);
+
+  const heroStats = useMemo(() => buildHeroStats(metrics, scopedLibrary), [metrics, scopedLibrary]);
+  const shareableSlides = slides;
+
+  const [error, setError] = useState(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [recapOpen, setRecapOpen] = useState(false);
+  const [current, setCurrent] = useState(0);
+  const slideRef = useRef(null);
+
+  function handleGenerate() {
+    setError(null);
+    if (slides.length <= 2) {
+      // just intro + outro — not enough read books to say anything interesting
+      setError(
+        scope === 'all'
+          ? "Finish and rate a few more books first. Right now there's not enough on your shelf to judge."
+          : `Not enough finished books in ${scope} for a recap. Try "All time" or a different year.`
+      );
+      return;
+    }
+    setCurrent(0);
+    setIsPlaying(true);
+  }
+
+  const goNext = useCallback(() => {
+    setCurrent((c) => Math.min(c + 1, slides.length - 1));
+  }, [slides]);
+
+  const goPrev = useCallback(() => {
+    setCurrent((c) => Math.max(c - 1, 0));
+  }, []);
+
+  useEffect(() => {
+    if (!isPlaying) return;
+    function onKey(e) {
+      if (e.key === 'ArrowRight') goNext();
+      if (e.key === 'ArrowLeft') goPrev();
+      if (e.key === 'Escape') setIsPlaying(false);
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isPlaying, goNext, goPrev]);
+
+  async function handleDownload() {
+    if (!slideRef.current) return;
+    try {
+      const dataUrl = await toPng(slideRef.current, { pixelRatio: 2 });
+      const link = document.createElement('a');
+      link.download = `petal-and-page-${slides[current].id}.png`;
+      link.href = dataUrl;
+      link.click();
+    } catch (e) {
+      setError('Could not export that slide as an image.');
+    }
+  }
+
+  if (!isPlaying) {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-10 sm:py-14">
+        <section className="panel spined spine-aware p-6 pt-8 sm:p-8 sm:pt-10">
+          <h1 className="font-serif text-[28px] sm:text-4xl leading-[1.1] card-title mb-4">
+            Your reading, decoded.
+          </h1>
+          <p className="text-[15px] leading-[28px] mb-6">
+            A recap built from your {scopedLibrary.read.length} finished books. Every card comes
+            straight from the math in your own CSV, so the verdict is entirely your fault.
+          </p>
+
+          {availableYears.length > 0 && (
+            <div className="mb-5">
+              <label className="block font-display text-[14px] font-semibold mb-2" htmlFor="recap-scope">
+                Recap for
+              </label>
+              <select
+                id="recap-scope"
+                value={scope}
+                onChange={(e) => setScope(e.target.value === 'all' ? 'all' : Number(e.target.value))}
+                className="field"
+              >
+                <option value="all">All time</option>
+                {availableYears.map((y) => (
+                  <option key={y} value={y}>
+                    {y} annual recap
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          <div className="flex flex-col gap-3">
+            <Button onClick={handleGenerate} size="lg" variant="dark">
+              <Sparkles className="w-4 h-4 shrink-0" /> Show me my cards
+            </Button>
+            <Button
+              onClick={() => setRecapOpen(true)}
+              size="lg"
+              variant="secondary"
+              className=""
+            >
+              <Share2 className="w-4 h-4 shrink-0" /> Make a shareable summary
+            </Button>
+          </div>
+          {error && (
+            <p className="mt-4 text-[15px] font-bold text-tomato" role="alert">
+              {error}
+            </p>
+          )}
+        </section>
+
+        {recapOpen && (
+          <RecapModal
+            heroStats={heroStats}
+            shareableSlides={shareableSlides}
+            scopeLabel={scope === 'all' ? 'All time' : `${scope} recap`}
+            onClose={() => setRecapOpen(false)}
+          />
+        )}
+
+      </div>
+    );
+  }
+
+  const slide = slides[current];
+
+  return (
+    <>
+      {/* Mobile: full-screen tap-through story */}
+      <div className="md:hidden fixed inset-0 z-40 bg-ink flex items-center justify-center p-4 sm:p-8">
+        {/* progress segments */}
+        <div className="absolute top-4 left-4 right-4 flex gap-1.5 z-10">
+          {slides.map((_, i) => (
+            <div key={i} className="h-1 flex-1 rounded-full bg-white/25 overflow-hidden">
+              <div
+                className="h-full bg-card transition-all"
+                style={{ width: i <= current ? '100%' : '0%' }}
+              />
+            </div>
+          ))}
+        </div>
+
+        <button
+          onClick={() => setIsPlaying(false)}
+          className="absolute top-8 right-4 sm:right-8 text-white/80 hover:text-white z-10 p-1"
+          aria-label="Close"
+        >
+          <X className="w-6 h-6" />
+        </button>
+
+        <div className="relative w-full max-w-sm aspect-[9/16] rounded-md overflow-hidden">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={slide.id}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="absolute inset-0"
+            >
+              <Slide
+                ref={slideRef}
+                slide={slide}
+                index={current}
+                total={slides.length}
+                onOpenSummary={() => setRecapOpen(true)}
+              />
+            </motion.div>
+          </AnimatePresence>
+
+          {/* tap zones */}
+          <button
+            className="absolute left-0 top-0 w-1/3 h-full"
+            aria-label="Previous slide"
+            onClick={goPrev}
+          />
+          <button
+            className="absolute right-0 top-0 w-1/3 h-full"
+            aria-label="Next slide"
+            onClick={goNext}
+          />
+        </div>
+
+        <button
+          onClick={goPrev}
+          disabled={current === 0}
+          className="hidden sm:flex absolute left-8 top-1/2 -translate-y-1/2 text-white/70 hover:text-white disabled:opacity-20"
+          aria-label="Previous"
+        >
+          <ChevronLeft className="w-8 h-8" />
+        </button>
+        <button
+          onClick={goNext}
+          disabled={current === slides.length - 1}
+          className="hidden sm:flex absolute right-8 top-1/2 -translate-y-1/2 text-white/70 hover:text-white disabled:opacity-20"
+          aria-label="Next"
+        >
+          <ChevronRight className="w-8 h-8" />
+        </button>
+
+        <button
+          onClick={handleDownload}
+          className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 font-display text-sm font-bold text-ink bg-card hover:bg-white px-4 py-2.5 rounded-sm"
+        >
+          <Download className="w-4 h-4" /> Save this card
+        </button>
+      </div>
+
+      {/* Desktop: all cards on one page, flip to reveal */}
+      <div className="hidden md:block">
+        <ShelfAwarenessGrid
+          slides={slides}
+          onClose={() => setIsPlaying(false)}
+          onOpenSummary={() => setRecapOpen(true)}
+        />
+      </div>
+
+      {recapOpen && (
+        <RecapModal
+          heroStats={heroStats}
+          shareableSlides={shareableSlides}
+          scopeLabel={scope === 'all' ? 'All Time' : `${scope} Recap`}
+          onClose={() => setRecapOpen(false)}
+        />
+      )}
+
+    </>
+  );
+}

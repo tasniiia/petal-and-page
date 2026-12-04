@@ -1,0 +1,95 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-paper text-ink font-body text-[16px] leading-[1.6];
+  }
+  /* Young Serif only ships one weight, so headings must not ask for bold. */
+  h1, h2, h3, h4 {
+    @apply font-serif font-normal;
+    text-wrap: balance;
+  }
+  p, li {
+    overflow-wrap: break-word;
+  }
+  ::selection {
+    background: theme('colors.moss');
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 3px solid theme('colors.moss');
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* A card that sits on the page */
+  .panel {
+    @apply bg-card rounded-2xl border border-line;
+    box-shadow: 0 1px 2px rgba(35, 64, 58, 0.06), 0 8px 20px -14px rgba(35, 64, 58, 0.3);
+  }
+  /* A flatter variant for notes inside a card */
+  .panel-tint {
+    @apply rounded-xl border border-line bg-mint;
+  }
+
+  /* Section title: sits above a thin stem line */
+  .card-title {
+    @apply border-b pb-3;
+    border-color: theme('colors.line');
+  }
+
+  /* A coloured band along the top of a card, like a seed packet's header */
+  .spined {
+    position: relative;
+    overflow: hidden;
+  }
+  .spined::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 6px;
+    background: var(--spine, theme('colors.moss'));
+  }
+
+  /* Kept for components that still use the old names */
+  .stamped {
+    @apply font-display font-bold inline-block leading-tight;
+  }
+  .hairline {
+    @apply border-t border-line;
+  }
+  .meta {
+    @apply font-display text-[13px] font-semibold leading-snug text-ink/65;
+  }
+
+  .field {
+    @apply w-full bg-white px-3 py-2.5 text-[16px] font-body text-ink rounded-lg border border-ink/30;
+  }
+  .field:focus {
+    @apply outline-none;
+    border-color: theme('colors.moss');
+    box-shadow: 0 0 0 3px rgba(63, 125, 88, 0.2);
+  }
+
+  .spine-home { --spine: theme('colors.moss'); }
+  .spine-vocab { --spine: theme('colors.poppy'); }
+  .spine-aware { --spine: theme('colors.lav'); }
+  .spine-pine { --spine: theme('colors.fern'); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
