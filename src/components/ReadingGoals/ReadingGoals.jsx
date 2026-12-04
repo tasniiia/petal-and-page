@@ -133,7 +133,7 @@ export default function ReadingGoals({ library }) {
       setNewTarget('');
       setShowForm(false);
     } catch (err) {
-      setError('Could not save that goal — try again.');
+      setError("Couldn't save that goal. Please try again.");
       console.warn('[ShelfLife] Failed to add goal:', err.message || err);
     }
   }

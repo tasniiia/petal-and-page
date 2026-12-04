@@ -189,51 +189,51 @@ function scorePair(finished, finishedMeta, candidate, candidateMeta, direction, 
 
 const GENRE_MATCH_TEMPLATES = [
   (genres, finishedTitle) =>
-    `It shares the genre${genres.length > 1 ? 's' : ''} "${genres.join('", "')}" with ${finishedTitle} — the strongest signal we have for a similar feel.`,
+    `It shares the genre${genres.length > 1 ? 's' : ''} "${genres.join('", "')}" with ${finishedTitle}, which is the strongest sign of a similar feel.`,
   (genres, finishedTitle) =>
-    `Genre-wise, this lines up closely with ${finishedTitle} — both are tagged "${genres.join('", "')}".`,
+    `Genre-wise, this lines up closely with ${finishedTitle}. Both are tagged "${genres.join('", "')}".`,
   (genres, finishedTitle) =>
     `The clearest overlap here is genre: "${genres.join('", "')}," same as ${finishedTitle}.`,
 ];
 const GENRE_NO_OVERLAP_TEMPLATES = [
   () => `We found genre data for both books, but it doesn't actually overlap, so this ranking leans on the other factors below.`,
   () => `Genre tags didn't line up between these two, so author, length, and era carried more weight here.`,
-  () => `No real genre overlap turned up — this one earned its spot on the strength of the other signals below.`,
+  () => `No real genre overlap here. This pick comes down to the other signals below.`,
 ];
 const KEYWORD_FALLBACK_TEMPLATES = [
   (kws) => `We couldn't find structured genre tags for one or both titles, but their descriptions share the themes "${kws.join('", "')}," which is what's driving this match.`,
-  (kws) => `No formal genre tags here, but the descriptions both touch on "${kws.join('", "')}" — that's the real thread connecting them.`,
+  (kws) => `No formal genre tags here, but the descriptions both touch on "${kws.join('", "')}". That's the thread connecting them.`,
   (kws) => `Genre tags were thin, but shared description themes ("${kws.join('", "')}") point to a real connection.`,
 ];
 const NO_DATA_TEMPLATES = [
   () => `We couldn't find genre or description data for one or both titles (likely a thin catalog entry for a newer or less common release), so this ranking leans on author, length, and era instead.`,
   () => `Genre and description data came up empty for one of these titles, so author, length, and era are doing the work here.`,
-  () => `Catalog data was thin for one of these — author, length, and publication era are the basis for this one.`,
+  () => `Catalog details were thin for one of these, so this pick rests on author, length and publication era.`,
 ];
 const SAME_AUTHOR_TEMPLATES = [
   (t) => `It's also by the same author as ${t}, so the voice and style should feel familiar.`,
-  (t) => `Same author as ${t} — expect a familiar voice.`,
+  (t) => `Same author as ${t}, so expect a familiar voice.`,
   (t) => `Written by the same author as ${t}.`,
 ];
 const LENGTH_SIMILAR_TEMPLATES = [
   (c, f) => `At ${c} pages vs. ${f}, it's a similar length commitment.`,
   (c, f) => `Length-wise, it's close to what you just read (${c} vs. ${f} pages).`,
-  (c, f) => `A comparable page count too — ${c} vs. ${f}.`,
+  (c, f) => `A similar length too: ${c} vs. ${f} pages.`,
 ];
 const LENGTH_DIFFERENT_TEMPLATES = [
   (c, f) => `At ${c} pages vs. ${f}, expect a noticeably different length.`,
-  (c, f) => `It's a different kind of time commitment — ${c} pages vs. ${f}.`,
+  (c, f) => `A different time commitment: ${c} vs. ${f} pages.`,
   (c, f) => `Page count is a real departure here: ${c} vs. ${f}.`,
 ];
 const ERA_SIMILAR_TEMPLATES = [
   (c, f) => `It was published around the same time (${c} vs. ${f}).`,
-  (c, f) => `Same era, roughly — ${c} vs. ${f}.`,
+  (c, f) => `Roughly the same era: ${c} vs. ${f}.`,
   (c, f) => `Publication dates land close together (${c} vs. ${f}).`,
 ];
 const ERA_DIFFERENT_TEMPLATES = [
   (c, f) => `It comes from a different era (${c} vs. ${f}).`,
   (c, f) => `Published in a different time period (${c} vs. ${f}).`,
-  (c, f) => `A different publication era — ${c} vs. ${f}.`,
+  (c, f) => `A different era: ${c} vs. ${f}.`,
 ];
 const RATING_TEMPLATES = [
   (r) => `Other readers rate it ${r}/5 elsewhere.`,
@@ -241,9 +241,9 @@ const RATING_TEMPLATES = [
   (r) => `Elsewhere, it's rated ${r}/5.`,
 ];
 const DIFF_NO_OVERLAP_TEMPLATES = [
-  (t) => `It shares no genre overlap with ${t} — a clean break from what you just read.`,
+  (t) => `No genre overlap with ${t}, so it's a clean break from what you just read.`,
   (t) => `Genre-wise this has nothing in common with ${t}, which is exactly the point.`,
-  (t) => `No genre overlap with ${t} at all — a real palate cleanser.`,
+  (t) => `Nothing in common with ${t} genre-wise. A real palate cleanser.`,
 ];
 const DIFF_NO_DATA_TEMPLATES = [
   () => `We couldn't find genre data for one or both titles, so this "different" pick leans on author, length, and era instead.`,
@@ -252,7 +252,7 @@ const DIFF_NO_DATA_TEMPLATES = [
 ];
 const DIFF_AUTHOR_TEMPLATES = [
   (c, f) => `It's also by a different author (${c} vs. ${f}).`,
-  (c, f) => `Different author too — ${c} vs. ${f}.`,
+  (c, f) => `A different author too: ${c} vs. ${f}.`,
   (c, f) => `Not the same author: ${c} vs. ${f}.`,
 ];
 
@@ -322,7 +322,7 @@ function buildWhy(finished, finishedMeta, candidate, candidateMeta, direction, v
       sentences.push(
         lengthDiff > 150
           ? pick(LENGTH_DIFFERENT_TEMPLATES, variant)(candidate.pages, finished.pages)
-          : `Length is fairly close (${candidate.pages} vs. ${finished.pages} pages) — the contrast here is more about genre and era.`
+          : `Length is fairly close (${candidate.pages} vs. ${finished.pages} pages). The contrast here is more about genre and era.`
       );
     }
     if (eraDiff != null) {
@@ -333,7 +333,7 @@ function buildWhy(finished, finishedMeta, candidate, candidateMeta, direction, v
       );
     }
     if (!sentences.length) {
-      sentences.push(`A change of pace from ${finished.title} — pulled from your to-read shelf as a palate cleanser.`);
+      sentences.push(`A change of pace from ${finished.title}, pulled from your to-read shelf.`);
     }
   }
 

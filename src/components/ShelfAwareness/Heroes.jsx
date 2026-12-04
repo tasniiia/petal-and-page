@@ -109,6 +109,36 @@ function Duo({ hero }) {
   );
 }
 
+/** A strip of film: the share of your shelf that made it to the screen is the exposed part. */
+function Reel({ hero }) {
+  const { big, unit, pct, film, tv } = hero;
+  const holes = 'repeating-linear-gradient(90deg, rgba(255,255,255,0.55) 0 7px, transparent 7px 15px)';
+  return (
+    <Band className="py-4">
+      <div className="flex items-baseline gap-2 mb-3">
+        <span className="font-display text-[54px] font-bold leading-none tracking-tight text-fern">
+          <CountText text={String(big)} />
+        </span>
+        <span className="font-display text-[16px] font-bold text-ink/75">{unit}</span>
+      </div>
+      <div className="rounded-md bg-ink overflow-hidden">
+        <div className="h-[7px] mx-1 mt-1 rounded-[1px]" style={{ backgroundImage: holes, backgroundSize: '15px 100%' }} />
+        <div className="flex h-9 mx-1 my-1 rounded-[3px] overflow-hidden bg-white/10">
+          <div className="h-full flex items-center px-2.5 font-display text-[13px] font-bold text-white" style={{ width: `${Math.max(14, pct)}%`, background: '#3F7D58' }}>
+            {pct}%
+          </div>
+        </div>
+        <div className="h-[7px] mx-1 mb-1 rounded-[1px]" style={{ backgroundImage: holes, backgroundSize: '15px 100%' }} />
+      </div>
+      <p className="font-display text-[13px] font-semibold text-ink/70 mt-2">
+        {film > 0 && `${film} on film`}
+        {film > 0 && tv > 0 && ' \u00b7 '}
+        {tv > 0 && `${tv} on TV`}
+      </p>
+    </Band>
+  );
+}
+
 /** Your whole shelf as dots, with the ones that count filled in. */
 function Dots({ hero }) {
   const { total, filled, big, unit } = hero;
@@ -342,6 +372,7 @@ export default function Hero({ hero }) {
   if (hero.type === 'garden') return <Garden hero={hero} />;
   if (hero.type === 'duo') return <Duo hero={hero} />;
   if (hero.type === 'dots') return <Dots hero={hero} />;
+  if (hero.type === 'reel') return <Reel hero={hero} />;
   if (hero.type === 'map') return <WorldMap hero={hero} />;
   if (hero.type === 'bouquet') return <Bouquet hero={hero} />;
   if (hero.type === 'split') return <Split hero={hero} />;

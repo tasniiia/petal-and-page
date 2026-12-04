@@ -29,7 +29,7 @@ export const GENRES = [
   { id: 'dystopian', label: 'Dystopian', flower: 'cherry', match: /\b(dystopi\w*|post-apocalyptic|apocalyptic)\b/ },
   { id: 'thriller', label: 'Mystery & thriller', flower: 'orchid', match: /\b(thrillers?|mystery|mysteries|crime|suspense|detective|noir|murder|true-crime|psychological)\b/ },
   { id: 'self-help', label: 'Self-help', flower: 'marigold', match: /\b(self-help|selfhelp|self-improvement|personal-development|productivity|habits|motivation|mindfulness)\b/ },
-  { id: 'classics', label: 'Classics', flower: 'bluebell', match: /\b(classics?|literature-classics|victorian)\b/ },
+  { id: 'classics', label: 'Classics', flower: 'lavender', match: /\b(classics?|literature-classics|victorian)\b/ },
   { id: 'magical', label: 'Magical realism', flower: 'ranunculus', match: /\b(magical-realism|magic-realism)\b/ },
   { id: 'anthology', label: 'Anthologies & essays', flower: 'daisy', match: /\b(short-stories|short-story|essays?|anthology|anthologies)\b/ },
   { id: 'other', label: 'Everything else', flower: 'dahlia', match: null },
@@ -170,7 +170,7 @@ export function loadFlowerChoices() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
     const merged = { ...base };
-    const ALIAS = { lavender: 'daffodil', forgetmenot: 'ranunculus' };
+    const ALIAS = { bluebell: 'lavender', forgetmenot: 'ranunculus' };
     for (const id of Object.keys(base)) if (saved[id]) merged[id] = ALIAS[saved[id]] || saved[id];
     // A saved set that repeats a flower falls back to the defaults.
     return new Set(Object.values(merged)).size === Object.keys(merged).length ? merged : base;

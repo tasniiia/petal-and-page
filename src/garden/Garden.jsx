@@ -20,7 +20,7 @@ const STEMS = [88, 128, 168, 204];
 const PLURAL = {
   poppy: 'poppies', sunflower: 'sunflowers', daffodil: 'daffodils', rose: 'roses', daisy: 'daisies',
   dahlia: 'dahlias', tulip: 'tulips', peony: 'peonies', ranunculus: 'ranunculuses', marigold: 'marigolds',
-  lily: 'lilies', cosmos: 'cosmos', zinnia: 'zinnias', orchid: 'orchids', bluebell: 'bluebells', cherry: 'cherry blossoms',
+  lily: 'lilies', cosmos: 'cosmos', zinnia: 'zinnias', orchid: 'orchids', lavender: 'lavender', cherry: 'cherry blossoms',
 };
 
 const fmtDate = (d) => (d ? d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'date unknown');

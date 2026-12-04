@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { CountText } from './Heroes';
+import Bloom from './Bloom';
 import { Donut, Histogram, RankedBars, Plants, Transitions, Arcs, Alphabet, SpineRow } from '../ui/charts';
 
 const TRACK = 'rgba(35,64,58,0.10)';
@@ -107,21 +109,12 @@ export default function SlideChart({ slide, color, size = 'lg' }) {
           </div>
         </div>
       );
-    case 'stamps':
-      return (
-        <ul className="grid grid-cols-3 gap-2 py-1">
-          {slide.stamps.map((s, i) => (
-            <li
-              key={s.label}
-              className="pp-rise relative rounded-md border-2 border-dashed border-moss/70 bg-white px-2.5 py-2 min-w-0"
-              style={{ transform: `rotate(${i % 2 ? 1.5 : -1.5}deg)`, animationDelay: `${i * 110}ms` }}
-            >
-              <p className="font-display text-[18px] font-bold leading-none" style={{ color }}>{s.count}</p>
-              <p className="font-display text-[13px] font-bold leading-snug mt-1 break-words">{s.label}</p>
-            </li>
-          ))}
-        </ul>
-      );
+    case 'places':
+      return <PlaceBars places={slide.places} color={color} />;
+    case 'runList':
+      return <RunList run={slide.runList} color={color} />;
+    case 'screen':
+      return <ScreenList screen={slide.screen} color={color} />;
     case 'bookList':
       return (
         <ul className="space-y-1.5">
@@ -141,4 +134,88 @@ export default function SlideChart({ slide, color, size = 'lg' }) {
     default:
       return null;
   }
+}
+
+
+/** Authors' countries as quiet ranked rows: name, a soft bar, and a count. */
+function PlaceBars({ places, color }) {
+  return (
+    <div className="space-y-2.5">
+      {places.rows.map((r, i) => (
+        <div key={r.label} className="pp-rise" style={{ animationDelay: `${i * 90}ms` }}>
+          <div className="flex items-baseline justify-between gap-3 mb-1">
+            <span className="font-display text-[14px] font-bold leading-snug break-words min-w-0">{r.label}</span>
+            <span className="font-display text-[14px] font-bold shrink-0" style={{ color }}>{r.count}</span>
+          </div>
+          <Bar pct={Math.max(6, r.pct)} color={color} h="h-1.5" />
+        </div>
+      ))}
+      {places.more > 0 && <p className="text-[12.5px] text-ink/60 pt-0.5">and {places.more} more {places.more === 1 ? 'country' : 'countries'}</p>}
+    </div>
+  );
+}
+
+/** The binge, in reading order: a series counts once, with how many of it you read. */
+function RunList({ run, color }) {
+  return (
+    <ul className="space-y-1.5">
+      {run.rows.map((r) => (
+        <li key={r.label} className="flex items-center gap-2.5 rounded-xl bg-mint/60 px-3 py-2">
+          <Bloom id={r.flower} head size={24} />
+          <div className="min-w-0 flex-1">
+            <p className="font-display text-[14px] font-bold leading-snug break-words">{r.series && r.count > 1 ? `${r.label} series` : r.label}</p>
+          </div>
+          {r.count > 1 ? (
+            <span className="font-display text-[13px] font-bold shrink-0" style={{ color }}>{r.count} books</span>
+          ) : (
+            <span className="text-[12px] text-ink/55 shrink-0">{r.when}</span>
+          )}
+        </li>
+      ))}
+      {run.more > 0 && <li className="text-[12.5px] text-ink/60 pl-1">and {run.more} more</li>}
+    </ul>
+  );
+}
+
+/** Film or TV: a small switch, then the titles as a quiet list with the year they came out. */
+function ScreenList({ screen, color }) {
+  const [tab, setTab] = useState(screen.filmCount >= screen.tvCount || !screen.tv.length ? 'film' : 'tv');
+  const tabs = [
+    { id: 'film', label: 'Film', n: screen.filmCount, items: screen.film },
+    { id: 'tv', label: 'TV', n: screen.tvCount, items: screen.tv },
+  ].filter((t) => t.items.length);
+  const cur = tabs.find((t) => t.id === tab) || tabs[0];
+  const shown = [...cur.items].sort((a, b) => b.count - a.count || a.year - b.year).slice(0, 7);
+  return (
+    <div>
+      {tabs.length > 1 && (
+        <div className="relative z-20 inline-flex rounded-full bg-mint p-0.5 mb-2.5" role="tablist">
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              role="tab"
+              aria-selected={cur.id === t.id}
+              onClick={() => setTab(t.id)}
+              className={`font-display text-[13px] font-bold rounded-full px-3.5 py-1 transition-colors ${cur.id === t.id ? 'bg-white shadow-sm' : 'text-ink/60'}`}
+              style={cur.id === t.id ? { color } : undefined}
+            >
+              {t.label} <span className="font-semibold opacity-70">{t.n}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      <ul className="divide-y divide-line">
+        {shown.map((it) => (
+          <li key={it.label} className="flex items-baseline justify-between gap-3 py-1.5">
+            <span className="font-display text-[14px] font-bold leading-snug break-words min-w-0">
+              {it.label}
+              {it.count > 1 && <span className="ml-1.5 text-[12.5px]" style={{ color }}>{'\u00d7'}{it.count}</span>}
+            </span>
+            <span className="text-[12px] text-ink/55 shrink-0 tabular-nums">{it.year}</span>
+          </li>
+        ))}
+      </ul>
+      {cur.items.length > shown.length && <p className="text-[12.5px] text-ink/60 pt-1.5">and {cur.items.length - shown.length} more</p>}
+    </div>
+  );
 }

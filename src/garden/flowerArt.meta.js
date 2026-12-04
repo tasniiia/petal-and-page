@@ -71,9 +71,9 @@ export const SPECIES = [
   "note": "Rare and a little mysterious. Mystery and thrillers."
  },
  {
-  "id": "bluebell",
-  "name": "Bluebell",
-  "note": "Old-fashioned woodland charm. Classics."
+  "id": "lavender",
+  "name": "Lavender",
+  "note": "Calm, soft and a little nostalgic. Classics."
  },
  {
   "id": "cherry",
@@ -81,3 +81,4 @@ export const SPECIES = [
   "note": "Beautiful and fleeting, a little eerie. Dystopian."
  }
 ];
+

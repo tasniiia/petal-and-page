@@ -45,7 +45,7 @@ export default function CurrentlyReadingHero({ library, onMarkFinished }) {
   function handleMarkFinished(book) {
     if (
       !window.confirm(
-        `Mark "${book.title}" as finished? It'll move to your read shelf here in Petal & Page — this doesn't update Goodreads itself.`
+        `Mark "${book.title}" as finished? It'll move to your read shelf here in Petal & Page. This won't change anything on Goodreads.`
       )
     ) {
       return;

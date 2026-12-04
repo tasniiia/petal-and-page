@@ -311,13 +311,14 @@ export default function ShelfAwareness({ library }) {
           ))}
         </div>
 
-        <button
-          onClick={() => setIsPlaying(false)}
-          className="absolute top-8 right-4 sm:right-8 text-white/80 hover:text-white z-10 p-1"
-          aria-label="Close"
-        >
-          <X className="w-6 h-6" />
-        </button>
+        <div className="absolute top-8 right-4 sm:right-8 z-10 flex items-center gap-1">
+          <button onClick={handleDownload} className="text-white/55 hover:text-white p-1.5" aria-label="Save this card as an image" title="Save this card">
+            <Download className="w-5 h-5" />
+          </button>
+          <button onClick={() => setIsPlaying(false)} className="text-white/70 hover:text-white p-1.5" aria-label="Close">
+            <X className="w-6 h-6" />
+          </button>
+        </div>
 
         <div className="relative rounded-2xl overflow-hidden" style={{ aspectRatio: '9 / 16', height: 'min(100%, 46rem)', maxWidth: '100%' }}>
           <AnimatePresence mode="wait">
@@ -327,7 +328,7 @@ export default function ShelfAwareness({ library }) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="absolute inset-0 isolate"
+              className="absolute inset-0"
             >
               <Slide
                 ref={slideRef}
@@ -370,19 +371,13 @@ export default function ShelfAwareness({ library }) {
           <ChevronRight className="w-8 h-8" />
         </button>
 
-        <button
-          onClick={handleDownload}
-          className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 font-display text-sm font-bold text-ink bg-card hover:bg-white px-4 py-2.5 rounded-sm"
-        >
-          <Download className="w-4 h-4" /> Save this card
-        </button>
       </div>
 
       {recapOpen && (
         <RecapModal
           heroStats={heroStats}
           shareableSlides={shareableSlides}
-          scopeLabel={scope === 'all' ? 'All Time' : `${scope} Recap`}
+          scopeLabel={scope === 'all' ? 'All time' : `${scope} recap`}
           onClose={() => setRecapOpen(false)}
         />
       )}

@@ -64,7 +64,7 @@ const Slide = forwardRef(function Slide({ slide, index, total, onOpenSummary, ge
                 {slide.id === 'outro' && onOpenSummary && (
                   <button
                     onClick={onOpenSummary}
-                    className="relative z-10 flex items-center justify-center gap-2 w-full rounded-full bg-ink text-card py-3 mt-2 font-display text-[15px] font-bold"
+                    className="relative z-20 flex items-center justify-center gap-2 w-full rounded-full bg-ink text-card py-3 mt-2 font-display text-[15px] font-bold"
                   >
                     <Share2 className="w-4 h-4" /> See your summary
                   </button>
@@ -96,8 +96,8 @@ const Slide = forwardRef(function Slide({ slide, index, total, onOpenSummary, ge
           </div>
 
           <div className="pt-3 mt-3 border-t border-line flex items-center gap-2 text-ink">
-            <Logo className="w-4 h-4" />
-            <span className="font-display text-[12px] font-bold text-ink/70">Petal & Page</span>
+            <Logo className="w-3.5 h-3.5 opacity-35 grayscale" />
+            <span className="font-display text-[11px] font-medium text-ink/40">Petal &amp; Page</span>
           </div>
         </div>
       </Packet>

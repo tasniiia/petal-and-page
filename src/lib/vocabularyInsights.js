@@ -151,7 +151,7 @@ export function buildVocabInsightSlides({ scrabblePower, linguisticEra, scopeLab
       headline: persona,
       stat: `${pct}%`,
       statLabel: `of ${totalWithYear} traceable words came from books published in the ${eraPhrase}`,
-      body: `Every word in your vault is tied to the book you learned it from — this isn't about the words' own age. ${dominantCount} of ${totalWithYear} traceable words came from books published in the ${eraPhrase}.${
+      body: `Every word in your vault is tied to the book you learned it from, so this isn't about the words' own age. ${dominantCount} of ${totalWithYear} traceable words came from books published in the ${eraPhrase}.${
         modernCount ? ` Only ${modernCount} came from a book published in the modern era.` : ''
       }`,
     });

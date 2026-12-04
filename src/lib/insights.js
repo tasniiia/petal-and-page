@@ -145,7 +145,28 @@ function sprint(seq, genreOf, labelOf) {
   let theme = null;
   if (byAuthor && byAuthor.n / books.length >= 0.6) theme = { type: 'author', label: byAuthor.key, share: byAuthor.n / books.length };
   else if (byGenre && byGenre.n / books.length >= 0.6) theme = { type: 'genre', label: labelOf(byGenre.key), id: byGenre.key, share: byGenre.n / books.length };
+  // Group the stretch by series so a Harry Potter run reads as one thing, not seven.
+  const groups = [];
+  const bySeries = new Map();
+  books.forEach((b) => {
+    const m = /\(([^()]*?),?\s*#\s*\d+[^()]*\)/.exec(String(b.title || ''));
+    const name = m ? m[1].trim() : '';
+    if (name) {
+      let g = bySeries.get(name);
+      if (!g) {
+        g = { label: name, series: true, n: 0, genre: genreOf(b), from: b.dateRead };
+        bySeries.set(name, g);
+        groups.push(g);
+      }
+      g.n++;
+    } else {
+      groups.push({ label: String(b.title || '').replace(/\s*\(.*$/, '').trim(), series: false, n: 1, genre: genreOf(b), from: b.dateRead });
+    }
+  });
+  const seriesRun = groups.filter((g) => g.series && g.n >= 3).sort((a, b) => b.n - a.n)[0] || null;
   return {
+    groups,
+    seriesRun,
     n: books.length,
     days,
     pages,
@@ -387,6 +408,42 @@ function titleLength(read) {
   return { groups: defs.map(fix), best: fix(sorted[0]), worst: fix(sorted[sorted.length - 1]), gap: r1(gap) };
 }
 
+const COUNTRY_ALIAS = {
+  'United Kingdom of Great Britain and Ireland': 'United Kingdom',
+  'Kingdom of Great Britain': 'United Kingdom',
+  'Kingdom of England': 'United Kingdom',
+  England: 'United Kingdom',
+  Scotland: 'United Kingdom',
+  Wales: 'United Kingdom',
+  'Northern Ireland': 'United Kingdom',
+  'German Empire': 'Germany',
+  'Nazi Germany': 'Germany',
+  'Weimar Republic': 'Germany',
+  'West Germany': 'Germany',
+  'East Germany': 'Germany',
+  'Russian Empire': 'Russia',
+  'Soviet Union': 'Russia',
+  'Russian Soviet Federative Socialist Republic': 'Russia',
+  'Austria-Hungary': 'Austria',
+  'Austrian Empire': 'Austria',
+  'Ottoman Empire': 'Turkey',
+  'Kingdom of Italy': 'Italy',
+  'French Third Republic': 'France',
+  'Kingdom of France': 'France',
+  'French Empire': 'France',
+  'Czechoslovakia': 'Czechia',
+  'Colony of New Zealand': 'New Zealand',
+  'British India': 'India',
+  'Dominion of India': 'India',
+  'Empire of Japan': 'Japan',
+  'Spanish Empire': 'Spain',
+  'Kingdom of Ireland': 'Ireland',
+  'Irish Free State': 'Ireland',
+  "People's Republic of China": 'China',
+  'Qing dynasty': 'China',
+};
+const cleanCountry = (c) => COUNTRY_ALIAS[c] || c;
+
 // 15. Where your authors are from (Wikidata).
 function authorCountries(read, authors) {
   if (!authors?.size) return null;
@@ -402,7 +459,7 @@ function authorCountries(read, authors) {
     const a = authors.get(k);
     if (!a || !a.countries?.length) return;
     known++;
-    a.countries.forEach((c) => (byCountry[c] = (byCountry[c] || 0) + 1));
+    new Set(a.countries.map(cleanCountry)).forEach((c) => (byCountry[c] = (byCountry[c] || 0) + 1));
   });
   const rows = Object.entries(byCountry).map(([country, n]) => ({ country, n })).sort((a, b) => b.n - a.n || a.country.localeCompare(b.country));
   if (known < 6 || rows.length < 3) return null;

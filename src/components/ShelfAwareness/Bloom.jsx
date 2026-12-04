@@ -1,10 +1,10 @@
 import { useFlowerArt } from '../../garden/FlowerDefs';
 
 // Bounding box [x, y, w, h] of each flower's head drawing, so a head always fits its frame.
-const HEAD_BOX = {"poppy":[-39,-39,77,77],"sunflower":[-37,-37,74,74],"daffodil":[-37,-38,77,72],"rose":[-36,-35,74,68],"cosmos":[-35,-32,67,65],"tulip":[-15,-39,31,44],"daisy":[-36,-34,71,69],"peony":[-42,-41,85,83],"dahlia":[-35,-35,70,70],"marigold":[-36,-36,71,72],"lily":[-38,-39,77,76],"ranunculus":[-38,-37,75,74],"zinnia":[-34,-35,68,70],"orchid":[-31,-30,62,61],"bluebell":[-8,-34,26,61],"cherry":[-33,-34,68,68]};
+const HEAD_BOX = {"poppy":[-39,-39,77,77],"sunflower":[-37,-37,74,74],"daffodil":[-37,-38,77,72],"rose":[-39,-35,77,78],"cosmos":[-35,-32,67,65],"tulip":[-17,-51,34,57],"daisy":[-36,-34,71,69],"peony":[-44,-40,86,85],"dahlia":[-35,-35,70,70],"marigold":[-36,-36,71,72],"lily":[-38,-39,77,76],"ranunculus":[-38,-37,75,74],"zinnia":[-36,-34,72,67],"orchid":[-31,-30,62,61],"lavender":[-10,-66,21,66],"cherry":[-33,-34,68,68]};
 
 // Bounding box of each whole plant (measured from the art), so tall blooms like tulips and daffodils never get cut off.
-const PLANT_BOX = {"poppy":[-50,-149,98,154],"sunflower":[-48,-148,94,153],"daffodil":[-52,-154,109,158],"rose":[-46,-145,94,150],"cosmos":[-44,-141,86,146],"tulip":[-50,-157,91,165],"daisy":[-47,-145,93,150],"peony":[-48,-146,97,151],"dahlia":[-41,-140,79,144],"marigold":[-43,-144,86,148],"lily":[-42,-143,84,147],"ranunculus":[-46,-144,90,149],"zinnia":[-40,-141,80,145],"orchid":[-39,-133,75,143],"bluebell":[-33,-150,71,155],"cherry":[-44,-145,88,150]};
+const PLANT_BOX = {"poppy":[-45,-145,89,149],"sunflower":[-43,-143,85,148],"daffodil":[-47,-149,98,152],"rose":[-45,-141,89,145],"cosmos":[-40,-137,78,142],"tulip":[-49,-167,89,175],"daisy":[-43,-141,84,146],"peony":[-45,-141,88,146],"dahlia":[-37,-136,72,140],"marigold":[-39,-139,77,144],"lily":[-38,-139,76,143],"ranunculus":[-42,-140,81,144],"zinnia":[-38,-136,76,140],"orchid":[-38,-130,73,139],"lavender":[-19,-186,42,189],"cherry":[-40,-141,80,145]};
 
 function plantView(id) {
   const [x, y, w, h] = PLANT_BOX[id] || [-50, -150, 100, 160];

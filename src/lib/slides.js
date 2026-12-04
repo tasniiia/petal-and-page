@@ -72,21 +72,27 @@ export function buildSlides({ metrics, insights = {}, library, year = 'all' }) {
         ? ` ${Math.round(theme.share * 100)}% of it was ${theme.label}.`
         : ` ${Math.round(theme.share * 100)}% of it was ${lower(theme.label)}.`
       : '';
+    const S = I.sprint;
+    const runText = S.seriesRun ? ` ${S.seriesRun.n} of the ${n} were the ${S.seriesRun.label} series, read back to back.` : '';
     add({
       id: 'sprint',
-      kind: 'spines',
-      flower: 'dahlia',
+      kind: 'runList',
+      flower: 'sunflower',
       eyebrow: 'The binge',
-      headline: `${n} books in ${days} days`,
-      spines: I.sprint.books,
+      headline: S.seriesRun ? `You read ${S.seriesRun.n} ${S.seriesRun.label} books in ${days} days` : `Your busiest stretch: ${n} books in ${days} days`,
       hero: {
         type: 'garden',
         dark: true,
         big: String(days),
         unit: `days, ${n} books`,
-        plants: I.sprint.books.map((b, i) => ({ flower: flowerOf(I.sprint.genres[i]), pct: pctOf(b.pages || 250, Math.max(...I.sprint.books.map((x) => x.pages || 250))) })),
+        plants: S.books.map((b, i) => ({ flower: flowerOf(S.genres[i]), pct: pctOf(b.pages || 250, Math.max(...S.books.map((x) => x.pages || 250))) })),
       },
-      body: `Your busiest stretch ran ${span}: ${pages.toLocaleString()} pages${perDay ? `, about ${perDay} a day` : ''}.${themeText}`,
+      chartWithHero: true,
+      runList: {
+        rows: S.groups.slice(0, 6).map((g) => ({ label: g.label, count: g.n, series: g.series, flower: flowerOf(g.genre), when: fmtDay(g.from) })),
+        more: Math.max(0, S.groups.length - 6),
+      },
+      body: `It ran ${span}: ${pages.toLocaleString()} pages${perDay ? `, about ${perDay} a day` : ''}.${runText || themeText}`,
     });
   }
 
@@ -128,22 +134,22 @@ export function buildSlides({ metrics, insights = {}, library, year = 'all' }) {
     const A = I.adapted;
     const top = A.rows[0];
     const isTv = (r) => /^TV/.test(r.note);
-    const pill = (r) => ({ label: r.name, count: r.books > 1 ? r.books : 0 });
+    const pill = (r) => ({ label: r.name, count: r.books > 1 ? r.books : 0, year: r.y });
     const tvRows = A.rows.filter(isTv).map(pill);
     const filmRows = A.rows.filter((r) => !isTv(r)).map(pill);
+    const rowOf = (r) => ({ label: r.name, count: r.books > 1 ? r.books : 0, year: r.y });
+    const filmCount = A.rows.filter((r) => !isTv(r)).reduce((n, r) => n + r.books, 0);
+    const tvCount = A.rows.filter(isTv).reduce((n, r) => n + r.books, 0);
     add({
       id: 'adapted',
-      kind: 'chips',
-      flower: 'bluebell',
+      kind: 'screen',
+      flower: 'lavender',
       eyebrow: 'Page to screen',
-      headline: `${A.count} of your ${A.total} books have been on screen`,
-      hero: { type: 'dots', big: A.count, unit: `of ${A.total} books made it to screen`, total: Math.min(A.total, 120), filled: Math.max(1, Math.round((A.count / A.total) * Math.min(A.total, 120))) },
+      headline: `${A.pct}% of your books have been adapted`,
+      hero: { type: 'reel', big: A.count, unit: `of ${A.total} books on screen`, pct: Math.round((A.count / A.total) * 100), film: filmCount, tv: tvCount },
       chartWithHero: true,
-      chips: [
-        filmRows.length ? { heading: 'In theaters', items: filmRows } : null,
-        tvRows.length ? { heading: 'On TV', items: tvRows } : null,
-      ].filter(Boolean),
-      body: `${A.pct}% of your shelf.${top.books > 1 ? ` ${top.name} is ${top.books} of them.` : ''}`,
+      screen: { film: filmRows.map((r) => r), tv: tvRows.map((r) => r), filmCount, tvCount },
+      body: A.ratingGap != null && A.ratingGap ? `You rate the adapted ones ${Math.abs(A.ratingGap).toFixed(1)} stars ${A.ratingGap > 0 ? 'higher' : 'lower'} than the rest.${top.books > 1 ? ` ${top.name} accounts for ${top.books} of them.` : ''}` : (top.books > 1 ? `${top.name} accounts for ${top.books} of them.` : 'Film and TV adaptations, matched through Wikidata.'),
     });
   }
 
@@ -155,13 +161,13 @@ export function buildSlides({ metrics, insights = {}, library, year = 'all' }) {
     add({
       id: 'hypeGems',
       kind: 'donut',
-      flower: 'zinnia',
-      eyebrow: 'Hype vs. hidden gems',
+      flower: 'cosmos',
+      eyebrow: 'Hype and hidden gems',
       headline: persona,
       hero: {
         type: 'duo',
-        left: { flower: 'zinnia', num: H.bottom.n, text: shortNum(H.bottom.n), unit: 'readers shelved it', label: H.bottom.title },
-        right: { flower: 'zinnia', num: H.top.n, text: shortNum(H.top.n), unit: 'readers shelved it', label: H.top.title },
+        left: { flower: 'daisy', num: H.bottom.n, text: shortNum(H.bottom.n), unit: 'readers shelved it', label: H.bottom.title },
+        right: { flower: 'cosmos', num: H.top.n, text: shortNum(H.top.n), unit: 'readers shelved it', label: H.top.title },
         ratio: `${ratio.toLocaleString('en-US')}×`,
       },
       chartWithHero: true,
@@ -176,7 +182,7 @@ export function buildSlides({ metrics, insights = {}, library, year = 'all' }) {
     const max = shown[0].n;
     add({
       id: 'authorCountries',
-      kind: 'stamps',
+      kind: 'places',
       flower: 'cosmos',
       eyebrow: 'Passport stamps',
       headline: `Your authors come from ${C.countries} countries`,
@@ -187,8 +193,8 @@ export function buildSlides({ metrics, insights = {}, library, year = 'all' }) {
         pins: C.rows.map((r) => ({ r, pt: pointFor(r.country) })).filter((x) => x.pt).map(({ r, pt }) => ({ label: r.country, count: r.n, lat: pt[0], lon: pt[1], flower: 'cosmos' })),
       },
       chartWithHero: true,
-      stamps: shown.slice(0, 6).map((r) => ({ label: r.country, count: `${r.n}` })),
-      body: `By citizenship, for the ${C.known} of your ${C.total} authors Wikidata could place.${C.rows.length > 5 ? ` Plus ${C.rows.length - 5} more.` : ''}`,
+      places: { rows: shown.map((r) => ({ label: r.country, count: r.n, pct: Math.round((r.n / max) * 100) })), more: Math.max(0, C.rows.length - shown.length) },
+      body: `Counted by author citizenship. Wikidata could place ${C.known} of your ${C.total} authors.`,
     });
   }
 
@@ -243,7 +249,7 @@ export function buildSlides({ metrics, insights = {}, library, year = 'all' }) {
       eyebrow: 'Palate cleansers',
       headline: `You change genres ${switchPct}% of the time`,
       transitions: top.map((p) => ({ ...p, fromFlower: flowerOf(p.from), toFlower: flowerOf(p.to) })),
-      body: `Across ${total} back-to-back pairs, you read the same genre twice only ${stickiness}% of the time. Your favorite swap: ${lower(t.fromLabel)} followed by ${lower(t.toLabel)}, ${t.n} times.`,
+      body: `Out of ${total} back-to-back reads, only ${stickiness}% stayed in the same genre. Your favorite swap is ${lower(t.fromLabel)} to ${lower(t.toLabel)}, ${t.n} times.`,
     });
   }
 
@@ -431,12 +437,12 @@ export function buildSlides({ metrics, insights = {}, library, year = 'all' }) {
       kind: 'pageBars',
       flower: 'peony',
       eyebrow: 'The bookends',
-      headline: `${ratio}x the length`,
+      headline: `One book was ${ratio}× longer`,
       pageBars: [
         { title: shortest.title, author: shortest.author, pages: shortest.pages, pct: Math.max(6, Math.round((100 * shortest.pages) / longest.pages)) },
         { title: longest.title, author: longest.author, pages: longest.pages, pct: 100 },
       ],
-      body: `"${shortest.title}" was a quick ${shortest.pages} pages. "${longest.title}" ran ${ratio}x as long at ${longest.pages}. Same reader, very different commitments.`,
+      body: `"${shortest.title}" was a quick ${shortest.pages} pages. "${longest.title}" ran ${ratio}× as long at ${longest.pages}.`,
     });
   }
 
@@ -519,13 +525,13 @@ export function buildSlides({ metrics, insights = {}, library, year = 'all' }) {
     add({
       id: 'graveyard',
       kind: 'book',
-      flower: 'bluebell',
+      flower: 'lavender',
       eyebrow: 'To-read graveyard',
       stat: yearsWaiting >= 1 ? `${yearsWaiting} yr${yearsWaiting === 1 ? '' : 's'}` : 'New',
-      statLabel: 'on your to-read shelf, the longest wait',
+      statLabel: 'the longest wait on your to-read shelf',
       headline: book.title,
       author: book.author,
-      body: `Added ${yearsWaiting} year${yearsWaiting === 1 ? '' : 's'} ago and still waiting. It isn't going anywhere, but neither, apparently, are you.`,
+      body: yearsWaiting >= 1 ? `You added it ${yearsWaiting} year${yearsWaiting === 1 ? '' : 's'} ago and it's still waiting. Maybe this is the year.` : 'Added recently and still waiting its turn.',
     });
   }
 
@@ -552,7 +558,7 @@ export function buildSlides({ metrics, insights = {}, library, year = 'all' }) {
     flower: 'sunflower',
     eyebrow: scopeEyebrow,
     headline: year === 'all' ? 'That’s your shelf.' : `That’s your ${year}.`,
-    body: 'Save your favorite packet and pass it on.',
+    body: 'Pick the cards you love most and save them to share.',
   });
 
   // Notability (0-1): how surprising a card is. Every card still shows in the
