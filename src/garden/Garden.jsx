@@ -14,7 +14,9 @@ const SOIL_Y = 350;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const SEASON = ['#E3EDF1', '#E3EDF1', '#E4F1E6', '#E4F1E6', '#E4F1E6', '#F4F0D6', '#F4F0D6', '#F4F0D6', '#F3E5D5', '#F3E5D5', '#F3E5D5', '#E3EDF1'];
 // Four rows from back to front: baseline y and scale.
-const ROWS = [[262, 0.72], [288, 0.8], [314, 0.9], [340, 1.0]];
+const ROWS = [[306, 0.74], [320, 0.82], [334, 0.92], [347, 1.0]];
+const GROUND_Y = 294; // where the grass starts; every row is planted below this line
+const EDGE = 50; // keeps wide blooms inside the picture
 // Plants further back sit a little softer, like a garden seen with some depth.
 const ROW_OPACITY = [0.88, 0.94, 0.98, 1];
 const GAP = 38; // room between neighbours in a row, so stems and leaves don't pile up
@@ -45,7 +47,7 @@ function placeYear(list) {
     .sort((a, b) => a.dateRead - b.dateRead)
     .forEach((book, n) => {
       const d = book.dateRead;
-      const xt = 30 + (d.getMonth() + (d.getDate() - 1) / 31) * ((W - 60) / 12);
+      const xt = EDGE + (d.getMonth() + (d.getDate() - 1) / 31) * ((W - 2 * EDGE) / 12);
       let r = -1;
       let x = xt;
       for (let k = 0; k < 4; k++) {
@@ -59,9 +61,9 @@ function placeYear(list) {
         r = last.indexOf(Math.min(...last));
         x = last[r] + GAP * ROWS[r][1];
       }
-      x = Math.min(x, W - 22);
+      x = Math.min(x, W - EDGE);
       last[r] = x;
-      out.push({ book, x: Math.min(W - 22, x + jig(book.title, 'x') * 8), r, lean: jig(book.title, 'l') * 7 });
+      out.push({ book, x: Math.max(EDGE, Math.min(W - EDGE, x + jig(book.title, 'x') * 8)), r, lean: jig(book.title, 'l') * 3 });
     });
   return out.sort((a, b) => a.r - b.r);
 }
@@ -79,8 +81,9 @@ function YearGarden({ books, genreOf, choices, picked, focus, onPick, growing, s
           ))}
           <rect width="30" height={SOIL_Y} fill={SEASON[0]} />
           <rect x={W - 30} width="30" height={SOIL_Y} fill={SEASON[11]} />
-          <ellipse cx="190" cy={SOIL_Y - 20} rx="300" ry="40" fill="#BFDCC8" opacity=".55" />
-          <ellipse cx="560" cy={SOIL_Y - 14} rx="300" ry="36" fill="#B3D5BE" opacity=".8" />
+          <path d={`M0 ${GROUND_Y} C120 ${GROUND_Y - 9} 250 ${GROUND_Y + 5} 380 ${GROUND_Y - 3} S620 ${GROUND_Y + 7} ${W} ${GROUND_Y - 5} V${SOIL_Y} H0Z`} fill="#CFE5D2" />
+          <path d={`M0 ${GROUND_Y + 18} C140 ${GROUND_Y + 10} 260 ${GROUND_Y + 24} 400 ${GROUND_Y + 15} S640 ${GROUND_Y + 24} ${W} ${GROUND_Y + 14} V${SOIL_Y} H0Z`} fill="#BBDAC4" />
+          <path d={`M0 ${GROUND_Y + 36} C150 ${GROUND_Y + 30} 300 ${GROUND_Y + 42} 440 ${GROUND_Y + 34} S650 ${GROUND_Y + 40} ${W} ${GROUND_Y + 32} V${SOIL_Y} H0Z`} fill="#A8CDB3" />
           {[['Winter', 1.5], ['Spring', 4], ['Summer', 7], ['Autumn', 10]].map(([n, m]) => (
             <text key={n} x={30 + m * bw} y="20" textAnchor="middle" fontSize="12" fontWeight="600" fill="#566E66">{n}</text>
           ))}
@@ -98,6 +101,7 @@ function YearGarden({ books, genreOf, choices, picked, focus, onPick, growing, s
                 transform={`translate(${x.toFixed(1)} ${R[0]})`}
                 opacity={dim ? 0.4 : ROW_OPACITY[r]}
               >
+                <ellipse rx={17 * s} ry={3.4 * s} fill="#4F7A62" opacity=".22" />
                 {g ? (
                   <g className="pp-bloom" style={bloomDelay(i)}>
                     <g transform={`rotate(${lean.toFixed(1)}) scale(${s.toFixed(3)})`}>
