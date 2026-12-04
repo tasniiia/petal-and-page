@@ -10,7 +10,7 @@
 // of the persistent metadata cache already handled in bookMetadata.js
 // (that one is a deliberate, permanent cache; this one should not be).
 
-const CACHE_NAME = 'petalpage-shell-v23';
+const CACHE_NAME = 'petalpage-shell-v24';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

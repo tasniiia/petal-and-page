@@ -108,7 +108,7 @@ function look(k) {
     r,
     style,
     W: 48 + r('tw') * 16, // half-width of the paper where it opens out
-    top: 100 + r('top') * 12, // where the paper's top edge sits
+    top: 116 + r('top') * 10, // where the paper's top edge sits (the blooms rise out of it)
     tilt: (r('tilt') - 0.5) * 13,
     tie: style === 4 ? 176 + r('tie') * 8 : 194 + r('tie') * 8, // where the bunch is gathered and tied
     bow: pick(['bow', 'knot', 'band', 'bow'], r('bow')),
@@ -130,7 +130,8 @@ function sheet({ G, W, topY, dip, skew }) {
   );
 }
 
-function Wrap({ P }) {
+// part 'back' sits behind the flowers; part 'front' is the sheet the blooms nestle into, plus the tie.
+function Wrap({ P, part }) {
   const { style, W, top, tie, bow, tieCol, mirror, paper } = P;
   const sd = mirror ? -1 : 1;
   const ribbon = tieCol !== TIES[0] && tieCol !== TIES[1];
@@ -148,6 +149,7 @@ function Wrap({ P }) {
   }
   const op = style === 1 ? [0.95, 0.92, 0.9] : [1, 1, 1];
   let body = null;
+  let backBody = null;
   if (!bare) {
     const back = sheet({ G: tie, W: W + 7, topY: top - 5, dip: 3, skew: 2 });
     const mid = sheet({ G: tie, W: W + 1, topY: top + 1, dip: -2, skew: -3 });
@@ -168,10 +170,14 @@ function Wrap({ P }) {
         print.push(<path key={i} d={`M${100 - w} ${y} L${100 + w} ${y}`} stroke="#7F7A6C" strokeWidth="1.4" strokeDasharray={['6 2 11 3', '11 3 4 2', '4 2 8 2 5 3'][i % 3]} opacity=".4" />);
       }
     }
-    body = (
+    backBody = (
       <>
         <path d={back} fill={c[0]} opacity={op[0]} transform={`rotate(${-12 * sd} 100 ${tie})`} />
         <path d={mid} fill={c[1]} opacity={op[1]} transform={`rotate(${10 * sd} 100 ${tie})`} />
+      </>
+    );
+    body = (
+      <>
         <path d={front} fill={c[2]} opacity={op[2]} />
         {print}
         {pleats}
@@ -184,15 +190,22 @@ function Wrap({ P }) {
   const crinkles = bare ? null : [-9, -4.5, 0, 4.5, 9].map((dx, i) => (
     <path key={i} d={`M${100 + dx * 0.5} ${y - 1} Q${100 + dx * 0.9} ${y - 7} ${100 + dx * 1.5} ${y - 13 - (i % 2) * 3}`} stroke={c ? c[3] : '#0004'} strokeWidth=".9" fill="none" strokeLinecap="round" opacity=".45" />
   ));
+  if (part === 'back') {
+    return (
+      <g pointerEvents="none">
+        {bare &&
+          [-12, -6, -1, 5, 11, 15].map((dx, i) => (
+            <path key={i} d={`M${100 + dx * 0.15} ${tie - 6} L${100 + dx} ${242 + ((i * 7) % 9)}`} stroke={i % 2 ? '#4A8A5C' : '#5C9468'} strokeWidth="2.6" strokeLinecap="round" />
+          ))}
+        {backBody}
+      </g>
+    );
+  }
   return (
     <g pointerEvents="none">
-      {bare &&
-        [-12, -6, -1, 5, 11, 15].map((dx, i) => (
-          <path key={i} d={`M${100 + dx * 0.15} ${tie - 6} L${100 + dx} ${242 + ((i * 7) % 9)}`} stroke={i % 2 ? '#4A8A5C' : '#5C9468'} strokeWidth="2.6" strokeLinecap="round" />
-        ))}
       {body}
       {crinkles}
-      {ribbon ? <RibbonTie y={y} col={col} sd={sd} bow={bow === 'knot' ? 'knot' : 'bow'} /> : <TwineTie y={y} col={col} sd={sd} bow={bow} />}
+      <HandTie y={y} col={col} sd={sd} kind={bow} twine={!ribbon} rot={(paper - 0.5) * 16} />
     </g>
   );
 }
@@ -205,73 +218,53 @@ function shade(hex, amt) {
   return `#${[(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => f(v).toString(16).padStart(2, '0')).join('')}`;
 }
 
-/** A satin ribbon: a snug band, a knot, two teardrop loops and two forked tails. */
-function RibbonTie({ y, col, sd, bow }) {
-  const dark = shade(col, -38);
-  const light = shade(col, 40);
-  const loop = (m) => `M100 ${y + 1} C${100 + m * 9} ${y - 13} ${100 + m * 21} ${y - 11} ${100 + m * 20} ${y + 1} C${100 + m * 19} ${y + 10} ${100 + m * 9} ${y + 8} 100 ${y + 1}Z`;
-  const tail = (m, len) => `M${100 + m * 1.5} ${y + 3} L${100 + m * (3 + len * 0.45)} ${y + len} L${100 + m * (3 + len * 0.45 - 4.5)} ${y + len - 3} L${100 + m * (3 + len * 0.45 - 6)} ${y + len + 3} L${100 + m * 0.5} ${y + 5}Z`;
-  return (
-    <g transform={`translate(${sd * 1.5} 0)`}>
-      <path d={`M${100 - 9} ${y} Q100 ${y + 4} ${100 + 9} ${y}`} stroke={col} strokeWidth="5" strokeLinecap="round" fill="none" />
-      <path d={`M${100 - 9} ${y - 1.4} Q100 ${y + 2.6} ${100 + 9} ${y - 1.4}`} stroke={light} strokeWidth="1" strokeLinecap="round" fill="none" opacity=".7" />
-      {bow === 'bow' && (
-        <>
-          <path d={tail(-1, 22)} fill={col} stroke={dark} strokeWidth=".6" strokeLinejoin="round" />
-          <path d={tail(1, 19)} fill={col} stroke={dark} strokeWidth=".6" strokeLinejoin="round" />
-          <path d={loop(-1)} fill={col} stroke={dark} strokeWidth=".7" strokeLinejoin="round" />
-          <path d={loop(1)} fill={col} stroke={dark} strokeWidth=".7" strokeLinejoin="round" />
-          <path d={`M${100 - 6} ${y - 1} C${100 - 11} ${y - 7} ${100 - 15} ${y - 6} ${100 - 15} ${y}`} stroke={light} strokeWidth="1.2" fill="none" strokeLinecap="round" opacity=".8" />
-          <path d={`M${100 + 6} ${y - 1} C${100 + 11} ${y - 7} ${100 + 15} ${y - 6} ${100 + 15} ${y}`} stroke={light} strokeWidth="1.2" fill="none" strokeLinecap="round" opacity=".8" />
-        </>
-      )}
-      {bow === 'knot' && (
-        <>
-          <path d={tail(-1, 17)} fill={col} stroke={dark} strokeWidth=".6" strokeLinejoin="round" />
-          <path d={tail(1, 14)} fill={col} stroke={dark} strokeWidth=".6" strokeLinejoin="round" />
-        </>
-      )}
-      <rect x="96.5" y={y - 3} width="7" height="7" rx="2.6" fill={col} stroke={dark} strokeWidth=".7" />
-      <path d={`M98 ${y - 1.2} Q100 ${y - 2.2} 102 ${y - 1.2}`} stroke={light} strokeWidth=".9" fill="none" strokeLinecap="round" />
-    </g>
-  );
-}
-
-/** Natural jute twine: two wraps with a twisted look, tied in a loose bow with frayed ends. */
-function TwineTie({ y, col, sd, bow }) {
-  const dark = shade(col, -30);
-  const light = shade(col, 36);
-  const strand = (d, w = 2.2) => (
+/**
+ * A bow tied by hand: thin ribbon (or jute twine) with a small knot, two loops that
+ * aren't quite the same size, and two tails of different lengths that curve a little.
+ */
+function HandTie({ y, col, sd, kind, twine, rot }) {
+  const dark = shade(col, -34);
+  const light = shade(col, 44);
+  const w = twine ? 1.25 : 2.1; // thin on purpose
+  const line = (d, width = w) => (
     <>
-      <path d={d} stroke={col} strokeWidth={w} fill="none" strokeLinecap="round" />
-      <path d={d} stroke={light} strokeWidth={w * 0.45} fill="none" strokeLinecap="round" strokeDasharray="1.6 1.8" opacity=".85" />
+      <path d={d} stroke={dark} strokeWidth={width + 0.7} fill="none" strokeLinecap="round" opacity=".55" />
+      <path d={d} stroke={col} strokeWidth={width} fill="none" strokeLinecap="round" />
+      {twine ? (
+        <path d={d} stroke={light} strokeWidth={width * 0.4} fill="none" strokeLinecap="round" strokeDasharray="1.3 1.6" />
+      ) : (
+        <path d={d} stroke={light} strokeWidth={width * 0.3} fill="none" strokeLinecap="round" opacity=".8" transform="translate(-.3 -.4)" />
+      )}
     </>
   );
-  const loopL = `M100 ${y + 1} C${100 - 8} ${y - 12} ${100 - 21} ${y - 9} ${100 - 19} ${y + 1} C${100 - 17} ${y + 8} ${100 - 8} ${y + 6} 100 ${y + 1}`;
-  const loopR = `M100 ${y + 1} C${100 + 8} ${y - 12} ${100 + 21} ${y - 9} ${100 + 19} ${y + 1} C${100 + 17} ${y + 8} ${100 + 8} ${y + 6} 100 ${y + 1}`;
-  const fray = (x, y0, dx) => [0, 1, 2].map((i) => (
-    <path key={i} d={`M${x} ${y0} l${dx * (1 + i * 0.9) - dx} ${3 + i * 0.6}`} stroke={dark} strokeWidth=".7" strokeLinecap="round" fill="none" />
-  ));
+  const big = 1.12;
+  const small = 0.88;
+  // a loop: leaves the knot, swings out and over, and comes back in
+  const loop = (m, k, lift) => `M100 ${y} C${100 + m * 5 * k} ${y - 9 * k - lift} ${100 + m * 15 * k} ${y - 8 * k - lift} ${100 + m * 14 * k} ${y - 1 - lift * 0.3} C${100 + m * 13 * k} ${y + 4 * k} ${100 + m * 6 * k} ${y + 3 * k} 100 ${y}`;
   return (
-    <g transform={`translate(${sd * 1.5} 0)`}>
-      {strand(`M${100 - 9} ${y - 2.2} Q100 ${y + 1.8} ${100 + 9} ${y - 2.2}`)}
-      {strand(`M${100 - 9} ${y + 1.2} Q100 ${y + 5.2} ${100 + 9} ${y + 1.2}`)}
-      {bow !== 'band' && (
+    <g transform={`translate(${sd * 0.8} 0) rotate(${rot} 100 ${y})`}>
+      {/* the band round the stems */}
+      {line(`M${100 - 9} ${y - 0.6} Q100 ${y + 2.6} ${100 + 9} ${y - 0.6}`, w)}
+      {kind !== 'band' && (
         <>
-          {bow === 'bow' && (
+          {kind !== 'knot' && (
             <>
-              {strand(loopL, 1.8)}
-              {strand(loopR, 1.8)}
+              {line(loop(-1, small, 0))}
+              {line(loop(1, big, 1.2))}
             </>
           )}
-          {strand(`M99 ${y + 3} Q${94 - sd * 2} ${y + 14} ${90 - sd * 2} ${y + 23}`, 1.8)}
-          {strand(`M101 ${y + 3} Q${106 + sd * 2} ${y + 13} ${110 + sd * 2} ${y + 20}`, 1.8)}
-          {fray(90 - sd * 2, y + 23, -1)}
-          {fray(110 + sd * 2, y + 20, 1)}
+          {/* two tails, one longer, each with its own gentle curve */}
+          {line(`M99.3 ${y + 1} C${96 - sd} ${y + 8} ${92 - sd * 2} ${y + 13} ${91 - sd * 3} ${y + 21}`)}
+          {line(`M100.8 ${y + 1} C${103 + sd} ${y + 7} ${106 + sd} ${y + 11} ${105 + sd * 2} ${y + 16.5}`)}
+          {twine && (
+            <>
+              <path d={`M${91 - sd * 3} ${y + 21} l-.9 2.4 M${91 - sd * 3} ${y + 21} l.6 2.7 M${91 - sd * 3} ${y + 21} l1.5 2.2`} stroke={dark} strokeWidth=".6" strokeLinecap="round" fill="none" />
+              <path d={`M${105 + sd * 2} ${y + 16.5} l.7 2.4 M${105 + sd * 2} ${y + 16.5} l1.6 1.8`} stroke={dark} strokeWidth=".6" strokeLinecap="round" fill="none" />
+            </>
+          )}
         </>
       )}
-      <circle cx="100" cy={y + 1.2} r="3" fill={col} stroke={dark} strokeWidth=".7" />
-      <path d={`M98.4 ${y} Q100 ${y - 1} 101.6 ${y}`} stroke={light} strokeWidth=".8" fill="none" strokeLinecap="round" />
+      <circle cx="100" cy={y + 0.4} r={twine ? 1.7 : 1.9} fill={col} stroke={dark} strokeWidth=".6" />
     </g>
   );
 }
@@ -284,8 +277,8 @@ function Bunch({ books, genreOf, choices, picked, onPick, k, plain }) {
   const hs = (n <= 5 ? 0.62 : n <= 9 ? 0.52 : n <= 14 ? 0.44 : n <= 22 ? 0.36 : 0.3) * (0.93 + r('hs') * 0.14);
   const R = (n <= 5 ? 34 : n <= 9 ? 46 : 56) * (0.9 + r('R') * 0.2);
   const cx = 100 + (r('cx') - 0.5) * 12;
-  const cy = 98 + (r('cy') - 0.5) * 8;
-  const asp = 0.66 + r('as') * 0.16;
+  const cy = 80 + (r('cy') - 0.5) * 6;
+  const asp = 0.5 + r('as') * 0.12;
   const heads = books.map((book, i) => {
     const rr = R * Math.sqrt((i + 0.5) / n);
     const th = i * 2.39996 + r('ph') * 6;
@@ -294,7 +287,7 @@ function Bunch({ books, genreOf, choices, picked, onPick, k, plain }) {
       book,
       r: rr,
       x: cx + rr * Math.cos(th),
-      y: cy + rr * Math.sin(th) * asp + (rr / R) ** 2 * 16 - lift * 6,
+      y: cy + rr * Math.sin(th) * asp + (rr / R) ** 2 * 8 - lift * 4,
       rot: (hash(book.title) - 0.5) * 70,
     };
   });
@@ -321,7 +314,7 @@ function Bunch({ books, genreOf, choices, picked, onPick, k, plain }) {
           const dx = (i - (tips - 1) / 2) * (4 + r(`t${i}`) * 3);
           return <path key={`e${i}`} d={`M${100 + dx * 0.5} ${P.tie} L${100 + dx * 1.2} ${244 + r(`tl${i}`) * 8}`} stroke="#4A8A5C" strokeWidth="2.6" strokeLinecap="round" />;
         })}
-      <Wrap P={P} />
+      <Wrap P={P} part="back" />
       {order.map((h, i) => {
         const g = genreOf(h.book);
         const s = hs * (0.9 + 0.04 * (h.book.myRating || 3));
@@ -344,6 +337,7 @@ function Bunch({ books, genreOf, choices, picked, onPick, k, plain }) {
           </Pick>
         );
       })}
+      <Wrap P={P} part="front" />
     </g>
   );
 }
