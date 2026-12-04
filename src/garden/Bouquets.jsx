@@ -107,7 +107,7 @@ function look(k) {
   return {
     r,
     style,
-    W: 48 + r('tw') * 16, // half-width of the paper where it opens out
+    W: 44 + r('tw') * 14, // half-width of the paper where it opens out
     top: 116 + r('top') * 10, // where the paper's top edge sits (the blooms rise out of it)
     tilt: (r('tilt') - 0.5) * 13,
     tie: style === 4 ? 176 + r('tie') * 8 : 194 + r('tie') * 8, // where the bunch is gathered and tied
@@ -331,6 +331,44 @@ function Bunch({ books, genreOf, choices, picked, onPick, k, plain }) {
     h.y += dome * dome * 7; // outer blooms droop a little, like a real bunch
     h.r = Math.hypot(h.x - cx, h.y - cy);
   });
+  // Keep the whole bunch inside the card: work out where everything lands once the bunch is
+  // tilted and scaled up, then slide it back in if any bloom or sheet of paper would be cut off.
+  const BIG = 1.1;
+  const th0 = (P.tilt * Math.PI) / 180;
+  const place = (x, y) => {
+    const rx = 100 + (x - 100) * Math.cos(th0) - (y - 240) * Math.sin(th0);
+    const ry = 240 + (x - 100) * Math.sin(th0) + (y - 240) * Math.cos(th0);
+    return [100 + BIG * (rx - 100), 132 + BIG * (ry - 132)];
+  };
+  let minX = 999;
+  let maxX = -999;
+  let minY = 999;
+  heads.forEach((h) => {
+    const [px, py] = place(h.x, h.y);
+    const reach = h.rad * 1.2 * BIG;
+    minX = Math.min(minX, px - reach);
+    maxX = Math.max(maxX, px + reach);
+    minY = Math.min(minY, py - h.rad * 1.5 * BIG);
+  });
+  if (P.style !== 4) {
+    [-12, 12].forEach((deg) => {
+      const a = ((deg * (P.mirror ? -1 : 1)) * Math.PI) / 180;
+      [-1, 1].forEach((sx) => {
+        const rxl = sx * (P.W + 7);
+        const ryl = P.top - 5 - P.tie;
+        const [px] = place(100 + rxl * Math.cos(a) - ryl * Math.sin(a), P.tie + rxl * Math.sin(a) + ryl * Math.cos(a));
+        minX = Math.min(minX, px);
+        maxX = Math.max(maxX, px);
+      });
+    });
+  }
+  let shx = 0;
+  let shy = 0;
+  if (maxX > 192) shx = 192 - maxX;
+  if (minX + shx < 8) shx = 8 - minX;
+  if (minY < 6) shy = 6 - minY;
+  shx /= BIG;
+  shy /= BIG;
   const order = [...heads].sort((a, b) => b.r - a.r); // outer blooms first, middle ones on top
   // greenery: a different handful every time, leaning a little to one side
   const count = 5 + Math.floor(r('gc') * 3);
@@ -342,7 +380,7 @@ function Bunch({ books, genreOf, choices, picked, onPick, k, plain }) {
   });
   const tips = 3 + Math.floor(r('ts') * 3);
   return (
-    <g transform={`rotate(${P.tilt.toFixed(1)} 100 240)`}>
+    <g transform={`translate(${shx.toFixed(1)} ${shy.toFixed(1)}) rotate(${P.tilt.toFixed(1)} 100 240)`}>
       {sprigs.map((sp, i) => (
         <Sprig key={i} kind={sp.kind} angle={sp.a} len={sp.len} flip={sp.flip} />
       ))}
