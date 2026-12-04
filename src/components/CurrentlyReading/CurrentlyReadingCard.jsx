@@ -4,6 +4,8 @@ import { coverUrlForBook, getBookMetadata } from '../../lib/bookMetadata';
 import { daysOnShelfLabel } from '../../lib/currentlyReading';
 import { goodreadsUrl } from '../../lib/metadataMatcher';
 import { percentToPage, estimateDaysRemaining } from '../../lib/readingProgress';
+import { classifyAll, loadFlowerChoices } from '../../lib/genres';
+import GrowthPlot from './GrowthPlot';
 
 export default function CurrentlyReadingCard({ book, readingVelocity, peek, progress, onProgressChange, onMarkFinished }) {
   // Not every Goodreads entry has an ISBN — Kindle editions especially
@@ -31,6 +33,16 @@ export default function CurrentlyReadingCard({ book, readingVelocity, peek, prog
       cancelled = true;
     };
   }, [book, isbnCoverUrl, coverFailed]);
+
+  // The plant opens into the flower this book's genre grows in the garden.
+  const flower = (() => {
+    try {
+      const genre = classifyAll([book]).get(book);
+      return (genre && loadFlowerChoices()[genre]) || 'tulip';
+    } catch {
+      return 'tulip';
+    }
+  })();
 
   const coverUrl = coverFailed || !isbnCoverUrl ? fallbackCover : isbnCoverUrl;
   const shelfLabel = daysOnShelfLabel(book.dateAdded);
@@ -72,9 +84,10 @@ export default function CurrentlyReadingCard({ book, readingVelocity, peek, prog
 
   return (
     <div
-      className={`spined spine-home shrink-0 panel p-5 pt-7 flex gap-4 snap-start ${peek ? 'w-[88%] sm:w-[26rem]' : 'w-full sm:w-[26rem]'}`}
+      className={`spined spine-home shrink-0 panel p-5 pt-7 flex flex-col gap-4 snap-start ${peek ? 'w-[88%] sm:w-[26rem]' : 'w-full sm:w-[26rem]'}`}
     >
-      <div className="w-24 h-36 shrink-0 rounded-md bg-line overflow-hidden flex items-center justify-center">
+      <div className="flex gap-4">
+      <div className="w-20 h-[7.5rem] shrink-0 rounded-md bg-line overflow-hidden flex items-center justify-center">
         {coverUrl ? (
           <img
             src={coverUrl}
@@ -91,8 +104,14 @@ export default function CurrentlyReadingCard({ book, readingVelocity, peek, prog
         <h3 className="font-serif text-base leading-snug break-words">{book.title}</h3>
         <p className="text-[15px] text-ink/70 leading-snug break-words">{book.author}</p>
         {shelfLabel && <p className="text-[13px] text-ink/55 mt-1">{shelfLabel}</p>}
+        {dueNote && <p className="text-[13px] text-ink/70 leading-snug mt-2">{dueNote}</p>}
+      </div>
+      </div>
 
-        <div className="mt-3 mb-1">
+      <GrowthPlot progress={sliderValue} flower={flower} title={book.title} />
+
+      <div className="min-w-0 flex flex-col">
+        <div className="mb-1">
           <p className="font-display text-[13px] font-semibold text-ink/75 mb-0.5 leading-snug">
             {sliderValue}% done{pageEquivalent ? `, page ${pageEquivalent} of ${book.pages}` : ''}
           </p>
@@ -119,20 +138,20 @@ export default function CurrentlyReadingCard({ book, readingVelocity, peek, prog
                 [&::-moz-range-thumb]:cursor-pointer"
               aria-label={`Reading progress for ${book.title}`}
             />
-            {/* The emoji rides where the invisible native thumb sits. */}
-            <span
-              className="absolute text-xl leading-none pointer-events-none transition-all"
-              style={{ left: `calc(${sliderValue}% - 11px)` }}
+            {/* A small leaf rides where the invisible native thumb sits. */}
+            <svg
+              viewBox="0 0 24 24"
+              className="absolute w-6 h-6 pointer-events-none transition-all"
+              style={{ left: `calc(${sliderValue}% - 12px)` }}
               aria-hidden="true"
             >
-              📖
-            </span>
+              <path d="M5 19C5 10 10 5 20 4C19 14 14 19 5 19Z" fill="#5FA06F" stroke="#3F7D58" strokeWidth="1.2" strokeLinejoin="round" />
+              <path d="M5 19C9 14 12 11 16 8" fill="none" stroke="#3F7D58" strokeWidth="1" strokeLinecap="round" />
+            </svg>
           </div>
         </div>
 
-        {dueNote && <p className="text-[13px] text-ink/70 leading-snug mb-3">{dueNote}</p>}
-
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-auto">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-2">
           {onMarkFinished && (
             <button
               onClick={onMarkFinished}

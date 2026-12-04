@@ -58,7 +58,7 @@ export default function CurrentlyReadingHero({ library, onMarkFinished }) {
   const hasMultiple = books.length > 1;
 
   return (
-    <div className="max-w-2xl mx-auto px-4 pt-8 sm:pt-12">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
       <h2 className="font-serif text-2xl mb-1">
         Currently reading
       </h2>

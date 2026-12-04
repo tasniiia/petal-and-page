@@ -84,6 +84,7 @@ export default function ReadingGoals({ library }) {
         nextProgress[goal.id] = computeLocalGoalProgress(goal, library, vocabEntries);
       }
       setProgressById((prev) => ({ ...prev, ...nextProgress }));
+      setIsLoading(false); // don't hold the cards back while genre lookups finish
 
       // Genre goals: fetch genre data only for the books actually read in
       // each goal's own period, not the whole read shelf.
@@ -104,8 +105,6 @@ export default function ReadingGoals({ library }) {
         if (cancelled) return;
         setProgressById((prev) => ({ ...prev, [goal.id]: computeGenreGoalProgress(goal, library, genreByBook) }));
       }
-
-      setIsLoading(false);
     }
 
     load().catch((err) => {
@@ -117,6 +116,26 @@ export default function ReadingGoals({ library }) {
       cancelled = true;
     };
   }, [library]);
+
+  // Counts one goal against the current library (used right after adding a goal).
+  async function computeProgressFor(goal) {
+    if (goal.type === 'genres') {
+      const genreByBook = new Map();
+      await Promise.all(
+        booksNeedingGenreForGoal(goal, library).map(async (book) => {
+          try {
+            const meta = await getBookMetadata(book);
+            if (meta?.genres?.size) genreByBook.set(`${book.title}::${book.author}`, meta.genres);
+          } catch {
+            /* a missing lookup just counts as no genre */
+          }
+        })
+      );
+      return computeGenreGoalProgress(goal, library, genreByBook);
+    }
+    const vocabEntries = await getAllVocabEntries();
+    return computeLocalGoalProgress(goal, library, vocabEntries);
+  }
 
   async function handleAdd(e) {
     e.preventDefault();
@@ -132,6 +151,9 @@ export default function ReadingGoals({ library }) {
       setGoals((prev) => [...prev, goal]);
       setNewTarget('');
       setShowForm(false);
+      computeProgressFor(goal)
+        .then((progress) => setProgressById((prev) => ({ ...prev, [goal.id]: progress })))
+        .catch((err) => console.warn('[ShelfLife] Could not count the new goal:', err.message || err));
     } catch (err) {
       setError("Couldn't save that goal. Please try again.");
       console.warn('[ShelfLife] Failed to add goal:', err.message || err);
@@ -150,7 +172,7 @@ export default function ReadingGoals({ library }) {
   if (isLoading) return null; // avoid a flash of an empty state while goals load
 
   return (
-    <div className="max-w-2xl mx-auto px-4 pt-10 sm:pt-14">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14">
       <div className="flex items-end justify-between gap-3 mb-5">
         <div className="min-w-0">
           <h2 className="font-serif text-2xl mb-1">Reading goals</h2>
@@ -230,7 +252,7 @@ export default function ReadingGoals({ library }) {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
           {goals.map((goal) => (
             <GoalCard key={goal.id} goal={goal} progress={progressById[goal.id]} onDelete={handleDelete} />
           ))}
