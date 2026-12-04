@@ -19,6 +19,15 @@ export default function BookAutocomplete({ library, value, onChange }) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  function handleKeyDown(e) {
+    if (e.key === 'Escape') {
+      setOpen(false);
+    } else if (e.key === 'Enter' && open && query.trim() && results.length) {
+      e.preventDefault(); // pick the top match instead of submitting the form
+      handleSelect(results[0]);
+    }
+  }
+
   function handleSelect(book) {
     onChange(book);
     setQuery('');
@@ -32,7 +41,7 @@ export default function BookAutocomplete({ library, value, onChange }) {
       </label>
 
       {value && !open ? (
-        <div className="flex items-center justify-between gap-2 border-b-2 border-ink/60 px-1 py-2 bg-transparent">
+        <div className="flex items-center justify-between gap-2 field !py-2">
           <div className="min-w-0">
             <p className="text-[15px] leading-snug break-words">{value.title}</p>
             {value.author && <p className="text-[13px] text-ink/65 leading-snug break-words">{value.author}</p>}
@@ -40,7 +49,7 @@ export default function BookAutocomplete({ library, value, onChange }) {
           <button
             type="button"
             onClick={() => onChange(null)}
-            className="shrink-0 text-ink/50 hover:text-ink p-1.5"
+            className="shrink-0 text-ink/50 hover:text-ink p-2"
             aria-label="Clear selected book"
           >
             <X className="w-4 h-4" />
@@ -55,6 +64,11 @@ export default function BookAutocomplete({ library, value, onChange }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onFocus={() => setOpen(true)}
+            onKeyDown={handleKeyDown}
+            role="combobox"
+            aria-expanded={open}
+            aria-controls="vocab-book-list"
+            autoComplete="off"
             placeholder="Search by title or author"
             className="field !pl-9"
           />
@@ -62,11 +76,13 @@ export default function BookAutocomplete({ library, value, onChange }) {
       )}
 
       {open && !value && (
-        <div className="absolute z-10 mt-1 w-full max-h-60 overflow-y-auto border-2 border-ink rounded-sm bg-card">
+        <div id="vocab-book-list" role="listbox" className="absolute z-10 mt-1 w-full max-h-60 overflow-y-auto border border-ink/30 rounded-lg shadow-lg bg-white">
           {results.map((book) => (
             <button
               key={book.isTrackedOption ? 'not-tracked' : book.isbn || book.title}
               type="button"
+              role="option"
+              aria-selected="false"
               onClick={() => handleSelect(book)}
               className="w-full text-left px-3.5 py-2.5 hover:bg-mint transition-colors border-b border-line last:border-b-0"
             >

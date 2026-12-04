@@ -87,7 +87,7 @@ export default function WhatsNext({ library }) {
     <>
       <div className="max-w-2xl mx-auto px-4 py-10 sm:py-14">
         <TabHeader scene="seedlings" stat={`${library.toRead.length} waiting on your shelf`} title="What should you read next?">
-          <p className="text-[15px] leading-[28px] mb-6">
+          <p className="text-[15px] leading-[28px] mb-6 text-center">
             Pick a book you just finished and say whether you want more of the same or a clean break.
             We'll go through your to-read pile and pick the closest matches.
           </p>

@@ -25,7 +25,7 @@ export async function fetchWordDefinition(word) {
     const data = await res.json();
     return parseDictionaryResponse(data);
   } catch (err) {
-    console.warn('[ShelfLife] Dictionary lookup failed:', err.message || err);
+    console.warn('[Petal & Page] Dictionary lookup failed:', err.message || err);
     return empty;
   }
 }
@@ -220,7 +220,15 @@ export function sortVocabEntries(entries, sortBy) {
  * eventually define themselves, but with no way to find just those before
  * now, they'd have been buried among everything else.
  */
-export function filterVocabEntries(entries, { missingDefinitionOnly }) {
-  if (!missingDefinitionOnly) return entries;
-  return entries.filter((e) => !e.definition);
+export function filterVocabEntries(entries, { missingDefinitionOnly = false, query = '' } = {}) {
+  const q = query.trim().toLowerCase();
+  return entries.filter((e) => {
+    if (missingDefinitionOnly && e.definition) return false;
+    if (!q) return true;
+    const haystack = [e.word, e.definition, ...(e.sourceBooks || []).flatMap((b) => [b.title, b.author])]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+    return haystack.includes(q);
+  });
 }

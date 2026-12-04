@@ -66,14 +66,14 @@ export function SceneBand({ scene, stat, words }) {
   );
 }
 
-/** The shared header for Next, Words and Year: scene, headline, one line of intro. */
+/** The shared header for Next and Words: scene, centered headline, one line of intro, then the controls. */
 export default function TabHeader({ scene, stat, words, title, children, className = '' }) {
   return (
     <section className={`panel overflow-hidden ${className}`}>
       <SceneBand scene={scene} stat={stat} words={words} />
       <div className="p-6 sm:p-8">
-        <h1 className="font-serif text-[28px] sm:text-[34px] leading-[1.08] mb-4">{title}</h1>
-        {children}
+        <h1 className="font-serif text-[28px] sm:text-[34px] leading-[1.08] mb-4 text-center">{title}</h1>
+        <div className="max-w-xl mx-auto">{children}</div>
       </div>
     </section>
   );

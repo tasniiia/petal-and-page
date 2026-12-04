@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { X, ChevronLeft, ChevronRight, Shuffle, RotateCw } from 'lucide-react';
 
 const SWIPE_THRESHOLD = 50; // pixels — below this, treat it as a tap, not a swipe
@@ -28,8 +28,21 @@ export default function FlashcardMode({ entries, onClose }) {
   // most mobile browsers, which would otherwise also toggle the flip at
   // the same time — wasSwipe suppresses exactly that one click, and only
   // that one, rather than needing to fight the browser's event order.
+  const goNextRef = useRef(() => {});
+  const goPrevRef = useRef(() => {});
   const touchStartX = useRef(null);
   const wasSwipe = useRef(false);
+
+  // Keyboard: arrows move, space or enter flips, escape closes.
+  useEffect(() => {
+    function onKey(e) {
+      if (e.key === 'Escape') onClose();
+      else if (e.key === 'ArrowRight') goNextRef.current();
+      else if (e.key === 'ArrowLeft') goPrevRef.current();
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
 
   if (reviewable.length === 0) {
     return (
@@ -57,6 +70,9 @@ export default function FlashcardMode({ entries, onClose }) {
     setFlipped(false);
     setIndex((i) => (i - 1 + deck.length) % deck.length);
   }
+
+  goNextRef.current = goNext;
+  goPrevRef.current = goPrev;
 
   function reshuffle() {
     setDeck(shuffled(reviewable));
@@ -89,7 +105,7 @@ export default function FlashcardMode({ entries, onClose }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-ink/90 flex flex-col items-center justify-center p-4 sm:p-8">
+    <div role="dialog" aria-modal="true" aria-label="Word flashcards" className="fixed inset-0 z-50 bg-ink/90 flex flex-col items-center justify-center p-4 sm:p-8">
       <button onClick={onClose} className="absolute top-5 right-4 sm:right-8 text-white/80 hover:text-white p-1" aria-label="Close">
         <X className="w-6 h-6" />
       </button>
@@ -102,9 +118,7 @@ export default function FlashcardMode({ entries, onClose }) {
         onClick={handleCardClick}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className={`panel w-full max-w-sm min-h-[24rem] max-h-[70vh] overflow-y-auto p-7 flex flex-col text-center text-ink ${
-          flipped ? '' : ''
-        }`}
+        className="panel w-full max-w-sm min-h-[24rem] max-h-[70vh] overflow-y-auto p-7 flex flex-col text-center text-ink"
         aria-label={flipped ? 'Definition. Press to show the word.' : 'Word. Press to show the definition.'}
       >
         <div className="my-auto w-full">
