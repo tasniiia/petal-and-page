@@ -274,22 +274,62 @@ function Bunch({ books, genreOf, choices, picked, onPick, k, plain }) {
   const P = useMemo(() => look(k), [k]);
   const r = P.r;
   const n = books.length;
-  const hs = (n <= 5 ? 0.62 : n <= 9 ? 0.52 : n <= 14 ? 0.44 : n <= 22 ? 0.36 : 0.3) * (0.93 + r('hs') * 0.14);
-  const R = (n <= 5 ? 34 : n <= 9 ? 46 : 56) * (0.9 + r('R') * 0.2);
-  const cx = 100 + (r('cx') - 0.5) * 12;
-  const cy = 80 + (r('cy') - 0.5) * 6;
-  const asp = 0.5 + r('as') * 0.12;
+  const hs = (n <= 5 ? 0.6 : n <= 9 ? 0.48 : n <= 14 ? 0.38 : n <= 22 ? 0.31 : 0.27) * (0.94 + r('hs') * 0.12);
+  const Rx = (n <= 5 ? 40 : n <= 9 ? 58 : 70) * (0.95 + r('R') * 0.1);
+  const Ry = n <= 5 ? 26 : n <= 9 ? 35 : 40;
+  const cx = 100 + (r('cx') - 0.5) * 8;
+  const cy = (n <= 5 ? 86 : n <= 9 ? 84 : 80) + (r('cy') - 0.5) * 4;
   const heads = books.map((book, i) => {
-    const rr = R * Math.sqrt((i + 0.5) / n);
+    const rr = Math.sqrt((i + 0.5) / n);
     const th = i * 2.39996 + r('ph') * 6;
-    const lift = (Math.min(Math.max(book.pages || 300, 150), 650) - 400) / 250;
+    const sc = hs * (0.9 + 0.04 * (book.myRating || 3));
     return {
       book,
-      r: rr,
-      x: cx + rr * Math.cos(th),
-      y: cy + rr * Math.sin(th) * asp + (rr / R) ** 2 * 8 - lift * 4,
+      sc,
+      rad: 33 * sc, // roughly how far the bloom reaches from its centre
+      x: cx + rr * Rx * Math.cos(th),
+      y: cy + rr * Ry * Math.sin(th),
       rot: (hash(book.title) - 0.5) * 70,
     };
+  });
+  // Let the blooms breathe: nudge any that crowd each other apart, keeping the bunch a soft dome.
+  for (let it = 0; it < 90; it++) {
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        const a = heads[i];
+        const b = heads[j];
+        let dx = b.x - a.x;
+        let dy = b.y - a.y;
+        let d = Math.hypot(dx, dy);
+        const want = (a.rad + b.rad) * 1.04;
+        if (d >= want) continue;
+        if (d < 0.01) {
+          dx = Math.cos(i * 2.1 + j);
+          dy = Math.sin(i * 2.1 + j);
+          d = 1;
+        }
+        const push = (want - d) / 2;
+        a.x -= (dx / d) * push;
+        a.y -= (dy / d) * push * 0.8;
+        b.x += (dx / d) * push;
+        b.y += (dy / d) * push * 0.8;
+      }
+    }
+    heads.forEach((h) => {
+      // keep every bloom inside the dome
+      const ex = (h.x - cx) / (Rx + h.rad * 0.4);
+      const ey = (h.y - cy) / (Ry + h.rad * 0.4);
+      const e = Math.hypot(ex, ey);
+      if (e > 1) {
+        h.x = cx + (h.x - cx) / e;
+        h.y = cy + (h.y - cy) / e;
+      }
+    });
+  }
+  heads.forEach((h) => {
+    const dome = Math.min(1, Math.abs(h.x - cx) / Rx);
+    h.y += dome * dome * 7; // outer blooms droop a little, like a real bunch
+    h.r = Math.hypot(h.x - cx, h.y - cy);
   });
   const order = [...heads].sort((a, b) => b.r - a.r); // outer blooms first, middle ones on top
   // greenery: a different handful every time, leaning a little to one side
@@ -317,7 +357,7 @@ function Bunch({ books, genreOf, choices, picked, onPick, k, plain }) {
       <Wrap P={P} part="back" />
       {order.map((h, i) => {
         const g = genreOf(h.book);
-        const s = hs * (0.9 + 0.04 * (h.book.myRating || 3));
+        const s = h.sc;
         const dim = picked && picked !== h.book;
         return (
           <Pick plain={plain} key={`${h.book.title}-${i}`} label={`${h.book.title} by ${h.book.author}`} onPick={() => onPick(h.book)} transform={`translate(${h.x.toFixed(1)} ${h.y.toFixed(1)})`} opacity={dim ? 0.4 : 1}>
