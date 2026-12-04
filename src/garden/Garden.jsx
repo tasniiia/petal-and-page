@@ -1,50 +1,119 @@
 import { useEffect, useMemo, useState } from 'react';
 import { isBookCached, prefetchLibraryMetadata } from '../lib/bookMetadata';
 import { Sprout, Flower2 } from 'lucide-react';
-import { classifyBook, GENRES, GENRE_BY_ID } from '../lib/genres';
+import { classifyAll, sortBook, GENRES, GENRE_BY_ID } from '../lib/genres';
 import { bucketForPages, FlowerIcon, useFlowerArt } from './FlowerDefs';
+import { SPECIES } from './flowerArt.meta';
 import FlowerSettings from './FlowerSettings';
+import { Shelf } from './Bouquets';
+import { Seed, Tappable, bloomDelay, plural } from './parts';
 
-const W = 360;
-const H = 340;
-const SOIL_Y = 308;
+const W = 720;
+const H = 400;
+const SOIL_Y = 350;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const SEASON = ['#E3EDF1', '#E3EDF1', '#E4F1E6', '#E4F1E6', '#E4F1E6', '#F4F0D6', '#F4F0D6', '#F4F0D6', '#F3E5D5', '#F3E5D5', '#F3E5D5', '#E3EDF1'];
+// Four rows from back to front: baseline y and scale.
+const ROWS = [[262, 0.78], [288, 0.86], [314, 0.95], [340, 1.04]];
+const STEMS = [88, 128, 168, 204];
 
 const PLURAL = {
   poppy: 'poppies', sunflower: 'sunflowers', lavender: 'lavender', rose: 'roses', daisy: 'daisies',
   dahlia: 'dahlias', tulip: 'tulips', peony: 'peonies', forgetmenot: 'forget-me-nots', marigold: 'marigolds',
-  lily: 'lilies', cosmos: 'cosmos', zinnia: 'zinnias', orchid: 'orchids', bluebell: 'bluebells',
+  lily: 'lilies', cosmos: 'cosmos', zinnia: 'zinnias', orchid: 'orchids', bluebell: 'bluebells', cherry: 'cherry blossoms',
 };
 
-function rand(str, salt = '') {
-  let h = 2166136261;
-  const s = str + salt;
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return ((h >>> 0) % 10000) / 10000;
+const fmtDate = (d) => (d ? d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'date unknown');
+const speciesName = (id) => (SPECIES.find((s) => s.id === id)?.name || id).toLowerCase();
+
+/** Places each book on its month. Books crowd into the next free row instead of overlapping. */
+function placeYear(list) {
+  const last = [-99, -99, -99, -99];
+  const out = [];
+  [...list]
+    .sort((a, b) => a.dateRead - b.dateRead)
+    .forEach((book, n) => {
+      const d = book.dateRead;
+      const xt = 30 + (d.getMonth() + (d.getDate() - 1) / 31) * ((W - 60) / 12);
+      let r = -1;
+      let x = xt;
+      for (let k = 0; k < 4; k++) {
+        const rr = (n + k) % 4;
+        if (last[rr] <= xt - 21 * ROWS[rr][1]) {
+          r = rr;
+          break;
+        }
+      }
+      if (r < 0) {
+        r = last.indexOf(Math.min(...last));
+        x = last[r] + 21 * ROWS[r][1];
+      }
+      x = Math.min(x, W - 22);
+      last[r] = x;
+      out.push({ book, x, r });
+    });
+  return out.sort((a, b) => a.r - b.r);
 }
 
-const fmtDate = (d) => (d ? d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'date unknown');
-
-/** Lays every finished book out as a flower, back rows first. */
-function layout(books) {
-  const n = books.length;
-  const rows = n <= 10 ? 2 : n <= 26 ? 3 : n <= 48 ? 4 : n <= 90 ? 5 : 6;
-  const f0 = Math.max(0.42, 1.06 - 0.11 * rows);
-  const buckets = Array.from({ length: rows }, () => []);
-  books.forEach((b, i) => buckets[i % rows].push(b)); // each row spans the whole year
-  const out = [];
-  buckets.forEach((list, r) => {
-    const t = rows === 1 ? 1 : r / (rows - 1);
-    const by = 222 + t * (SOIL_Y - 4 - 222);
-    const f = f0 + (1.04 - f0) * t;
-    list.forEach((book, j) => {
-      const x = ((j + 0.5) / list.length) * (W - 20) + 10 + (rand(book.title, 'x') - 0.5) * 8;
-      out.push({ book, x, by, f, row: r, tilt: (rand(book.title, 't') - 0.5) * 8, bucket: bucketForPages(book.pages) });
-    });
-  });
-  return out;
+/** One year, laid out left to right by the month each book was finished. */
+function YearGarden({ books, genreOf, choices, picked, onPick, growing, showGrowing, label }) {
+  const placed = useMemo(() => placeYear(books.filter((b) => b.dateRead)), [books]);
+  const bw = (W - 60) / 12;
+  return (
+    <div className="rounded-2xl overflow-hidden border border-line bg-mint">
+      <div className="overflow-x-auto [scrollbar-width:thin]">
+        <svg viewBox={`0 0 ${W} ${H}`} className="block w-full h-auto min-w-[640px]" role="group" aria-label={`${label}: ${placed.length} books as flowers, left to right by month`}>
+          {SEASON.map((c, m) => (
+            <rect key={m} x={30 + m * bw} y="0" width={bw + 0.5} height={SOIL_Y} fill={c} />
+          ))}
+          <rect width="30" height={SOIL_Y} fill={SEASON[0]} />
+          <rect x={W - 30} width="30" height={SOIL_Y} fill={SEASON[11]} />
+          <ellipse cx="190" cy={SOIL_Y - 20} rx="300" ry="40" fill="#BFDCC8" opacity=".55" />
+          <ellipse cx="560" cy={SOIL_Y - 14} rx="300" ry="36" fill="#B3D5BE" opacity=".8" />
+          {[['Winter', 1.5], ['Spring', 4], ['Summer', 7], ['Autumn', 10]].map(([n, m]) => (
+            <text key={n} x={30 + m * bw} y="20" textAnchor="middle" fontSize="12" fontWeight="600" fill="#566E66">{n}</text>
+          ))}
+          {placed.map(({ book, x, r }, i) => {
+            const R = ROWS[r];
+            const s = R[1] * (0.9 + 0.04 * (book.myRating || 3));
+            const g = genreOf(book);
+            const dim = picked && picked !== book;
+            const bucket = bucketForPages(book.pages);
+            return (
+              <Tappable
+                key={`${book.title}-${i}`}
+                label={`${book.title} by ${book.author}`}
+                onPick={() => onPick(book)}
+                transform={`translate(${x.toFixed(1)} ${R[0]})`}
+                opacity={dim ? 0.4 : 1}
+              >
+                {g ? (
+                  <g className="pp-bloom" style={bloomDelay(i)}>
+                    <g transform={`scale(${s.toFixed(3)})`}>
+                      <use href={`#pp-${choices[g]}-${bucket}`} />
+                    </g>
+                  </g>
+                ) : (
+                  <Seed s={1.15 * R[1] + 0.2} unsure />
+                )}
+                <rect x="-14" y={-STEMS[bucket] * s - 34} width="28" height={STEMS[bucket] * s + 36} fill="transparent" />
+              </Tappable>
+            );
+          })}
+          {showGrowing &&
+            Array.from({ length: Math.min(growing, 4) }).map((_, i) => (
+              <g key={i} transform={`translate(${W - 44 - i * 18} ${SOIL_Y})`}>
+                <Seed />
+              </g>
+            ))}
+          <rect y={SOIL_Y} width={W} height={H - SOIL_Y} fill="#4A3F36" />
+          {MONTHS.map((m, i) => (
+            <text key={m} x={30 + (i + 0.5) * bw} y={SOIL_Y + 25} textAnchor="middle" fontSize="13" fontWeight="600" fill="#E9DFD2">{m}</text>
+          ))}
+        </svg>
+      </div>
+    </div>
+  );
 }
 
 export default function Garden({ library, choices, onChoicesChange }) {
@@ -56,73 +125,85 @@ export default function Garden({ library, choices, onChoicesChange }) {
   const [year, setYear] = useState(years[0] ?? 'all');
   const [picked, setPicked] = useState(null);
   const [editing, setEditing] = useState(false);
-
-  const books = useMemo(() => {
-    const list = year === 'all' ? library.read : library.read.filter((b) => b.dateRead && b.dateRead.getFullYear() === year);
-    return [...list].sort((a, b) => (a.dateRead?.getTime() ?? 0) - (b.dateRead?.getTime() ?? 0));
-  }, [library.read, year]);
-
-  // Genres come from each book's subjects, which have to be looked up once.
-  // Until that finishes, unknown books grow as "everything else".
-  const [lookups, setLookups] = useState(0);
+  // Bumped when a lookup finishes or you sort a seed, so genres are worked out again.
+  const [tick, setTick] = useState(0);
   const [sorting, setSorting] = useState(null);
+
+  // Instant: built-in list, shelves, title words, author and series.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const classes = useMemo(() => classifyAll(library.read), [library.read, tick]);
+  const genreOf = (b) => classes.get(b) || null;
+
+  // Only books the instant pass could not place need a web lookup, newest first.
   useEffect(() => {
-    const todo = books.filter((b) => !isBookCached(b));
+    const todo = library.read
+      .filter((b) => !classes.get(b) && !isBookCached(b))
+      .sort((a, b) => (b.dateRead?.getTime() ?? 0) - (a.dateRead?.getTime() ?? 0));
     if (!todo.length) return undefined;
     let live = true;
     setSorting({ done: 0, total: todo.length });
     prefetchLibraryMetadata(todo, {
-      concurrency: 3,
+      concurrency: 6,
       onProgress: (done, total) => live && setSorting({ done, total }),
     })
       .catch(() => {})
       .finally(() => {
         if (!live) return;
         setSorting(null);
-        setLookups((n) => n + 1);
+        setTick((n) => n + 1);
       });
     return () => {
       live = false;
     };
-  }, [books]);
+    // Runs when the library changes, not on every re-sort.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [library.read]);
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const planted = useMemo(() => layout(books).map((p) => ({ ...p, genre: classifyBook(p.book) })), [books, lookups]);
+  const books = useMemo(() => {
+    const list = year === 'all' ? library.read : library.read.filter((b) => b.dateRead && b.dateRead.getFullYear() === year);
+    return [...list].sort((a, b) => (a.dateRead?.getTime() ?? 0) - (b.dateRead?.getTime() ?? 0));
+  }, [library.read, year]);
 
   const counts = useMemo(() => {
     const c = {};
-    planted.forEach((p) => (c[p.genre] = (c[p.genre] || 0) + 1));
+    books.forEach((b) => {
+      const g = classes.get(b) || 'seed';
+      c[g] = (c[g] || 0) + 1;
+    });
     return GENRES.map((g) => ({ ...g, n: c[g.id] || 0, flower: choices[g.id] })).filter((g) => g.n > 0).sort((a, b) => b.n - a.n);
-  }, [planted, choices]);
+  }, [books, classes, choices]);
 
+  const seeds = useMemo(() => books.filter((b) => !classes.get(b)), [books, classes]);
   const top = counts[0];
   const growing = library.currentlyReading.length;
-  const selected = picked && planted.find((p) => p.book === picked);
   const label = year === 'all' ? 'All your reading' : String(year);
+  const selected = picked && books.includes(picked) ? picked : null;
+  const selectedGenre = selected ? genreOf(selected) : null;
+  const onPick = (b) => setPicked((p) => (p === b ? null : b));
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-4 sm:pt-12">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 mb-6">
         <div className="min-w-0">
           <h1 className="text-[32px] sm:text-[44px] leading-[1.05]">
-            {planted.length === 0
+            {books.length === 0
               ? year === 'all'
                 ? 'Nothing planted yet.'
                 : `${year} is still bare soil.`
               : year === 'all'
-                ? 'The whole meadow.'
+                ? 'Every bouquet so far.'
                 : `${year} was a garden.`}
           </h1>
           <p className="mt-2 text-[16px] text-ink/75">
-            {planted.length === 0
+            {books.length === 0
               ? 'Finish a book and the first flower comes up.'
-              : `${planted.length} ${planted.length === 1 ? 'book' : 'books'} in bloom${
+              : `${plural(books.length - seeds.length, 'book', 'books')} in bloom${
                   top ? `, mostly ${PLURAL[top.flower] || top.flower}` : ''
-                }${growing ? `, ${growing} still growing` : ''}.`}
+                }${seeds.length ? `, ${plural(seeds.length, 'seed', 'seeds')} waiting to be sorted` : ''}${growing ? `, ${growing} still growing` : ''}.`}
           </p>
           {sorting && (
             <p className="mt-1 text-[13px] text-ink/60" role="status">
-              Sorting genres: {sorting.done} of {sorting.total} books looked up…
+              Looking up {sorting.total} more {sorting.total === 1 ? 'genre' : 'genres'}… {sorting.done} found
             </p>
           )}
         </div>
@@ -145,110 +226,138 @@ export default function Garden({ library, choices, onChoicesChange }) {
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-[1.25fr_1fr] gap-6 lg:gap-8 items-start">
-        <div>
-          <div className="rounded-2xl overflow-hidden border border-line bg-mint">
-            <svg viewBox={`0 0 ${W} ${H}`} className="block w-full h-auto" role="group" aria-label={`${label}: ${planted.length} books as flowers`}>
-              <rect width={W} height={H} fill="#DDEAE2" />
-              <ellipse cx="90" cy="268" rx="200" ry="44" fill="#BFDCC8" opacity=".7" />
-              <ellipse cx="300" cy="278" rx="190" ry="40" fill="#B3D5BE" />
-              {art &&
-                planted.map((p, i) => {
-                  const sp = choices[p.genre];
-                  const dim = selected && selected.book !== p.book;
-                  return (
-                    <g
-                      key={`${p.book.title}-${i}`}
-                      transform={`translate(${p.x.toFixed(1)} ${p.by.toFixed(1)}) scale(${p.f.toFixed(3)}) rotate(${p.tilt.toFixed(1)})`}
-                      opacity={dim ? 0.4 : 1}
-                      className="cursor-pointer outline-none"
-                      role="button"
-                      tabIndex={0}
-                      aria-label={`${p.book.title} by ${p.book.author}`}
-                      onClick={() => setPicked(p.book === picked ? null : p.book)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          setPicked(p.book === picked ? null : p.book);
-                        }
-                      }}
-                    >
-                      <use href={`#pp-${sp}-${p.bucket}`} />
-                      <rect x="-14" y={-[88, 128, 168, 204][p.bucket] - 34} width="28" height={[88, 128, 168, 204][p.bucket] + 36} fill="transparent" />
-                    </g>
-                  );
-                })}
-              {/* books still being read: seedlings at the front */}
-              {Array.from({ length: Math.min(growing, 4) }).map((_, i) => (
-                <g key={i} transform={`translate(${W - 22 - i * 18} ${SOIL_Y})`} fill="none" stroke="#3F7D58" strokeWidth="2" strokeLinecap="round">
-                  <path d="M0 0V-14" />
-                  <path d="M0 -9C-7 -9 -9 -14 -9 -17C-3 -17 0 -14 0 -9Z" fill="#5FA06F" stroke="none" />
-                  <path d="M0 -12C6 -12 8 -17 8 -20C2 -20 0 -17 0 -12Z" fill="#7DBB89" stroke="none" />
-                </g>
-              ))}
-              <rect y={SOIL_Y} width={W} height={H - SOIL_Y} fill="#4A3F36" />
-              <path d={`M0 ${SOIL_Y}h${W}`} stroke="#3A322B" strokeWidth="2" />
-            </svg>
-          </div>
-          <p className="mt-2 text-[13px] text-ink/65 leading-snug">
-            Taller stems are longer books. Tap a flower to see which book it is.
-          </p>
+      {art &&
+        (year === 'all' ? (
+          <Shelf key="shelf" books={books} genreOf={genreOf} choices={choices} picked={selected} onPick={onPick} />
+        ) : (
+          <YearGarden
+            key={`y${year}`}
+            books={books}
+            genreOf={genreOf}
+            choices={choices}
+            picked={selected}
+            onPick={onPick}
+            growing={growing}
+            showGrowing={year === years[0]}
+            label={label}
+          />
+        ))}
+      <p className="mt-2 text-[13px] text-ink/65 leading-snug">
+        {year === 'all'
+          ? 'One bunch for each season, with a bud vase when there are only one or two. Bigger blooms are higher ratings. Tap a flower to see which book it is.'
+          : 'Left to right is the calendar. Taller stems are longer books and bigger blooms are higher ratings. Tap a flower to see which book it is.'}
+        {year !== 'all' && <span className="sm:hidden"> Swipe sideways to walk through the year.</span>}
+      </p>
 
-          {selected && (
-            <div className="mt-4 rounded-xl border border-line bg-white p-4 flex gap-4 items-start" role="status">
-              <FlowerIcon id={choices[selected.genre]} size={64} className="shrink-0 bg-mint rounded-lg" />
-              <div className="min-w-0">
-                <p className="font-display font-bold text-[17px] leading-snug break-words">{selected.book.title}</p>
-                <p className="text-[15px] text-ink/75 break-words">{selected.book.author}</p>
-                <p className="text-[13px] text-ink/65 mt-1.5 leading-snug">
-                  {GENRE_BY_ID[selected.genre].label} · grows as a {choices[selected.genre] === 'forgetmenot' ? 'forget-me-not' : choices[selected.genre]}
-                  <br />
-                  Finished {fmtDate(selected.book.dateRead)}
-                  {selected.book.pages ? ` · ${selected.book.pages} pages` : ''}
-                  {selected.book.myRating ? ` · ${selected.book.myRating} of 5` : ''}
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
-
-        <div className="min-w-0">
-          <div className="flex items-center justify-between gap-3 mb-3">
-            <h2 className="text-[22px]">What grew</h2>
-            <button
-              onClick={() => setEditing((v) => !v)}
-              aria-expanded={editing}
-              className="inline-flex items-center gap-1.5 font-display font-semibold text-[14px] text-ink/80 hover:text-ink underline underline-offset-4 decoration-line hover:decoration-ink"
-            >
-              <Flower2 className="w-4 h-4" aria-hidden="true" /> {editing ? 'Done' : 'Change flowers'}
-            </button>
-          </div>
-
-          {editing ? (
-            <FlowerSettings choices={choices} onChange={onChoicesChange} />
-          ) : counts.length === 0 ? (
-            <p className="flex items-center gap-2 text-[15px] text-ink/70">
-              <Sprout className="w-5 h-5 text-moss shrink-0" aria-hidden="true" /> No flowers yet.
-            </p>
+      {selected && (
+        <div className="mt-4 rounded-xl border border-line bg-white p-4 flex gap-4 items-start" role="status">
+          {selectedGenre ? (
+            <FlowerIcon id={choices[selectedGenre]} size={64} className="shrink-0 bg-mint rounded-lg" />
           ) : (
-            <ul className="space-y-2.5">
-              {counts.map((g) => (
-                <li key={g.id} className="flex items-center gap-3">
-                  <FlowerIcon id={g.flower} size={44} className="shrink-0 bg-mint rounded-lg" />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex justify-between items-baseline gap-3">
-                      <span className="font-display font-semibold text-[15px] break-words min-w-0">{g.label}</span>
-                      <span className="font-display font-bold text-[15px] shrink-0">{g.n}</span>
-                    </div>
-                    <div className="h-2 rounded-full bg-mint overflow-hidden mt-1">
-                      <div className="h-full rounded-full bg-moss" style={{ width: `${(g.n / counts[0].n) * 100}%` }} />
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <span className="shrink-0 w-[51px] h-16 rounded-lg bg-mint grid place-items-center text-moss">
+              <Sprout className="w-7 h-7" aria-hidden="true" />
+            </span>
           )}
+          <div className="min-w-0">
+            <p className="font-display font-bold text-[17px] leading-snug break-words">{selected.title}</p>
+            <p className="text-[15px] text-ink/75 break-words">{selected.author}</p>
+            <p className="text-[13px] text-ink/65 mt-1.5 leading-snug">
+              {selectedGenre ? (
+                <>
+                  {GENRE_BY_ID[selectedGenre].label} · grows as a {speciesName(choices[selectedGenre])}
+                </>
+              ) : (
+                'Still a seed. Pick its genre in Sort your seeds, just below.'
+              )}
+              <br />
+              {selected.dateRead ? `Finished ${fmtDate(selected.dateRead)}` : 'No finish date'}
+              {selected.pages ? ` · ${selected.pages} pages` : ''}
+              {selected.myRating ? ` · ${selected.myRating} of 5` : ''}
+            </p>
+          </div>
         </div>
+      )}
+
+      {seeds.length > 0 && (
+        <section className="mt-8" aria-labelledby="seeds-h">
+          <h2 id="seeds-h" className="text-[22px]">Sort your seeds</h2>
+          <p className="text-[14px] text-ink/70 mt-1 mb-3 max-w-prose leading-snug">
+            {sorting ? 'These are still being looked up. ' : 'These could not be matched. '}
+            Pick a genre and it blooms. Other books by the same author follow.
+          </p>
+          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            {seeds.map((b, i) => (
+              <li key={`${b.title}-${i}`} className="rounded-xl border border-dashed border-line bg-white p-3 min-w-0">
+                <p className="font-display font-semibold text-[15px] leading-snug break-words">{b.title}</p>
+                <p className="text-[13px] text-ink/65 break-words mb-2">{b.author}</p>
+                <select
+                  value=""
+                  aria-label={`Genre for ${b.title}`}
+                  onChange={(e) => {
+                    if (!e.target.value) return;
+                    sortBook(b, e.target.value);
+                    setTick((n) => n + 1);
+                  }}
+                  className="w-full rounded-lg border border-line bg-paper px-2 py-1.5 text-[14px]"
+                >
+                  <option value="">Choose a genre</option>
+                  {GENRES.map((g) => (
+                    <option key={g.id} value={g.id}>{g.label}</option>
+                  ))}
+                </select>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <div className="mt-8 min-w-0">
+        <div className="flex items-center justify-between gap-3 mb-3">
+          <h2 className="text-[22px]">What grew</h2>
+          <button
+            onClick={() => setEditing((v) => !v)}
+            aria-expanded={editing}
+            className="inline-flex items-center gap-1.5 font-display font-semibold text-[14px] text-ink/80 hover:text-ink underline underline-offset-4 decoration-line hover:decoration-ink"
+          >
+            <Flower2 className="w-4 h-4" aria-hidden="true" /> {editing ? 'Done' : 'Change flowers'}
+          </button>
+        </div>
+
+        {editing ? (
+          <div className="max-w-xl">
+            <FlowerSettings choices={choices} onChange={onChoicesChange} />
+          </div>
+        ) : counts.length === 0 ? (
+          <p className="flex items-center gap-2 text-[15px] text-ink/70">
+            <Sprout className="w-5 h-5 text-moss shrink-0" aria-hidden="true" /> No flowers yet.
+          </p>
+        ) : (
+          <ul className="grid sm:grid-cols-2 gap-x-8 gap-y-2.5">
+            {counts.map((g) => (
+              <li key={g.id} className="flex items-center gap-3 min-w-0">
+                <FlowerIcon id={g.flower} size={44} className="shrink-0 bg-mint rounded-lg" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex justify-between items-baseline gap-3">
+                    <span className="font-display font-semibold text-[15px] break-words min-w-0">{g.label}</span>
+                    <span className="font-display font-bold text-[15px] shrink-0">{g.n}</span>
+                  </div>
+                  <div className="h-2 rounded-full bg-mint overflow-hidden mt-1">
+                    <div className="h-full rounded-full bg-moss" style={{ width: `${(g.n / counts[0].n) * 100}%` }} />
+                  </div>
+                </div>
+              </li>
+            ))}
+            {seeds.length > 0 && (
+              <li className="flex items-center gap-3 min-w-0">
+                <span className="shrink-0 w-[35px] h-11 rounded-lg bg-mint grid place-items-center text-moss">
+                  <Sprout className="w-5 h-5" aria-hidden="true" />
+                </span>
+                <span className="font-display font-semibold text-[15px] flex-1">Still seeds</span>
+                <span className="font-display font-bold text-[15px]">{seeds.length}</span>
+              </li>
+            )}
+          </ul>
+        )}
       </div>
     </div>
   );

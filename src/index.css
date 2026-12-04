@@ -93,3 +93,17 @@
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Flowers (and the jar blooms) grow in when they appear. */
+.pp-bloom {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: pp-bloom 0.8s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+@keyframes pp-bloom {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-bloom { animation: none; }
+}

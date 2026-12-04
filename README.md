@@ -3,6 +3,23 @@
 A mood-based reading companion built from your Goodreads export. No backend,
 no database, no accounts — everything runs client-side in your browser.
 
+## The garden
+
+Each finished book is a flower. A year shows as a garden laid out by month
+(left to right, with the seasons behind it); **All time** shows one jar of
+flowers per quarter. Stem height is page count and bloom size is your rating.
+
+Genres follow the "Becoming literate" reading sheet and are worked out
+instantly, offline, from: genres you sorted yourself, the built-in list in
+`src/lib/knownBooks.js` (titles from the sheet plus well-known authors),
+shelves and title words, the author, then other books in the same series.
+Only books nothing matches are looked up on Open Library / Google Books. Books
+that still don't match stay seeds under "Sort your seeds"; picking a genre
+there is remembered in this browser and applies to that author's other books.
+
+Flower art is generated (`flowerArt.js`, loaded lazily) and each genre's flower
+can be changed under "Change flowers". Dystopian grows cherry blossoms.
+
 Three features:
 
 1. **Home** (tab label — renamed from "What's Next?" once this page grew to

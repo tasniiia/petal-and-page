@@ -27,7 +27,7 @@ export default function FlowerDefs() {
   const mod = useFlowerArt();
   if (!mod) return null;
   const html = Object.entries(mod.ART)
-    .map(([id, a]) => a.p.map((m, i) => `<g id="pp-${id}-${i}">${m}</g>`).join('') + `<g id="pp-${id}-card">${a.c}</g>`)
+    .map(([id, a]) => a.p.map((m, i) => `<g id="pp-${id}-${i}">${m}</g>`).join('') + `<g id="pp-${id}-card">${a.c}</g><g id="pp-${id}-h">${a.h}</g>`)
     .join('');
   return (
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">

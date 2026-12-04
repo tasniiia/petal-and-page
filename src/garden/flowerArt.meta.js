@@ -18,12 +18,12 @@ export const SPECIES = [
  {
   "id": "rose",
   "name": "Rose",
-  "note": "Classic, thorny, full of history. History."
+  "note": "Classic, thorny, full of big ideas. Ideas and culture."
  },
  {
   "id": "cosmos",
   "name": "Cosmos",
-  "note": "Named for the universe. Sci-fi and big ideas."
+  "note": "Named for the universe. Science fiction."
  },
  {
   "id": "tulip",
@@ -33,7 +33,7 @@ export const SPECIES = [
  {
   "id": "daisy",
   "name": "Daisy",
-  "note": "Easy, honest, always good company. Short stories and essays."
+  "note": "Easy, honest, always good company. Anthologies and essays."
  },
  {
   "id": "peony",
@@ -58,12 +58,12 @@ export const SPECIES = [
  {
   "id": "forgetmenot",
   "name": "Forget-me-not",
-  "note": "Tiny and sentimental. Young adult, first loves and growing up."
+  "note": "Tiny and dreamlike. Magical realism."
  },
  {
   "id": "zinnia",
   "name": "Zinnia",
-  "note": "Bright, bold and a bit silly. Graphic novels and comics."
+  "note": "Bright, bold and a bit silly. A spare, ready for a new genre."
  },
  {
   "id": "orchid",
@@ -74,5 +74,10 @@ export const SPECIES = [
   "id": "bluebell",
   "name": "Bluebell",
   "note": "Old-fashioned woodland charm. Classics."
+ },
+ {
+  "id": "cherry",
+  "name": "Cherry blossom",
+  "note": "Beautiful and fleeting, a little eerie. Dystopian."
  }
 ];
