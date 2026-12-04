@@ -17,7 +17,7 @@ export function StatBlock({ slide, color, size = 'lg' }) {
   return (
     <div className="mb-3">
       <p
-        className={`font-display font-bold leading-[1.05] tracking-tight break-words ${size === 'lg' ? 'text-[44px]' : 'text-[34px]'}`}
+        className={`font-display font-bold leading-[1.05] tracking-tight break-words ${size === 'xl' ? 'text-[76px]' : size === 'lg' ? 'text-[44px]' : 'text-[34px]'}`}
         style={{ color }}
       >
         <CountText text={slide.stat} />

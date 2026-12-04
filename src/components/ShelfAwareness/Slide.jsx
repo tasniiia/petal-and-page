@@ -2,7 +2,7 @@ import { forwardRef } from 'react';
 import { Share2 } from 'lucide-react';
 import Logo from '../ui/Logo';
 import Bloom from './Bloom';
-import Packet, { Arch, CardHead } from './Packet';
+import Packet, { CardHead } from './Packet';
 import SlideChart, { StatBlock } from './Visuals';
 import Hero from './Heroes';
 import { packetFor } from './tints';
@@ -10,7 +10,7 @@ import { packetFor } from './tints';
 const body = 'text-[15px] text-ink/85 leading-relaxed';
 
 /** One card in the mobile story (and the image "Save this card" makes). */
-const Slide = forwardRef(function Slide({ slide, index, total, onOpenSummary }, ref) {
+const Slide = forwardRef(function Slide({ slide, index, total, onOpenSummary, genreMix = [] }, ref) {
   const flower = slide.flower || 'daisy';
   const { ink, chart } = packetFor(flower);
   const isIntro = slide.kind === 'intro';
@@ -31,18 +31,26 @@ const Slide = forwardRef(function Slide({ slide, index, total, onOpenSummary }, 
 
           {hero && <Hero hero={hero} />}
 
-          {!hasChart && !hero && (
-            <Arch className="mt-4 flex-1 min-h-[84px] px-3 pt-4">
-              <Bloom id={flower} fill />
-            </Arch>
-          )}
-
-          <div className={`${hasChart || hero ? 'flex-1 overflow-y-auto' : 'shrink-0'} min-h-0 flex flex-col pt-4`}>
-            <div className={hasChart || hero ? 'my-auto' : ''}>
+          <div className="flex-1 overflow-y-auto min-h-0 flex flex-col pt-4">
+            <div className="my-auto">
             {isIntro ? (
               <>
                 <h2 className="text-[26px] leading-[1.1] mb-2.5 break-words">{slide.headline}</h2>
                 <p className={`${body} mb-4`}>{slide.body}</p>
+                {slide.id === 'intro' && genreMix.length > 0 && (
+                  <div className="mb-4">
+                    <p className="font-display text-[12px] font-bold mb-2" style={{ color: ink }}>What grew, by genre</p>
+                    <div className="flex items-end justify-between gap-1">
+                      {genreMix.map((g) => (
+                        <div key={g.flower} className="flex-1 min-w-0 flex flex-col items-center text-center">
+                          <Bloom id={g.flower} head size={Math.round(26 + 30 * g.share)} />
+                          <p className="font-display text-[15px] font-bold leading-none mt-1.5" style={{ color: ink }}>{g.count}</p>
+                          <p className="text-[11px] text-ink/70 leading-tight mt-0.5 break-words max-w-full">{g.label}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 {slide.heroStats && (
                   <div className="grid grid-cols-2 gap-2">
                     {slide.heroStats.map((s) => (
@@ -66,13 +74,14 @@ const Slide = forwardRef(function Slide({ slide, index, total, onOpenSummary }, 
               <>
                 {slide.kind === 'book' ? (
                   <>
+                    <StatBlock slide={slide} color={ink} size="xl" />
                     <h2 className="text-[26px] leading-[1.1] mb-1 break-words">{slide.headline}</h2>
                     {slide.author && <p className="text-[15px] text-ink/65 mb-3">{slide.author}</p>}
                   </>
                 ) : (
                   <>
-                    {!hero && <StatBlock slide={slide} color={ink} />}
-                    <h2 className={`${slide.stat ? 'text-[20px]' : 'text-[24px]'} leading-[1.15] mb-3.5 break-words`}>{slide.headline}</h2>
+                    {!hero && <StatBlock slide={slide} color={ink} size={hasChart ? 'lg' : 'xl'} />}
+                    <h2 className={`${slide.stat ? 'text-[20px]' : hero ? 'text-[24px]' : 'text-[30px]'} leading-[1.12] mb-3.5 break-words`}>{slide.headline}</h2>
                   </>
                 )}
                 {showChart && (

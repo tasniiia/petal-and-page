@@ -521,6 +521,8 @@ export function buildSlides({ metrics, insights = {}, library, year = 'all' }) {
       kind: 'book',
       flower: 'bluebell',
       eyebrow: 'To-read graveyard',
+      stat: yearsWaiting >= 1 ? `${yearsWaiting} yr${yearsWaiting === 1 ? '' : 's'}` : 'New',
+      statLabel: 'on your to-read shelf, the longest wait',
       headline: book.title,
       author: book.author,
       body: `Added ${yearsWaiting} year${yearsWaiting === 1 ? '' : 's'} ago and still waiting. It isn't going anywhere, but neither, apparently, are you.`,

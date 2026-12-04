@@ -4,7 +4,6 @@ import { toPng } from 'html-to-image';
 import { Sparkles, Download, X, ChevronLeft, ChevronRight, Share2 } from 'lucide-react';
 import Button from '../ui/Button';
 import Slide from './Slide';
-import ShelfAwarenessGrid from './ShelfAwarenessGrid';
 import RecapModal from './RecapModal';
 import { computeAllMetrics, getAvailableYears, filterLibraryByYear } from '../../lib/metrics';
 import { buildSlides, buildHeroStats, trimSlides } from '../../lib/slides';
@@ -139,6 +138,19 @@ export default function ShelfAwareness({ library }) {
     return trimSlides(all);
   }, [coreSlides, vocabSlides]);
 
+  // What grew, by genre: the reader's top genres with their flower and book count (the intro's one flower graphic).
+  const genreMix = useMemo(() => {
+    const choices = loadFlowerChoices();
+    const genres = classifyAll(scopedLibrary.read);
+    const counts = new Map();
+    for (const g of genres.values()) if (g) counts.set(g, (counts.get(g) || 0) + 1);
+    const top = [...counts.entries()].sort((x, y) => y[1] - x[1]).slice(0, 5);
+    const max = top.length ? top[0][1] : 1;
+    return top
+      .map(([g, n]) => ({ flower: choices[g] || GENRE_BY_ID[g]?.flower, label: GENRE_BY_ID[g]?.label || g, count: n, share: n / max }))
+      .filter((x) => x.flower);
+  }, [scopedLibrary]);
+
   const heroStats = useMemo(() => buildHeroStats(metrics, scopedLibrary), [metrics, scopedLibrary]);
   const shareableSlides = slides;
 
@@ -248,7 +260,7 @@ export default function ShelfAwareness({ library }) {
 
           <div className="flex flex-col gap-3">
             <Button onClick={handleGenerate} size="lg" variant="dark">
-              <Sparkles className="w-4 h-4 shrink-0" /> Show me my cards
+              <Sparkles className="w-4 h-4 shrink-0" /> Start my recap
             </Button>
             <Button
               onClick={() => setRecapOpen(true)}
@@ -285,8 +297,8 @@ export default function ShelfAwareness({ library }) {
 
   return (
     <>
-      {/* Mobile: full-screen tap-through story */}
-      <div className="md:hidden fixed inset-0 z-40 bg-ink flex items-center justify-center p-4 sm:p-8">
+      {/* One tap-through story on every screen size */}
+      <div className="fixed inset-0 z-40 bg-ink flex items-center justify-center p-4 sm:p-8">
         {/* progress segments */}
         <div className="absolute top-4 left-4 right-4 flex gap-1.5 z-10">
           {slides.map((_, i) => (
@@ -307,7 +319,7 @@ export default function ShelfAwareness({ library }) {
           <X className="w-6 h-6" />
         </button>
 
-        <div className="relative w-full max-w-sm aspect-[9/16] rounded-2xl overflow-hidden">
+        <div className="relative rounded-2xl overflow-hidden" style={{ aspectRatio: '9 / 16', height: 'min(100%, 46rem)', maxWidth: '100%' }}>
           <AnimatePresence mode="wait">
             <motion.div
               key={slide.id}
@@ -315,13 +327,14 @@ export default function ShelfAwareness({ library }) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="absolute inset-0"
+              className="absolute inset-0 isolate"
             >
               <Slide
                 ref={slideRef}
                 slide={slide}
                 index={current}
                 total={slides.length}
+                genreMix={genreMix}
                 onOpenSummary={() => setRecapOpen(true)}
               />
             </motion.div>
@@ -329,12 +342,12 @@ export default function ShelfAwareness({ library }) {
 
           {/* tap zones */}
           <button
-            className="absolute left-0 top-0 w-1/3 h-full"
+            className="absolute left-0 top-0 w-1/3 h-full z-10"
             aria-label="Previous slide"
             onClick={goPrev}
           />
           <button
-            className="absolute right-0 top-0 w-1/3 h-full"
+            className="absolute right-0 top-0 w-1/3 h-full z-10"
             aria-label="Next slide"
             onClick={goNext}
           />
@@ -343,7 +356,7 @@ export default function ShelfAwareness({ library }) {
         <button
           onClick={goPrev}
           disabled={current === 0}
-          className="hidden sm:flex absolute left-8 top-1/2 -translate-y-1/2 text-white/70 hover:text-white disabled:opacity-20"
+          className="hidden md:flex absolute left-8 top-1/2 -translate-y-1/2 text-white/70 hover:text-white disabled:opacity-20"
           aria-label="Previous"
         >
           <ChevronLeft className="w-8 h-8" />
@@ -351,7 +364,7 @@ export default function ShelfAwareness({ library }) {
         <button
           onClick={goNext}
           disabled={current === slides.length - 1}
-          className="hidden sm:flex absolute right-8 top-1/2 -translate-y-1/2 text-white/70 hover:text-white disabled:opacity-20"
+          className="hidden md:flex absolute right-8 top-1/2 -translate-y-1/2 text-white/70 hover:text-white disabled:opacity-20"
           aria-label="Next"
         >
           <ChevronRight className="w-8 h-8" />
@@ -363,15 +376,6 @@ export default function ShelfAwareness({ library }) {
         >
           <Download className="w-4 h-4" /> Save this card
         </button>
-      </div>
-
-      {/* Desktop: all cards on one page, flip to reveal */}
-      <div className="hidden md:block">
-        <ShelfAwarenessGrid
-          slides={slides}
-          onClose={() => setIsPlaying(false)}
-          onOpenSummary={() => setRecapOpen(true)}
-        />
       </div>
 
       {recapOpen && (
