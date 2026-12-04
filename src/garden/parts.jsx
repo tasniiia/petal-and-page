@@ -1,5 +1,5 @@
 export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-export const bloomDelay = (i) => ({ animationDelay: `${Math.min(i * 35, 1400)}ms` });
+export const bloomDelay = (i) => ({ animationDelay: `${Math.min(i * 60, 1800)}ms` });
 
 export function Seed({ s = 1, unsure = false }) {
   return (

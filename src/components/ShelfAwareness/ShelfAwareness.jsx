@@ -283,6 +283,7 @@ export default function ShelfAwareness({ library }) {
         {recapOpen && (
           <RecapModal
             heroStats={heroStats}
+            genreMix={genreMix}
             shareableSlides={shareableSlides}
             scopeLabel={scope === 'all' ? 'All time' : `${scope} recap`}
             onClose={() => setRecapOpen(false)}
@@ -376,6 +377,7 @@ export default function ShelfAwareness({ library }) {
       {recapOpen && (
         <RecapModal
           heroStats={heroStats}
+          genreMix={genreMix}
           shareableSlides={shareableSlides}
           scopeLabel={scope === 'all' ? 'All time' : `${scope} recap`}
           onClose={() => setRecapOpen(false)}

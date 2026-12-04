@@ -96,11 +96,12 @@
 .pp-bloom {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  animation: pp-bloom 0.8s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+  animation: pp-bloom 1.9s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
 }
 @keyframes pp-bloom {
-  from { transform: scale(0); }
-  to { transform: scale(1); }
+  from { transform: scale(0.25); opacity: 0; }
+  55% { opacity: 1; }
+  to { transform: scale(1); opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pp-bloom { animation: none; }
@@ -109,15 +110,15 @@
 /* Year in Bloom: things grow, rise and count up when a card opens. */
 .pp-rise {
   transform-origin: 50% 100%;
-  animation: pp-rise 0.8s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+  animation: pp-rise 1.3s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
 }
 @keyframes pp-rise {
-  from { transform: scale(0); opacity: 0; }
+  from { transform: scale(0.3); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
 }
 .pp-grow {
   transform-origin: 50% 100%;
-  animation: pp-grow 0.7s ease-out backwards;
+  animation: pp-grow 1.2s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
 }
 @keyframes pp-grow {
   from { transform: scaleY(0); }

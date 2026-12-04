@@ -324,7 +324,7 @@ export default function Garden({ library, choices, onChoicesChange }) {
         </div>
 
         {editing ? (
-          <div className="max-w-xl">
+          <div className="max-w-4xl">
             <FlowerSettings choices={choices} onChange={onChoicesChange} />
           </div>
         ) : counts.length === 0 ? (
