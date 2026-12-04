@@ -11,9 +11,9 @@ export const SPECIES = [
   "note": "Big, warm, faces the light. Memoir and biography."
  },
  {
-  "id": "lavender",
-  "name": "Lavender",
-  "note": "Quiet and fragrant. Poetry, read slowly."
+  "id": "daffodil",
+  "name": "Daffodil",
+  "note": "First up in spring, a poet's flower. Poetry, read slowly."
  },
  {
   "id": "rose",
@@ -56,9 +56,9 @@ export const SPECIES = [
   "note": "Elegant, a little theatrical. Historical fiction."
  },
  {
-  "id": "forgetmenot",
-  "name": "Forget-me-not",
-  "note": "Tiny and dreamlike. Magical realism."
+  "id": "ranunculus",
+  "name": "Ranunculus",
+  "note": "Layered like a good story, softer than it looks. Magical realism."
  },
  {
   "id": "zinnia",

@@ -61,13 +61,8 @@ export default function CurrentlyReadingCard({ book, readingVelocity, peek, prog
     readingVelocity && book.pages ? Math.max(1, Math.ceil(book.pages / readingVelocity)) : null;
   const pageEquivalent = book.pages ? percentToPage(sliderValue, book.pages) : null;
 
-  // Library convention: a slip that says when the book is due back. Here
-  // the "due date" is today plus the days left at the reader's own pace.
+  // How long is left at the reader's own pace (no due date, just a rough guide).
   const daysToGo = remainingDays != null ? remainingDays : wholeBookDays;
-  const dueDate =
-    daysToGo != null
-      ? new Date(Date.now() + daysToGo * 86400000).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
-      : null;
   const dueNote =
     daysToGo == null
       ? null
@@ -135,15 +130,7 @@ export default function CurrentlyReadingCard({ book, readingVelocity, peek, prog
           </div>
         </div>
 
-        {dueDate && (
-          <div className="mb-3">
-            <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="font-display text-[13px] font-bold text-ink/65">Date due</span>
-              <span className="stamped text-lav text-[17px]">{dueDate}</span>
-            </p>
-            <p className="text-[13px] text-ink/70 leading-snug mt-1.5">{dueNote}</p>
-          </div>
-        )}
+        {dueNote && <p className="text-[13px] text-ink/70 leading-snug mb-3">{dueNote}</p>}
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-auto">
           {onMarkFinished && (

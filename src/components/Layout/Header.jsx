@@ -2,12 +2,12 @@ import clsx from 'clsx';
 import { Upload } from 'lucide-react';
 import Logo from '../ui/Logo';
 
-// Four sections, each with its own colour for the active underline.
+// Four sections, one colour: moss marks wherever you are.
 const TABS = [
   { id: 'garden', label: 'Garden', color: 'bg-moss' },
   { id: 'next', label: 'Next', color: 'bg-moss' },
-  { id: 'vocab', label: 'Words', color: 'bg-poppy' },
-  { id: 'awareness', label: 'Year', color: 'bg-lav' },
+  { id: 'vocab', label: 'Words', color: 'bg-moss' },
+  { id: 'awareness', label: 'Year', color: 'bg-moss' },
 ];
 
 export default function Header({ view, onChangeView, hasLibrary, onNewUpload }) {

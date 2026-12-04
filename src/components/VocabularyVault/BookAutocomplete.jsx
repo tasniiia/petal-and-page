@@ -68,7 +68,7 @@ export default function BookAutocomplete({ library, value, onChange }) {
               key={book.isTrackedOption ? 'not-tracked' : book.isbn || book.title}
               type="button"
               onClick={() => handleSelect(book)}
-              className="w-full text-left px-3.5 py-2.5 hover:bg-poppy/10 transition-colors border-b border-line last:border-b-0"
+              className="w-full text-left px-3.5 py-2.5 hover:bg-mint transition-colors border-b border-line last:border-b-0"
             >
               <p className={`text-[15px] leading-snug ${book.isTrackedOption ? 'text-ink/65 italic' : ''}`}>{book.title}</p>
               {book.author && <p className="text-[13px] text-ink/65 leading-snug">{book.author}</p>}

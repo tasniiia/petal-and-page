@@ -152,8 +152,8 @@ export default function App() {
               </p>
             )}
             <p>
-              Nothing leaves your browser. Your library stays here and is saved automatically, so a
-              refresh won't ask for the file again.
+              Your library stays in this browser and is saved automatically, so a refresh won't ask for the file again.
+              Only book titles and author names are sent out, to Open Library, Google Books and Wikidata, to look up genres and authors.
             </p>
             <p className="flex flex-wrap gap-x-5 gap-y-2 font-display font-bold">
               <button onClick={handleNewUpload} className="underline underline-offset-4 decoration-2 decoration-ink/30 hover:decoration-ink">

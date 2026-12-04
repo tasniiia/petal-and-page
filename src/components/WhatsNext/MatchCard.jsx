@@ -65,7 +65,7 @@ export default function MatchCard({ match, rank }) {
             href={match.buyInfo.buyLink}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 bg-ink text-card rounded-sm px-3 py-2 hover:bg-poppy transition-colors"
+            className="inline-flex items-center gap-1.5 bg-ink text-card rounded-sm px-3 py-2 hover:bg-moss transition-colors"
           >
             <ShoppingCart className="w-3.5 h-3.5" />
             {match.buyInfo.price != null

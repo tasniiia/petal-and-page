@@ -71,7 +71,7 @@ export function devotedFan(read) {
 }
 
 // 4b. The Format Loyalist — breakdown of Binding (Kindle/Paperback/Hardcover/etc).
-function normalizeBinding(raw) {
+export function normalizeBinding(raw) {
   const b = raw.toLowerCase();
   if (b.includes('kindle') || b.includes('ebook') || b.includes('e-book')) return 'Kindle';
   if (b.includes('audio')) return 'Audiobook';

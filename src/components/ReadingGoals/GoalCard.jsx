@@ -65,7 +65,7 @@ export default function GoalCard({ goal, progress, onDelete }) {
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               {goal.streak > 0 && (
                 <span className="inline-flex items-center gap-1">
-                  <Flame className="w-4 h-4 text-lav" /> {goal.streak} in a row
+                  <Flame className="w-4 h-4 text-moss" /> {goal.streak} in a row
                 </span>
               )}
               {isComplete && (

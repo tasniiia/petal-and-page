@@ -18,8 +18,8 @@ const ROWS = [[262, 0.78], [288, 0.86], [314, 0.95], [340, 1.04]];
 const STEMS = [88, 128, 168, 204];
 
 const PLURAL = {
-  poppy: 'poppies', sunflower: 'sunflowers', lavender: 'lavender', rose: 'roses', daisy: 'daisies',
-  dahlia: 'dahlias', tulip: 'tulips', peony: 'peonies', forgetmenot: 'forget-me-nots', marigold: 'marigolds',
+  poppy: 'poppies', sunflower: 'sunflowers', daffodil: 'daffodils', rose: 'roses', daisy: 'daisies',
+  dahlia: 'dahlias', tulip: 'tulips', peony: 'peonies', ranunculus: 'ranunculuses', marigold: 'marigolds',
   lily: 'lilies', cosmos: 'cosmos', zinnia: 'zinnias', orchid: 'orchids', bluebell: 'bluebells', cherry: 'cherry blossoms',
 };
 

@@ -38,7 +38,7 @@ export default function VocabEntryCard({ entry, onDelete }) {
       {/* The pocket slip: where it was borrowed from, and the date stamped */}
       <div className="mt-auto pt-2 border-t border-ink/40 text-[13px] leading-snug flex items-end justify-between gap-3">
         <p className="font-bold break-words min-w-0">{sourceLabel}</p>
-        <span className="stamped text-lav text-[12px] shrink-0">
+        <span className="stamped text-moss text-[12px] shrink-0">
           {new Date(entry.sourceBooks?.[0]?.inheritedReadDate || entry.dateLearned).toLocaleDateString(undefined, {
             month: 'short',
             day: 'numeric',

@@ -15,7 +15,7 @@ import { KNOWN_TITLES, KNOWN_AUTHORS } from './knownBooks';
 export const GENRES = [
   { id: 'fiction', label: 'Fiction', flower: 'poppy', match: /\b(fiction|novel|literary|contemporary|general-fiction|book-club)\b/ },
   { id: 'memoir', label: 'Memoir & biography', flower: 'sunflower', match: /\b(memoirs?|biograph\w*|autobiograph\w*|true-story)\b/ },
-  { id: 'poetry', label: 'Poetry', flower: 'lavender', match: /\b(poetry|poems?|verse|haiku)\b/ },
+  { id: 'poetry', label: 'Poetry', flower: 'daffodil', match: /\b(poetry|poems?|verse|haiku)\b/ },
   {
     id: 'ideas',
     label: 'Ideas & culture',
@@ -30,7 +30,7 @@ export const GENRES = [
   { id: 'thriller', label: 'Mystery & thriller', flower: 'orchid', match: /\b(thrillers?|mystery|mysteries|crime|suspense|detective|noir|murder|true-crime|psychological)\b/ },
   { id: 'self-help', label: 'Self-help', flower: 'marigold', match: /\b(self-help|selfhelp|self-improvement|personal-development|productivity|habits|motivation|mindfulness)\b/ },
   { id: 'classics', label: 'Classics', flower: 'bluebell', match: /\b(classics?|literature-classics|victorian)\b/ },
-  { id: 'magical', label: 'Magical realism', flower: 'forgetmenot', match: /\b(magical-realism|magic-realism)\b/ },
+  { id: 'magical', label: 'Magical realism', flower: 'ranunculus', match: /\b(magical-realism|magic-realism)\b/ },
   { id: 'anthology', label: 'Anthologies & essays', flower: 'daisy', match: /\b(short-stories|short-story|essays?|anthology|anthologies)\b/ },
   { id: 'other', label: 'Everything else', flower: 'dahlia', match: null },
 ];
@@ -170,7 +170,8 @@ export function loadFlowerChoices() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
     const merged = { ...base };
-    for (const id of Object.keys(base)) if (saved[id]) merged[id] = saved[id];
+    const ALIAS = { lavender: 'daffodil', forgetmenot: 'ranunculus' };
+    for (const id of Object.keys(base)) if (saved[id]) merged[id] = ALIAS[saved[id]] || saved[id];
     // A saved set that repeats a flower falls back to the defaults.
     return new Set(Object.values(merged)).size === Object.keys(merged).length ? merged : base;
   } catch {

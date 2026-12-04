@@ -1,3 +1,4 @@
+import TabHeader from '../ui/TabHeader';
 import { useEffect, useMemo, useState } from 'react';
 import { Loader2, Plus, Download, BookOpen, Layers } from 'lucide-react';
 import Button from '../ui/Button';
@@ -132,10 +133,13 @@ export default function VocabularyVault({ library }) {
   return (
     <>
     <div className="max-w-4xl mx-auto px-4 py-10 sm:py-14">
-      <section className="panel spined spine-vocab p-6 pt-8 sm:p-8 sm:pt-10 mb-10">
-        <h1 className="font-serif text-[26px] sm:text-3xl leading-[1.15] card-title mb-4">
-          Words worth keeping.
-        </h1>
+      <TabHeader
+        scene="pressed"
+        stat={entries.length ? `${entries.length} ${entries.length === 1 ? 'word' : 'words'} kept` : 'Your vault is empty'}
+        words={entries.slice(0, 3).map((e) => e.word)}
+        title="Words worth keeping."
+        className="mb-10"
+      >
         <p className="text-[15px] leading-[28px] mb-6 max-w-xl">
           Met a word that stopped you mid-sentence? Log it here. We fetch the definition, you pick the book
           it ambushed you in.
@@ -181,7 +185,7 @@ export default function VocabularyVault({ library }) {
             )}
           </Button>
         </form>
-      </section>
+      </TabHeader>
 
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 mb-4">
         <h2 className="font-serif text-xl">

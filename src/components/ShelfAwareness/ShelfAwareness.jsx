@@ -7,9 +7,17 @@ import Slide from './Slide';
 import ShelfAwarenessGrid from './ShelfAwarenessGrid';
 import RecapModal from './RecapModal';
 import { computeAllMetrics, getAvailableYears, filterLibraryByYear } from '../../lib/metrics';
-import { buildSlides, buildHeroStats } from '../../lib/slides';
+import { buildSlides, buildHeroStats, trimSlides } from '../../lib/slides';
+import { computeInsights } from '../../lib/insights';
+import { lookupAuthors, lookupAdaptations } from '../../lib/wikidata';
+import { lookupPopularity } from '../../lib/openlibrary';
+import { classifyAll, GENRE_BY_ID } from '../../lib/genres';
+import { SceneBand } from '../ui/TabHeader';
+import Packet, { Arch } from './Packet';
+import Bloom from './Bloom';
 import { getAllVocabEntries } from '../../lib/vocabularyDb';
-import { computeScrabblePower, computeLinguisticEra, buildVocabInsightSlides } from '../../lib/vocabularyInsights';
+import { computeScrabblePower, computeLinguisticEra, computeVocabDeepSlides, buildVocabInsightSlides } from '../../lib/vocabularyInsights';
+import { loadFlowerChoices } from '../../lib/genres';
 
 export default function ShelfAwareness({ library }) {
   const availableYears = useMemo(() => getAvailableYears(library), [library]);
@@ -17,8 +25,71 @@ export default function ShelfAwareness({ library }) {
 
   const scopedLibrary = useMemo(() => filterLibraryByYear(library, scope), [library, scope]);
   const metrics = useMemo(() => computeAllMetrics(scopedLibrary), [scopedLibrary]);
-  const coreSlides = useMemo(() => buildSlides({ metrics, library: scopedLibrary, year: scope }), [
+  // Author facts and film/TV versions come from Wikidata (free, no key). Only
+  // author names are sent, and answers are cached in this browser.
+  const [lookups, setLookups] = useState(() => {
+    try {
+      return localStorage.getItem('petalpage.lookups') !== 'off';
+    } catch {
+      return true;
+    }
+  });
+  const [wd, setWd] = useState({ authors: null, adaptations: null, status: 'idle' });
+  const [ol, setOl] = useState({ pop: null, status: 'idle' });
+  useEffect(() => {
+    try {
+      localStorage.setItem('petalpage.lookups', lookups ? 'on' : 'off');
+    } catch {
+      /* ignore */
+    }
+    if (!lookups) {
+      setWd({ authors: null, adaptations: null, status: 'idle' });
+      return undefined;
+    }
+    let live = true;
+    setWd((w) => ({ ...w, status: 'loading' }));
+    (async () => {
+      try {
+        const authors = await lookupAuthors(library.read.map((b) => b.author));
+        if (live) setWd({ authors, adaptations: null, status: 'loading' });
+        const adaptations = await lookupAdaptations(library.read, authors);
+        if (live) setWd({ authors, adaptations, status: 'done' });
+      } catch (err) {
+        console.warn('[Petal & Page] Wikidata lookup failed:', err.message || err);
+        if (live) setWd((w) => ({ ...w, status: 'error' }));
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, [library, lookups]);
+
+  useEffect(() => {
+    if (!lookups) {
+      setOl({ pop: null, status: 'idle' });
+      return undefined;
+    }
+    let live = true;
+    setOl((o) => ({ ...o, status: 'loading' }));
+    lookupPopularity(library.read)
+      .then((pop) => live && setOl({ pop, status: 'done' }))
+      .catch(() => live && setOl((o) => ({ ...o, status: 'error' })));
+    return () => {
+      live = false;
+    };
+  }, [library, lookups]);
+
+  const insights = useMemo(() => {
+    const genres = classifyAll(scopedLibrary.read);
+    return computeInsights(scopedLibrary, (b) => genres.get(b) || null, (id) => GENRE_BY_ID[id]?.label || id, {
+      authors: wd.authors,
+      adaptations: wd.adaptations,
+      popularity: ol.pop,
+    });
+  }, [scopedLibrary, wd, ol]);
+  const coreSlides = useMemo(() => buildSlides({ metrics, insights, library: scopedLibrary, year: scope }), [
     metrics,
+    insights,
     scopedLibrary,
     scope,
   ]);
@@ -40,7 +111,15 @@ export default function ShelfAwareness({ library }) {
         const scrabblePower = computeScrabblePower(entries, scope);
         const linguisticEra = computeLinguisticEra(entries, library, scope);
 
-        setVocabSlides(buildVocabInsightSlides({ scrabblePower, linguisticEra, scopeLabel }));
+        const genres = classifyAll(library.read);
+        const byTitle = new Map([...genres].map(([b, g]) => [b.title, g]));
+        const choices = loadFlowerChoices();
+        const deep = computeVocabDeepSlides(entries, library, scope, {
+          genreOf: (title) => byTitle.get(title) || null,
+          labelOf: (id) => GENRE_BY_ID[id]?.label || id,
+          flowerOf: (id) => choices[id] || GENRE_BY_ID[id]?.flower || 'dahlia',
+        });
+        setVocabSlides(buildVocabInsightSlides({ scrabblePower, linguisticEra, scopeLabel, deep }));
       })
       .catch((err) => {
         console.warn('[ShelfLife] Could not load vocabulary insights:', err.message || err);
@@ -54,8 +133,10 @@ export default function ShelfAwareness({ library }) {
   // Vocab-derived cards slot in just before the closing "outro" card, which
   // buildSlides always places last.
   const slides = useMemo(() => {
-    if (!vocabSlides.length) return coreSlides;
-    return [...coreSlides.slice(0, -1), ...vocabSlides, coreSlides[coreSlides.length - 1]];
+    const all = vocabSlides.length
+      ? [...coreSlides.slice(0, -1), ...vocabSlides.map((v) => ({ flower: 'ranunculus', notability: 0.5, ...v })), coreSlides[coreSlides.length - 1]]
+      : coreSlides;
+    return trimSlides(all);
   }, [coreSlides, vocabSlides]);
 
   const heroStats = useMemo(() => buildHeroStats(metrics, scopedLibrary), [metrics, scopedLibrary]);
@@ -117,14 +198,15 @@ export default function ShelfAwareness({ library }) {
   if (!isPlaying) {
     return (
       <div className="max-w-xl mx-auto px-4 py-10 sm:py-14">
-        <section className="panel spined spine-aware p-6 pt-8 sm:p-8 sm:pt-10">
-          <h1 className="font-serif text-[28px] sm:text-4xl leading-[1.1] card-title mb-4">
-            Your reading, decoded.
-          </h1>
-          <p className="text-[15px] leading-[28px] mb-6">
-            A recap built from your {scopedLibrary.read.length} finished books. Every card comes
-            straight from the math in your own CSV, so the verdict is entirely your fault.
-          </p>
+        <Packet className="rounded-2xl">
+          <SceneBand scene="harvest" stat={`${scopedLibrary.read.length} finished books`} />
+          <div className="px-6 pt-6 pb-8 sm:px-8">
+            <h1 className="font-serif text-[28px] sm:text-[34px] leading-[1.08] mb-4">Year in Bloom</h1>
+            <div>
+              <p className="text-[15px] leading-[26px] mb-5">
+                A few things your {scopedLibrary.read.length} finished books say about you that you probably never noticed, like which
+                genre waits longest on your shelf or how many of your books have been on screen. All of it comes from your own CSV.
+              </p>
 
           {availableYears.length > 0 && (
             <div className="mb-5">
@@ -147,6 +229,23 @@ export default function ShelfAwareness({ library }) {
             </div>
           )}
 
+          <label className="flex items-start gap-3 mb-5 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={lookups}
+              onChange={(e) => setLookups(e.target.checked)}
+              className="mt-1 w-4 h-4 accent-moss shrink-0"
+            />
+            <span className="text-[14px] leading-snug text-ink/85">
+              <span className="font-bold">Look up extra details online.</span> Wikidata adds where your authors are from and which books became
+              films or shows. Open Library adds how widely read each book is. Only author names and book titles are sent.{' '}
+              <span className="font-display font-bold text-fern">
+                {wd.status === 'loading' || ol.status === 'loading' ? 'Looking things up\u2026' : wd.status === 'done' && ol.status === 'done' ? 'Details ready.' : ''}
+                {wd.status === 'error' ? "Couldn't reach Wikidata, so those cards are skipped for now." : ''}
+              </span>
+            </span>
+          </label>
+
           <div className="flex flex-col gap-3">
             <Button onClick={handleGenerate} size="lg" variant="dark">
               <Sparkles className="w-4 h-4 shrink-0" /> Show me my cards
@@ -165,7 +264,9 @@ export default function ShelfAwareness({ library }) {
               {error}
             </p>
           )}
-        </section>
+            </div>
+          </div>
+        </Packet>
 
         {recapOpen && (
           <RecapModal
@@ -206,7 +307,7 @@ export default function ShelfAwareness({ library }) {
           <X className="w-6 h-6" />
         </button>
 
-        <div className="relative w-full max-w-sm aspect-[9/16] rounded-md overflow-hidden">
+        <div className="relative w-full max-w-sm aspect-[9/16] rounded-2xl overflow-hidden">
           <AnimatePresence mode="wait">
             <motion.div
               key={slide.id}

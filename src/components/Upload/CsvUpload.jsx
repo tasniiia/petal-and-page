@@ -34,7 +34,7 @@ export default function CsvUpload({ onLibraryParsed }) {
   return (
     <div className="max-w-xl mx-auto px-4 pt-10 pb-16 sm:pt-16">
       <div className="flex items-end justify-center gap-1 mb-0" aria-hidden="true">
-        {['poppy', 'sunflower', 'lavender', 'peony', 'daisy', 'dahlia'].map((id) => (
+        {['poppy', 'sunflower', 'daffodil', 'peony', 'daisy', 'dahlia'].map((id) => (
           <FlowerIcon key={id} id={id} size={72} />
         ))}
       </div>

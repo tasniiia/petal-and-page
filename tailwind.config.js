@@ -10,10 +10,8 @@ export default {
         ink: '#23403A',     // garden ink: text and strong lines
         line: '#D3DED7',    // hairlines
         petal: '#E8788F',   // a pink accent for small details
-        // One colour per section
-        moss: '#3F7D58',    // Garden / Next
-        poppy: '#C73A2A',   // Words
-        lav: '#6E52B8',     // Year
+        // One accent for every section
+        moss: '#3F7D58',    // the accent
         fern: '#2F6247',    // success
         tomato: '#B3261E',  // errors
         soil: '#4A3F36',

@@ -3,6 +3,7 @@ import { Loader2, Search } from 'lucide-react';
 import BookPicker from './BookPicker';
 import MatchCard from './MatchCard';
 import Button from '../ui/Button';
+import TabHeader from '../ui/TabHeader';
 import { matchBooksMetadata, filterSensibleCandidates } from '../../lib/metadataMatcher';
 import { pickRandomSample } from '../../lib/csv';
 import { computeReadingVelocity } from '../../lib/metrics';
@@ -85,10 +86,7 @@ export default function WhatsNext({ library }) {
   return (
     <>
       <div className="max-w-2xl mx-auto px-4 py-10 sm:py-14">
-        <section className="panel spined spine-home p-6 pt-8 sm:p-8 sm:pt-10">
-          <h1 className="font-serif text-[26px] sm:text-3xl leading-[1.15] card-title mb-4">
-            What should you read next?
-          </h1>
+        <TabHeader scene="seedlings" stat={`${library.toRead.length} waiting on your shelf`} title="What should you read next?">
           <p className="text-[15px] leading-[28px] mb-6">
             Pick a book you just finished and say whether you want more of the same or a clean break.
             We'll go through your to-read pile and pick the closest matches.
@@ -121,7 +119,7 @@ export default function WhatsNext({ library }) {
               )}
             </Button>
           </div>
-        </section>
+        </TabHeader>
 
         {error && (
           <p className="text-[15px] font-medium text-tomato mt-4" role="alert">

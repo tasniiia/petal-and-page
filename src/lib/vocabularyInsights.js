@@ -124,7 +124,7 @@ export function computeLinguisticEra(entries, library, yearScope) {
  * components with zero new UI code.
  * "Pressed Words premium metrics" request.
  */
-export function buildVocabInsightSlides({ scrabblePower, linguisticEra, scopeLabel }) {
+export function buildVocabInsightSlides({ scrabblePower, linguisticEra, scopeLabel, deep = [] }) {
   const slides = [];
   const periodWord = scopeLabel === 'All Time' ? 'all-time' : `${scopeLabel}`;
 
@@ -157,5 +157,153 @@ export function buildVocabInsightSlides({ scrabblePower, linguisticEra, scopeLab
     });
   }
 
-  return slides;
+  return [...slides, ...deep];
+}
+
+// ---------------------------------------------------------------------------
+// Deeper looks at the vault. These connect the words you saved to the books,
+// genres and months they came from. Each returns a ready-made card, or null
+// when there isn't enough in the vault to say anything real.
+// ---------------------------------------------------------------------------
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const cleanTitle = (t) => String(t || '').replace(/\s*\(.*?\)\s*/g, '').split(':')[0].trim();
+const listWords = (arr) => (arr.length <= 1 ? arr[0] || '' : `${arr.slice(0, -1).join(', ')} and ${arr[arr.length - 1]}`);
+
+function wordiestBook(entries) {
+  const by = {};
+  entries.forEach((e) =>
+    (e.sourceBooks || []).forEach((b) => {
+      const k = `${b.title}|${b.author || ''}`;
+      const r = (by[k] = by[k] || { title: cleanTitle(b.title), author: b.author, words: [] });
+      r.words.push(e.word);
+    })
+  );
+  const rows = Object.values(by).sort((a, b) => b.words.length - a.words.length);
+  if (!rows.length || rows[0].words.length < 2 || entries.length < 4) return null;
+  const top = rows[0];
+  return {
+    id: 'wordiestBook',
+    kind: 'bookList',
+    flower: 'ranunculus',
+    eyebrow: 'Most word-rich book',
+    headline: `"${top.title}" taught you ${top.words.length} words`,
+    bookList: rows.slice(0, 3).map((r) => ({ title: r.title, author: r.author || '', sublabel: `${r.words.length} word${r.words.length === 1 ? '' : 's'}` })),
+    body: `Words you saved from it: ${listWords(top.words.slice(0, 4))}.`,
+    notability: 0.6,
+  };
+}
+
+function wordShape(entries) {
+  const words = entries.map((e) => String(e.word || '').trim()).filter((w) => /[a-z]/i.test(w));
+  if (words.length < 8) return null;
+  const letters = (w) => w.replace(/[^a-z]/gi, '').length;
+  const sorted = [...words].sort((a, b) => letters(b) - letters(a));
+  const longest = sorted[0];
+  const shortest = sorted[sorted.length - 1];
+  const avg = words.reduce((n, w) => n + letters(w), 0) / words.length;
+  return {
+    id: 'wordShape',
+    kind: 'stat',
+    flower: 'sunflower',
+    eyebrow: 'The longest word',
+    headline: `${letters(longest)} letters long`,
+    stat: longest,
+    statLabel: 'the longest word in your vault',
+    body: `Your words average ${avg.toFixed(1)} letters. The shortest is "${shortest}" at ${letters(shortest)}.`,
+    notability: 0.5,
+  };
+}
+
+const PLURAL = { noun: 'nouns', verb: 'verbs', adjective: 'adjectives', adverb: 'adverbs' };
+
+function partsOfSpeech(entries) {
+  const counts = {};
+  let n = 0;
+  entries.forEach((e) => {
+    const p = String(e.partOfSpeech || '').toLowerCase().trim();
+    if (!p) return;
+    counts[p] = (counts[p] || 0) + 1;
+    n++;
+  });
+  if (n < 8) return null;
+  const rows = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  const [top, topN] = rows[0];
+  return {
+    id: 'partsOfSpeech',
+    kind: 'rankedBars',
+    flower: 'daisy',
+    eyebrow: 'What you collect',
+    headline: `You collect ${PLURAL[top] || `${top}s`}`,
+    rankedBars: rows.map(([p, c]) => ({ label: p.charAt(0).toUpperCase() + p.slice(1), count: `${c} (${Math.round((c / n) * 100)}%)`, pct: Math.round((c / topN) * 100) })),
+    body: `${Math.round((topN / n) * 100)}% of the ${n} words in your vault with a part of speech are ${PLURAL[top] || `${top}s`}.`,
+    notability: 0.45,
+  };
+}
+
+function vocabByGenre(entries, library, genreOf, labelOf, flowerOf) {
+  if (!genreOf) return null;
+  const readTitles = {};
+  (library.read || []).forEach((b) => {
+    const g = genreOf(b.title);
+    if (g) readTitles[b.title] = g;
+  });
+  const booksIn = {};
+  Object.values(readTitles).forEach((g) => (booksIn[g] = (booksIn[g] || 0) + 1));
+  const wordsIn = {};
+  entries.forEach((e) =>
+    (e.sourceBooks || []).forEach((b) => {
+      const g = readTitles[b.title];
+      if (g) wordsIn[g] = (wordsIn[g] || 0) + 1;
+    })
+  );
+  const rows = Object.keys(booksIn)
+    .filter((g) => booksIn[g] >= 3)
+    .map((g) => ({ id: g, label: labelOf(g), per: (wordsIn[g] || 0) / booksIn[g], words: wordsIn[g] || 0, books: booksIn[g] }))
+    .sort((a, b) => b.per - a.per);
+  const total = Object.values(wordsIn).reduce((a, b) => a + b, 0);
+  if (rows.length < 3 || total < 6 || rows[0].per <= 0) return null;
+  const top = rows[0];
+  const max = top.per;
+  return {
+    id: 'vocabByGenre',
+    kind: 'rankedBars',
+    flower: 'orchid',
+    eyebrow: 'Where your words come from',
+    headline: `${top.label} gives you the most words`,
+    rankedBars: rows.slice(0, 5).map((r) => ({ label: r.label, count: `${r.per.toFixed(1)} per book`, pct: Math.max(3, Math.round((r.per / max) * 100)), flower: flowerOf(r.id) })),
+    body: `Words saved per finished book, by genre. ${top.label} gave you ${top.words} words across ${top.books} books.`,
+    notability: 0.65,
+  };
+}
+
+function vocabRhythm(entries) {
+  const dated = entries.filter((e) => e.dateLearned);
+  const counts = Array(12).fill(0);
+  dated.forEach((e) => counts[new Date(e.dateLearned).getMonth()]++);
+  if (dated.length < 10 || counts.filter(Boolean).length < 3) return null;
+  const peak = counts.indexOf(Math.max(...counts));
+  return {
+    id: 'vocabRhythm',
+    kind: 'histogram',
+    flower: 'daffodil',
+    eyebrow: 'When you learn words',
+    headline: `${MONTH_NAMES[peak]} is your word month`,
+    histogram: MONTHS.map((label, i) => ({ label, count: counts[i] })),
+    body: `${counts[peak]} of your ${dated.length} words were saved in ${MONTH_NAMES[peak]}.`,
+    notability: 0.4,
+  };
+}
+
+/** All the deeper vault cards that have enough data, for the given scope. */
+export function computeVocabDeepSlides(entries, library, yearScope, { genreOf, labelOf, flowerOf } = {}) {
+  const scoped = filterEntriesByScope(entries, yearScope);
+  return [
+    wordiestBook(scoped),
+    vocabByGenre(scoped, library, genreOf, labelOf || ((x) => x), flowerOf || (() => 'dahlia')),
+    partsOfSpeech(scoped),
+    wordShape(scoped),
+    vocabRhythm(scoped),
+  ].filter(Boolean);
 }
