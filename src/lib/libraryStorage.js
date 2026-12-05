@@ -28,7 +28,7 @@ export function saveLibraryToStorage(library) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(library));
     return true;
   } catch (err) {
-    console.warn('[ShelfLife] Could not save library to localStorage:', err.message || err);
+    console.warn('[Petal & Page] Could not save library to localStorage:', err.message || err);
     return false;
   }
 }
@@ -45,7 +45,7 @@ export function loadLibraryFromStorage() {
       return value;
     });
   } catch (err) {
-    console.warn('[ShelfLife] Could not load saved library, starting fresh:', err.message || err);
+    console.warn('[Petal & Page] Could not load saved library, starting fresh:', err.message || err);
     return null;
   }
 }
@@ -54,6 +54,6 @@ export function clearStoredLibrary() {
   try {
     localStorage.removeItem(STORAGE_KEY);
   } catch (err) {
-    console.warn('[ShelfLife] Could not clear stored library:', err.message || err);
+    console.warn('[Petal & Page] Could not clear stored library:', err.message || err);
   }
 }

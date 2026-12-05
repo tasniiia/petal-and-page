@@ -16,6 +16,7 @@ import Packet from './Packet';
 import { getAllVocabEntries } from '../../lib/vocabularyDb';
 import { computeScrabblePower, computeLinguisticEra, computeVocabDeepSlides, buildVocabInsightSlides } from '../../lib/vocabularyInsights';
 import { loadFlowerChoices } from '../../lib/genres';
+import { shareImage, canShareFiles } from '../../lib/share';
 
 export default function ShelfAwareness({ library }) {
   const availableYears = useMemo(() => getAvailableYears(library), [library]);
@@ -120,7 +121,7 @@ export default function ShelfAwareness({ library }) {
         setVocabSlides(buildVocabInsightSlides({ scrabblePower, linguisticEra, scopeLabel, deep }));
       })
       .catch((err) => {
-        console.warn('[ShelfLife] Could not load vocabulary insights:', err.message || err);
+        console.warn('[Petal & Page] Could not load vocabulary insights:', err.message || err);
       });
 
     return () => {
@@ -158,6 +159,7 @@ export default function ShelfAwareness({ library }) {
   const [recapOpen, setRecapOpen] = useState(false);
   const [current, setCurrent] = useState(0);
   const slideRef = useRef(null);
+  const canShare = useMemo(() => canShareFiles(), []);
 
   function handleGenerate() {
     setError(null);
@@ -197,10 +199,7 @@ export default function ShelfAwareness({ library }) {
     if (!slideRef.current) return;
     try {
       const dataUrl = await toPng(slideRef.current, { pixelRatio: 2 });
-      const link = document.createElement('a');
-      link.download = `petal-and-page-${slides[current].id}.png`;
-      link.href = dataUrl;
-      link.click();
+      await shareImage(dataUrl, `petal-and-page-${slides[current].id}.png`, 'My year in books');
     } catch (e) {
       setError('Could not export that slide as an image.');
     }
@@ -298,13 +297,13 @@ export default function ShelfAwareness({ library }) {
   return (
     <>
       {/* One tap-through story on every screen size */}
-      <div className="fixed inset-0 z-40 bg-ink flex items-center justify-center p-4 sm:p-8">
+      <div className="fixed inset-0 z-40 bg-[#0F1A14] flex items-center justify-center p-4 sm:p-8">
         {/* progress segments */}
         <div className="absolute top-4 left-4 right-4 flex gap-1.5 z-10">
           {slides.map((_, i) => (
             <div key={i} className="h-1 flex-1 rounded-full bg-white/25 overflow-hidden">
               <div
-                className="h-full bg-card transition-all"
+                className="h-full bg-white transition-all"
                 style={{ width: i <= current ? '100%' : '0%' }}
               />
             </div>
@@ -312,8 +311,8 @@ export default function ShelfAwareness({ library }) {
         </div>
 
         <div className="absolute top-8 right-4 sm:right-8 z-10 flex items-center gap-1">
-          <button onClick={handleDownload} className="text-white/55 hover:text-white p-1.5" aria-label="Save this card as an image" title="Save this card">
-            <Download className="w-5 h-5" />
+          <button onClick={handleDownload} className="text-white/55 hover:text-white p-1.5" aria-label={canShare ? 'Share this card' : 'Save this card as an image'} title={canShare ? 'Share this card' : 'Save this card'}>
+            {canShare ? <Share2 className="w-5 h-5" /> : <Download className="w-5 h-5" />}
           </button>
           <button onClick={() => setIsPlaying(false)} className="text-white/70 hover:text-white p-1.5" aria-label="Close">
             <X className="w-6 h-6" />

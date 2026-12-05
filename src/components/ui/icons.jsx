@@ -14,14 +14,6 @@ const petals = () => (
   </>
 );
 
-const leafPair = (
-  <>
-    <path d="M12 21v-8" />
-    <path data-f d="M12 13c-4 0-6.5-2.5-6.5-6.5C9.5 6.5 12 9 12 13z" />
-    <path data-f d="M12 13c4 0 6.5-2.5 6.5-6.5C14.5 6.5 12 9 12 13z" />
-  </>
-);
-
 const book = (
   <>
     <path data-f d="M3 6c3-1.2 6-1 9 1 3-2 6-2.2 9-1v13c-3-1.2-6-1-9 1-3-2-6-2.2-9-1z" />
@@ -73,7 +65,6 @@ const GLYPHS = {
   ExternalLink: <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,
   ChevronRight: <path d="m9 5 7 7-7 7" />,
   ChevronLeft: <path d="m15 5-7 7 7 7" />,
-  ChevronDown: <path d="m5 9 7 7 7-7" />,
   CheckCircle2: (
     <>
       <circle data-f cx="12" cy="12" r="9" />
@@ -81,14 +72,6 @@ const GLYPHS = {
     </>
   ),
   BookOpen: book,
-  Library: (
-    <>
-      <rect data-f x="4" y="4" width="4.5" height="16" rx="1" />
-      <rect data-f x="10.5" y="4" width="4.5" height="16" rx="1" />
-      <path data-f d="m17 6 3.8-1 2.2 14-3.8 1z" transform="translate(-1.5 0)" />
-    </>
-  ),
-  Target: leafPair,
   Sparkles: (
     <>
       <path data-f d="m11 3 1.9 5.3L18 10l-5.1 1.7L11 17l-1.9-5.3L4 10l5.1-1.7z" />
@@ -96,13 +79,6 @@ const GLYPHS = {
     </>
   ),
   Shuffle: <path d="M4 7h3c5 0 5 10 10 10h3M4 17h3c1.5 0 2.6-.8 3.5-2M13.5 9c.9-1.2 2-2 3.5-2h3M17 4l3 3-3 3M17 14l3 3-3 3" />,
-  ShoppingCart: (
-    <>
-      <path data-f d="M3 4h2.5l2 11h10l2-8H6.5" />
-      <circle cx="9" cy="20" r="1.3" />
-      <circle cx="17" cy="20" r="1.3" />
-    </>
-  ),
   Settings2: (
     <>
       <path d="M4 8h8M18 8h2M4 16h2M12 16h8" />
@@ -124,17 +100,17 @@ const GLYPHS = {
     </>
   ),
   Flower2: petals(),
+  Sun: (
+    <>
+      <circle data-f cx="12" cy="12" r="3.8" />
+      <path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M18 6l-1.4 1.4M7.4 16.6 6 18" />
+    </>
+  ),
+  Moon: <path data-f d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" />,
   Leaf: (
     <>
       <path data-f d="M5 19C5 10.5 10 5 19.5 4.5 19.5 14 14 19 5 19z" />
       <path d="M5 19 14 10" />
-    </>
-  ),
-  Flame: <path data-f d="M12 21c-4 0-7-2.8-7-6.5 0-3 2-5 3.5-6.5.3 2 1.3 3 2.5 3.5C11 8 12 5.5 12 3c4 2.5 7 6 7 11.5 0 3.7-3 6.5-7 6.5z" />,
-  Clock: (
-    <>
-      <circle data-f cx="12" cy="12" r="9" />
-      <path d="M12 7v5l3 2" />
     </>
   ),
 };
@@ -177,19 +153,15 @@ export const Plus = make('Plus');
 export const ExternalLink = make('ExternalLink');
 export const ChevronRight = make('ChevronRight');
 export const ChevronLeft = make('ChevronLeft');
-export const ChevronDown = make('ChevronDown');
 export const CheckCircle2 = make('CheckCircle2');
 export const BookOpen = make('BookOpen');
-export const Library = make('Library');
-export const Target = make('Target');
 export const Sparkles = make('Sparkles');
 export const Shuffle = make('Shuffle');
-export const ShoppingCart = make('ShoppingCart');
 export const Settings2 = make('Settings2');
 export const RotateCw = make('RotateCw');
 export const PencilLine = make('PencilLine');
 export const Layers = make('Layers');
 export const Flower2 = make('Flower2');
 export const Leaf = make('Leaf');
-export const Flame = make('Flame');
-export const Clock = make('Clock');
+export const Sun = make('Sun');
+export const Moon = make('Moon');

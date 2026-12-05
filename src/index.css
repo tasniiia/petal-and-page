@@ -2,6 +2,38 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Colour tokens. Light is the default; the dark set switches on with data-theme="dark" on <html>.
+   .theme-light pins any subtree (share cards, the garden scene) to the light set. */
+:root,
+.theme-light {
+  --c-paper: 251 248 236;
+  --c-card: 255 254 248;
+  --c-surface: 255 255 255;
+  --c-tint: 245 235 200;
+  --c-ink: 31 58 46;
+  --c-line: 232 223 184;
+  --c-petal: 229 128 106;
+  --c-moss: 45 90 63;
+  --c-fern: 36 75 52;
+  --c-tomato: 179 38 30;
+  --c-soil: 74 63 54;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --c-paper: 15 26 20;
+  --c-card: 23 37 29;
+  --c-surface: 31 48 38;
+  --c-tint: 36 54 41;
+  --c-ink: 238 232 210;
+  --c-line: 50 70 57;
+  --c-petal: 240 150 130;
+  --c-moss: 142 196 156;
+  --c-fern: 168 214 178;
+  --c-tomato: 255 138 128;
+  --c-soil: 58 48 40;
+}
+.theme-light { color-scheme: light; }
+
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;
@@ -21,7 +53,7 @@
   }
   ::selection {
     background: theme('colors.moss');
-    color: #fff;
+    color: rgb(var(--c-paper));
   }
   :focus-visible {
     outline: 3px solid theme('colors.moss');
@@ -76,12 +108,12 @@
   .pp-icon { stroke-width: 1.7; }
 
   .field {
-    @apply w-full bg-white px-3 py-2.5 text-[16px] font-body text-ink rounded-lg border border-ink/30;
+    @apply w-full bg-surface px-3 py-2.5 text-[16px] font-body text-ink rounded-lg border border-ink/30;
   }
   .field:focus {
     @apply outline-none;
     border-color: theme('colors.moss');
-    box-shadow: 0 0 0 3px rgba(45, 90, 63, 0.2);
+    box-shadow: 0 0 0 3px rgb(var(--c-moss) / 0.25);
   }
 
   .spine-home { --spine: theme('colors.moss'); }

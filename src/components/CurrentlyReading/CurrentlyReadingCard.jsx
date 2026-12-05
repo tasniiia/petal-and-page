@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BookOpen, ExternalLink, CheckCircle2 } from '../ui/icons';
 import { coverUrlForBook, getBookMetadata } from '../../lib/bookMetadata';
 import { daysOnShelfLabel } from '../../lib/currentlyReading';
-import { goodreadsUrl } from '../../lib/metadataMatcher';
+import { goodreadsUrl } from '../../lib/goodreads';
 import { percentToPage, estimateDaysRemaining } from '../../lib/readingProgress';
 import { classifyAll, loadFlowerChoices } from '../../lib/genres';
 import GrowthPlot from './GrowthPlot';

@@ -15,7 +15,7 @@ export function getCustomSummarySelection() {
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) && parsed.length ? parsed : null;
   } catch (err) {
-    console.warn('[ShelfLife] Could not read custom summary selection:', err.message || err);
+    console.warn('[Petal & Page] Could not read custom summary selection:', err.message || err);
     return null;
   }
 }
@@ -30,7 +30,7 @@ export function setCustomSummarySelection(slideIds) {
     }
     return true;
   } catch (err) {
-    console.warn('[ShelfLife] Could not save custom summary selection:', err.message || err);
+    console.warn('[Petal & Page] Could not save custom summary selection:', err.message || err);
     return false;
   }
 }

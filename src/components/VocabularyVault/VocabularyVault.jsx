@@ -317,7 +317,7 @@ export default function VocabularyVault({ library }) {
     {undo && (
       <div
         role="status"
-        className="fixed bottom-5 inset-x-4 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 z-40 flex items-center justify-between gap-5 rounded-xl bg-ink text-white px-4 py-3 shadow-lg"
+        className="fixed bottom-5 inset-x-4 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 z-40 flex items-center justify-between gap-5 rounded-xl bg-ink text-paper px-4 py-3 shadow-lg"
       >
         <span className="text-[15px] min-w-0 truncate">Removed "{undo.entry.word}"</span>
         <button onClick={handleUndo} className="font-display font-bold text-[15px] underline underline-offset-4 shrink-0">

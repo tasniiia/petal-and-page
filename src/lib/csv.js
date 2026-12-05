@@ -82,13 +82,3 @@ export function parseGoodreadsCsv(fileText) {
 
   return { all, read, toRead, currentlyReading, dnf, warnings };
 }
-
-export function pickRandomSample(list, n) {
-  if (list.length <= n) return list;
-  const copy = [...list];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy.slice(0, n);
-}

@@ -1,16 +1,18 @@
 import clsx from 'clsx';
-import { Upload, Sprout, BookOpen, Leaf, Flower2 } from '../ui/icons';
+import { Upload, Sprout, Leaf, Flower2, Sun, Moon } from '../ui/icons';
+import { useTheme } from '../../lib/theme';
 import Logo from '../ui/Logo';
 
 // Four sections, one colour: moss marks wherever you are.
 const TABS = [
   { id: 'garden', label: 'Garden', Icon: Sprout, color: 'bg-moss' },
-  { id: 'next', label: 'Next', Icon: BookOpen, color: 'bg-moss' },
   { id: 'vocab', label: 'Words', Icon: Leaf, color: 'bg-moss' },
   { id: 'awareness', label: 'Year', Icon: Flower2, color: 'bg-moss' },
 ];
 
 export default function Header({ view, onChangeView, hasLibrary, onNewUpload }) {
+  const { theme, toggle } = useTheme();
+  const dark = theme === 'dark';
   return (
     <header className="bg-paper/95 backdrop-blur sticky top-0 z-30 border-b border-line">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
@@ -27,19 +29,27 @@ export default function Header({ view, onChangeView, hasLibrary, onNewUpload }) 
           </nav>
         )}
 
-        {hasLibrary ? (
+        <div className="flex items-center gap-1 shrink-0">
           <button
-            onClick={onNewUpload}
-            className="flex items-center gap-2 font-display text-sm font-semibold text-ink/75 hover:text-ink shrink-0 rounded-full px-2.5 py-1.5"
-            title="Upload a different Goodreads CSV"
+            onClick={toggle}
+            className="text-ink/75 hover:text-ink rounded-full p-2"
+            aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={dark ? 'Light mode' : 'Dark mode'}
           >
-            <Upload className="w-4 h-4" />
-            <span className="hidden md:inline">New CSV</span>
-            <span className="sr-only md:hidden">Upload a new CSV</span>
+            {dark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
           </button>
-        ) : (
-          <div className="w-5" aria-hidden="true" />
-        )}
+          {hasLibrary && (
+            <button
+              onClick={onNewUpload}
+              className="flex items-center gap-2 font-display text-sm font-semibold text-ink/75 hover:text-ink rounded-full px-2.5 py-1.5"
+              title={'Upload a different Goodreads CSV'}
+            >
+              <Upload className="w-4 h-4" />
+              <span className="hidden md:inline">New CSV</span>
+              <span className="sr-only md:hidden">Upload a new CSV</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {hasLibrary && (

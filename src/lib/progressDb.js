@@ -1,10 +1,10 @@
 // IndexedDB wrapper for manually-entered reading progress on
 // currently-reading books. Same hand-rolled approach as vocabularyDb.js
-// and goalsDb.js, for the same reason (no network access in this build
+// and completedOverridesDb.js, for the same reason (no network access in this build
 // environment to install and verify the `idb` package resolves).
 //
 // Lives in its own store, separate from the library itself, for the same
-// reason Pressed Words and Goals do: the parsed library gets replaced
+// reason Pressed Words does: the parsed library gets replaced
 // wholesale every time a new CSV is uploaded, but progress on a specific
 // book should survive that — someone re-exporting an updated Goodreads
 // file mid-book shouldn't lose their progress note.

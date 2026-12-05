@@ -21,7 +21,7 @@ export default function CustomizeSummaryModal({ open, onClose, availableSlides, 
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/60" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60" onClick={onClose}>
       <div
         className="panel w-full max-w-sm p-6 relative max-h-[80vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}

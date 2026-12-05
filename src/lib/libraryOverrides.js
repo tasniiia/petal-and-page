@@ -8,7 +8,7 @@ import { bookProgressKey } from './readingProgress';
  * Produces the "effective" library — the raw CSV-derived one, with every
  * active override applied: the book moves out of currentlyReading and
  * into read, with dateRead set to whenever it was marked finished. Every
- * part of the app (Year in Bloom, Reading Goals, What's Next, the
+ * part of the app (the garden, Year in Bloom, the
  * Currently Reading widget itself) should consume THIS, not the raw
  * library directly, or a manually-finished book would keep showing as
  * still in progress everywhere except the one screen that moved it.

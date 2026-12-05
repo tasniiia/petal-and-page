@@ -1,6 +1,6 @@
 // IndexedDB wrapper for books manually marked "Finished" through
 // Petal & Page itself, rather than reflected in the uploaded CSV yet. Same
-// hand-rolled pattern as goalsDb.js / progressDb.js / vocabularyDb.js.
+// hand-rolled pattern as progressDb.js / vocabularyDb.js.
 //
 // This is the app's first local "write" that actually contradicts the
 // CSV rather than just supplementing it — Goodreads itself never learns

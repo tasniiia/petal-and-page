@@ -1,4 +1,4 @@
-// Free, key-less book metadata lookups used by What's Next.
+// Free, key-less book metadata lookups used to sort books into genres.
 // Both APIs are public, support CORS from the browser, and need no signup:
 //   - Open Library: https://openlibrary.org/dev/docs/api
 //   - Google Books: https://developers.google.com/books (anonymous queries

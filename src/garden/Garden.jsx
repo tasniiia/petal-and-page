@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { isBookCached, prefetchLibraryMetadata } from '../lib/bookMetadata';
 import { Sprout, Flower2 } from '../components/ui/icons';
-import { classifyAll, sortBook, GENRES, GENRE_BY_ID } from '../lib/genres';
+import { classifyAll, sortBook, manualGenre, clearManualGenre, GENRES, GENRE_BY_ID } from '../lib/genres';
 import { bucketForPages, FlowerIcon, useFlowerArt } from './FlowerDefs';
 import { SPECIES } from './flowerArt.meta';
 import FlowerSettings from './FlowerSettings';
@@ -73,7 +73,7 @@ function YearGarden({ books, genreOf, choices, picked, focus, onPick, growing, s
   const placed = useMemo(() => placeYear(books.filter((b) => b.dateRead)), [books]);
   const bw = (W - 60) / 12;
   return (
-    <div className="rounded-2xl overflow-hidden border border-line bg-tint">
+    <div className="theme-light rounded-2xl overflow-hidden border border-line bg-tint">
       <div className="overflow-x-auto [scrollbar-width:thin]">
         <svg viewBox={`0 0 ${W} ${H}`} className="block w-full h-auto min-w-[640px]" role="group" aria-label={`${label}: ${placed.length} books as flowers, left to right by month`}>
           {SEASON.map((c, m) => (
@@ -233,7 +233,7 @@ export default function Garden({ library, choices, onChoicesChange }) {
               }}
               aria-pressed={year === y}
               className={`shrink-0 font-display font-semibold text-[14px] px-3.5 py-1.5 rounded-full border transition-colors ${
-                year === y ? 'bg-ink text-white border-ink' : 'border-line bg-white text-ink/80 hover:border-ink/50'
+                year === y ? 'bg-ink text-paper border-ink' : 'border-line bg-surface text-ink/80 hover:border-ink/50'
               }`}
             >
               {y === 'all' ? 'All time' : y}
@@ -314,7 +314,7 @@ export default function Garden({ library, choices, onChoicesChange }) {
                 </>
               );
               const cls = `w-full flex items-center gap-3 rounded-xl border p-2.5 min-w-0 transition-colors ${
-                on ? 'border-ink bg-white shadow-sm' : 'border-line bg-white'
+                on ? 'border-ink bg-surface shadow-sm' : 'border-line bg-surface'
               }`;
               return (
                 <li key={g.id} className="min-w-0">
@@ -330,7 +330,7 @@ export default function Garden({ library, choices, onChoicesChange }) {
             })}
             {seeds.length > 0 && (
               <li className="min-w-0">
-                <div className="w-full flex items-center gap-3 rounded-xl border border-dashed border-line bg-white p-2.5">
+                <div className="w-full flex items-center gap-3 rounded-xl border border-dashed border-line bg-surface p-2.5">
                   <span className="shrink-0 w-[38px] h-12 rounded-lg bg-tint grid place-items-center text-moss">
                     <Sprout className="w-5 h-5" aria-hidden="true" />
                   </span>
@@ -347,7 +347,7 @@ export default function Garden({ library, choices, onChoicesChange }) {
       </section>
 
       {selected && (
-        <div className="mt-4 rounded-xl border border-line bg-white p-4 flex gap-4 items-start" role="status">
+        <div className="mt-4 rounded-xl border border-line bg-surface p-4 flex gap-4 items-start" role="status">
           {selectedGenre ? (
             <FlowerIcon id={choices[selectedGenre]} size={64} className="shrink-0 bg-tint rounded-lg" />
           ) : (
@@ -364,13 +364,43 @@ export default function Garden({ library, choices, onChoicesChange }) {
                   {GENRE_BY_ID[selectedGenre].label} · grows as a {speciesName(choices[selectedGenre])}
                 </>
               ) : (
-                'Still a seed. Pick its genre in Sort your seeds, just below.'
+                'Still a seed. Choose its genre below and it blooms.'
               )}
               <br />
               {selected.dateRead ? `Finished ${fmtDate(selected.dateRead)}` : 'No finish date'}
               {selected.pages ? ` · ${selected.pages} pages` : ''}
               {selected.myRating ? ` · ${selected.myRating} of 5` : ''}
             </p>
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <label className="flex items-center gap-2 text-[13px] font-display font-semibold">
+                Genre
+                <select
+                  value={selectedGenre || ''}
+                  onChange={(e) => {
+                    if (!e.target.value) return;
+                    sortBook(selected, e.target.value, { authorToo: false });
+                    setTick((n) => n + 1);
+                  }}
+                  className="rounded-lg border border-line bg-paper px-2 py-1 text-[14px] font-normal max-w-[11rem]"
+                >
+                  {!selectedGenre && <option value="">Choose a genre</option>}
+                  {GENRES.map((g) => (
+                    <option key={g.id} value={g.id}>{g.label}</option>
+                  ))}
+                </select>
+              </label>
+              {manualGenre(selected) && (
+                <button
+                  onClick={() => {
+                    clearManualGenre(selected);
+                    setTick((n) => n + 1);
+                  }}
+                  className="text-[13px] font-display font-semibold text-moss underline underline-offset-4"
+                >
+                  Back to automatic
+                </button>
+              )}
+            </div>
           </div>
         </div>
       )}
@@ -384,7 +414,7 @@ export default function Garden({ library, choices, onChoicesChange }) {
           </p>
           <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
             {seeds.map((b, i) => (
-              <li key={`${b.title}-${i}`} className="rounded-xl border border-dashed border-line bg-white p-3 min-w-0">
+              <li key={`${b.title}-${i}`} className="rounded-xl border border-dashed border-line bg-surface p-3 min-w-0">
                 <p className="font-display font-semibold text-[15px] leading-snug break-words">{b.title}</p>
                 <p className="text-[13px] text-ink/65 break-words mb-2">{b.author}</p>
                 <select

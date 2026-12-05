@@ -19,7 +19,7 @@ const Slide = forwardRef(function Slide({ slide, index, total, onOpenSummary, ge
   const showChart = hasChart && (!hero || slide.chartWithHero);
 
   return (
-    <div ref={ref} className="relative w-full h-full">
+    <div ref={ref} className="theme-light relative w-full h-full">
       <Packet className="w-full h-full">
         <div className="flex-1 min-h-0 flex flex-col px-5 pt-5 pb-3">
           <CardHead

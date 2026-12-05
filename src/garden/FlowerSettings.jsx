@@ -32,7 +32,7 @@ export default function FlowerSettings({ choices, onChange }) {
                   onClick={() => setActive(g.id)}
                   aria-pressed={on}
                   className={`w-full flex items-center gap-2.5 rounded-xl border p-2 text-left transition-colors ${
-                    on ? 'border-moss bg-tint' : 'border-line bg-white hover:border-ink/40'
+                    on ? 'border-moss bg-tint' : 'border-line bg-surface hover:border-ink/40'
                   }`}
                 >
                   <FlowerIcon id={choices[g.id]} size={36} className="shrink-0 bg-tint rounded-lg" />
@@ -46,7 +46,7 @@ export default function FlowerSettings({ choices, onChange }) {
           })}
         </ul>
 
-        <div className="rounded-2xl border border-line bg-white p-3 lg:sticky lg:top-4">
+        <div className="rounded-2xl border border-line bg-surface p-3 lg:sticky lg:top-4">
           <p className="font-display font-semibold text-[14px] mb-2.5">
             Flower for <span className="text-fern">{activeGenre.label}</span>
           </p>

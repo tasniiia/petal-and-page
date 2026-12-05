@@ -162,7 +162,7 @@ export function Transitions({ rows, color = '#2D5A3F' }) {
   return (
     <ul className="space-y-2">
       {rows.map((r, i) => (
-        <li key={i} className="flex items-center gap-2 bg-white/80 rounded-xl px-2.5 py-1.5 border border-ink/10">
+        <li key={i} className="flex items-center gap-2 bg-surface/80 rounded-xl px-2.5 py-1.5 border border-ink/10">
           <Bloom id={r.fromFlower} size={30} head />
           <span className="text-ink/50" aria-hidden="true">{'→'}</span>
           <Bloom id={r.toFlower} size={30} head />

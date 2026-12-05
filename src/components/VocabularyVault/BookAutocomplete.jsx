@@ -76,7 +76,7 @@ export default function BookAutocomplete({ library, value, onChange }) {
       )}
 
       {open && !value && (
-        <div id="vocab-book-list" role="listbox" className="absolute z-10 mt-1 w-full max-h-60 overflow-y-auto border border-ink/30 rounded-lg shadow-lg bg-white">
+        <div id="vocab-book-list" role="listbox" className="absolute z-10 mt-1 w-full max-h-60 overflow-y-auto border border-ink/30 rounded-lg shadow-lg bg-surface">
           {results.map((book) => (
             <button
               key={book.isTrackedOption ? 'not-tracked' : book.isbn || book.title}

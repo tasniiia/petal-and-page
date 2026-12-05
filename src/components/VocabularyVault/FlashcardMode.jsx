@@ -46,7 +46,7 @@ export default function FlashcardMode({ entries, onClose }) {
 
   if (reviewable.length === 0) {
     return (
-      <div className="fixed inset-0 z-50 bg-ink flex items-center justify-center p-4">
+      <div className="fixed inset-0 z-50 bg-[#0F1A14] flex items-center justify-center p-4">
         <div className="panel max-w-sm p-8 text-center relative">
           <button onClick={onClose} className="absolute top-3 right-3 text-ink/50 hover:text-ink p-1.5" aria-label="Close">
             <X className="w-5 h-5" />
@@ -105,7 +105,7 @@ export default function FlashcardMode({ entries, onClose }) {
   }
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Word flashcards" className="fixed inset-0 z-50 bg-ink/90 flex flex-col items-center justify-center p-4 sm:p-8">
+    <div role="dialog" aria-modal="true" aria-label="Word flashcards" className="fixed inset-0 z-50 bg-[#0F1A14]/95 flex flex-col items-center justify-center p-4 sm:p-8">
       <button onClick={onClose} className="absolute top-5 right-4 sm:right-8 text-white/80 hover:text-white p-1" aria-label="Close">
         <X className="w-6 h-6" />
       </button>

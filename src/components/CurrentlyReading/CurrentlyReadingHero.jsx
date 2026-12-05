@@ -27,7 +27,7 @@ export default function CurrentlyReadingHero({ library, onMarkFinished }) {
         setProgressByKey(map);
       })
       .catch((err) => {
-        console.warn('[ShelfLife] Could not load reading progress:', err.message || err);
+        console.warn('[Petal & Page] Could not load reading progress:', err.message || err);
       });
     return () => {
       cancelled = true;
@@ -38,7 +38,7 @@ export default function CurrentlyReadingHero({ library, onMarkFinished }) {
     const bookKey = bookProgressKey(book);
     setProgressByKey((prev) => ({ ...prev, [bookKey]: pct }));
     setProgress({ bookKey, pct, updatedAt: new Date().toISOString() }).catch((err) => {
-      console.warn('[ShelfLife] Could not save reading progress:', err.message || err);
+      console.warn('[Petal & Page] Could not save reading progress:', err.message || err);
     });
   }
 

@@ -196,7 +196,7 @@ function ScreenList({ screen, color }) {
               role="tab"
               aria-selected={cur.id === t.id}
               onClick={() => setTab(t.id)}
-              className={`font-display text-[13px] font-bold rounded-full px-3.5 py-1 transition-colors ${cur.id === t.id ? 'bg-white shadow-sm' : 'text-ink/60'}`}
+              className={`font-display text-[13px] font-bold rounded-full px-3.5 py-1 transition-colors ${cur.id === t.id ? 'bg-surface shadow-sm' : 'text-ink/60'}`}
               style={cur.id === t.id ? { color } : undefined}
             >
               {t.label} <span className="font-semibold opacity-70">{t.n}</span>

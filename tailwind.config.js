@@ -3,18 +3,19 @@ export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
+      // Every colour is a CSS variable (see index.css) so dark mode is one switch.
       colors: {
-        paper: '#FBF8EC',   // the page
-        card: '#FFFEF8',    // surfaces that sit on the page
-        tint: '#F5EBC8',    // sky, tints, flower tiles
-        ink: '#1F3A2E',     // garden ink: text and strong lines
-        line: '#E8DFB8',    // hairlines
-        petal: '#E5806A',   // a pink accent for small details
-        // One accent for every section
-        moss: '#2D5A3F',    // the accent
-        fern: '#244B34',    // success
-        tomato: '#B3261E',  // errors
-        soil: '#4A3F36',
+        paper: 'rgb(var(--c-paper) / <alpha-value>)',     // the page
+        card: 'rgb(var(--c-card) / <alpha-value>)',       // surfaces that sit on the page
+        surface: 'rgb(var(--c-surface) / <alpha-value>)', // inputs and small tiles on a card
+        tint: 'rgb(var(--c-tint) / <alpha-value>)',       // sky, tints, flower tiles
+        ink: 'rgb(var(--c-ink) / <alpha-value>)',         // garden ink: text and strong lines
+        line: 'rgb(var(--c-line) / <alpha-value>)',       // hairlines
+        petal: 'rgb(var(--c-petal) / <alpha-value>)',     // a pink accent for small details
+        moss: 'rgb(var(--c-moss) / <alpha-value>)',       // the one accent
+        fern: 'rgb(var(--c-fern) / <alpha-value>)',       // success, emphasis
+        tomato: 'rgb(var(--c-tomato) / <alpha-value>)',   // errors
+        soil: 'rgb(var(--c-soil) / <alpha-value>)',
       },
       fontFamily: {
         display: ['Figtree', 'system-ui', 'sans-serif'],

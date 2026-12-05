@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { UploadCloud, Loader2 } from '../ui/icons';
 import { parseGoodreadsCsv } from '../../lib/csv';
+import { sampleCsv } from '../../lib/sampleLibrary';
 import Button from '../ui/Button';
 import { FlowerIcon } from '../../garden/FlowerDefs';
 
@@ -31,6 +32,10 @@ export default function CsvUpload({ onLibraryParsed }) {
     [onLibraryParsed]
   );
 
+  function loadSample() {
+    onLibraryParsed({ ...parseGoodreadsCsv(sampleCsv()), sample: true });
+  }
+
   return (
     <div className="max-w-xl mx-auto px-4 pt-10 pb-16 sm:pt-16">
       <div className="flex items-end justify-center gap-1 mb-0" aria-hidden="true">
@@ -42,8 +47,16 @@ export default function CsvUpload({ onLibraryParsed }) {
       <h1 className="text-[32px] sm:text-[40px] leading-[1.08] mb-4">Every book you finish becomes a flower.</h1>
       <p className="text-[16px] text-ink/80 mb-8 leading-[1.65]">
         Drop in your Goodreads export and Petal &amp; Page plants your reading life: a garden for each year,
-        a species for each genre. It all happens inside this tab. Nothing is uploaded.
+        a flower for each genre. Your file stays in this browser. Only book titles and authors are sent out,
+        to look up genres.
       </p>
+
+      <div className="mb-8 rounded-2xl bg-tint p-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="font-display font-semibold text-[15px] leading-snug min-w-0">No export handy? Take a look around first.</p>
+        <Button variant="secondary" size="md" type="button" onClick={loadSample}>
+          Try a sample garden
+        </Button>
+      </div>
 
       <div
         role="button"
@@ -117,11 +130,11 @@ export default function CsvUpload({ onLibraryParsed }) {
           </li>
           <li className="flex gap-3">
             <span className="font-display font-bold text-moss w-6 shrink-0">2.</span>
-            <span>Press Export Library. Goodreads takes a minute or two to prepare it.</span>
+            <span>Press Export Library. Goodreads takes a minute or two to prepare it. This only works in a web browser, not the Goodreads app, so on a phone open the site in Safari or Chrome.</span>
           </li>
           <li className="flex gap-3">
             <span className="font-display font-bold text-moss w-6 shrink-0">3.</span>
-            <span>Download the file it gives you and drop it in the box above.</span>
+            <span>Download the file it gives you, then drop it in the box above or choose it from your files.</span>
           </li>
         </ol>
       </section>

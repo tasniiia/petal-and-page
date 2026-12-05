@@ -45,7 +45,7 @@ export function CountText({ text }) {
 
 function Band({ dark, children, className = '' }) {
   return (
-    <div className={`-mx-5 px-5 ${dark ? 'bg-ink text-white' : 'bg-tint'} ${className}`}>{children}</div>
+    <div className={`-mx-5 px-5 ${dark ? 'bg-[#1F3A2E] text-white' : 'bg-tint'} ${className}`}>{children}</div>
   );
 }
 
@@ -99,7 +99,7 @@ function Duo({ hero }) {
       <div className="flex items-end gap-2">
         {col(left, 0)}
         {ratio && (
-          <div className="shrink-0 self-center rounded-full bg-white px-2.5 py-1 font-display text-[13px] font-bold text-fern pp-rise" style={delay(6, 100)}>
+          <div className="shrink-0 self-center rounded-full bg-surface px-2.5 py-1 font-display text-[13px] font-bold text-fern pp-rise" style={delay(6, 100)}>
             {ratio}
           </div>
         )}
@@ -121,7 +121,7 @@ function Reel({ hero }) {
         </span>
         <span className="font-display text-[16px] font-bold text-ink/75">{unit}</span>
       </div>
-      <div className="rounded-md bg-ink overflow-hidden">
+      <div className="rounded-md bg-[#1F3A2E] overflow-hidden">
         <div className="h-[7px] mx-1 mt-1 rounded-[1px]" style={{ backgroundImage: holes, backgroundSize: '15px 100%' }} />
         <div className="flex h-9 mx-1 my-1 rounded-[3px] overflow-hidden bg-white/10">
           <div className="h-full flex items-center px-2.5 font-display text-[13px] font-bold text-white" style={{ width: `${Math.max(14, pct)}%`, background: '#2D5A3F' }}>
@@ -187,7 +187,7 @@ function Split({ hero }) {
   const colors = ['#244B34', '#5E9A74', '#B7CFBE'];
   return (
     <Band className="py-4">
-      <div className="flex h-9 rounded-full overflow-hidden bg-white/60">
+      <div className="flex h-9 rounded-full overflow-hidden bg-surface/60">
         {hero.rows.map((r, i) => (
           <div key={r.label} className="pp-slide h-full" style={{ width: `${r.pct}%`, backgroundColor: colors[i % 3], animationDelay: `${i * 150}ms` }} />
         ))}

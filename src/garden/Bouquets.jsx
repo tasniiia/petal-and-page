@@ -516,7 +516,7 @@ function Bouquet({ title, books, genreOf, choices, onOpen }) {
           onOpen();
         }
       }}
-      className="rounded-2xl border border-line bg-white p-2.5 pb-3 text-center min-w-0 cursor-pointer transition-shadow hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-moss"
+      className="rounded-2xl border border-line bg-surface p-2.5 pb-3 text-center min-w-0 cursor-pointer transition-shadow hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-moss"
     >
       <svg viewBox="0 0 200 262" className="block w-full h-auto rounded-xl bg-[#F3EEE3]" aria-hidden="true">
         <g transform={big}>
@@ -560,9 +560,9 @@ function BunchSheet({ group, genreOf, choices, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label={`${group.title}: books`}>
-      <div className="absolute inset-0 bg-ink/55" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/55" onClick={onClose} />
       <div className="relative w-full sm:w-[min(46rem,94vw)] max-h-[88vh] bg-paper sm:rounded-2xl rounded-t-3xl shadow-2xl flex flex-col overflow-hidden">
-        <div className="flex items-start justify-between gap-3 px-5 pt-4 pb-3 border-b border-line bg-white">
+        <div className="flex items-start justify-between gap-3 px-5 pt-4 pb-3 border-b border-line bg-surface">
           <div className="min-w-0">
             <h3 className="font-serif text-[22px] leading-tight">{group.title}</h3>
             <p className="text-[13.5px] text-ink/65">
@@ -576,7 +576,7 @@ function BunchSheet({ group, genreOf, choices, onClose }) {
         </div>
 
         <div className="flex-1 min-h-0 overflow-y-auto sm:overflow-hidden sm:grid sm:grid-cols-[15rem_minmax(0,1fr)] sm:grid-rows-[minmax(0,1fr)]">
-          <div className="p-4 sm:border-r border-line bg-white sm:overflow-y-auto">
+          <div className="p-4 sm:border-r border-line bg-surface sm:overflow-y-auto">
             <svg viewBox="0 0 200 262" className="block mx-auto w-40 sm:w-full h-auto rounded-xl bg-[#F3EEE3]" role="group" aria-label="The bouquet. Tap a flower to find its book.">
               <g transform={big}>
                 <Cmp books={group.books} genreOf={genreOf} choices={choices} picked={hl} onPick={flowerTapped} seed={seed} k={group.title} />
@@ -595,7 +595,7 @@ function BunchSheet({ group, genreOf, choices, onClose }) {
                     ref={(el) => (rows.current[i] = el)}
                     onClick={() => setHl((h) => (h === b ? null : b))}
                     aria-pressed={on}
-                    className={`w-full flex items-center gap-3 rounded-xl border p-2 text-left transition-colors ${on ? 'border-moss bg-tint' : 'border-line bg-white hover:border-ink/30'}`}
+                    className={`w-full flex items-center gap-3 rounded-xl border p-2 text-left transition-colors ${on ? 'border-moss bg-tint' : 'border-line bg-surface hover:border-ink/30'}`}
                   >
                     {g ? (
                       <FlowerIcon id={choices[g]} size={44} className="shrink-0 bg-tint rounded-lg" />

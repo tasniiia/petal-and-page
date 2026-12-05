@@ -78,17 +78,36 @@ function loadSorted() {
   return sorted;
 }
 
-/** Remember a genre for one book, and for its author so their other books follow. */
-export function sortBook(book, genreId) {
-  const s = loadSorted();
-  s.t[titleKey(book.title)] = genreId;
-  const a = authorKey(book.author);
-  if (a) s.a[a] = genreId;
+function saveSorted(s) {
   try {
     localStorage.setItem(SORT_KEY, JSON.stringify(s));
   } catch {
     /* private mode / storage full: the choice lasts for this visit only */
   }
+}
+
+/**
+ * Remember a genre for one book. By default its author follows (handy when sorting a seed);
+ * pass { authorToo: false } to change only this one book.
+ */
+export function sortBook(book, genreId, { authorToo = true } = {}) {
+  const s = loadSorted();
+  s.t[titleKey(book.title)] = genreId;
+  const a = authorKey(book.author);
+  if (authorToo && a) s.a[a] = genreId;
+  saveSorted(s);
+}
+
+/** The genre you chose for this exact book, or null if it is still automatic. */
+export function manualGenre(book) {
+  return loadSorted().t[titleKey(book.title)] || null;
+}
+
+/** Hand this book back to automatic sorting. */
+export function clearManualGenre(book) {
+  const s = loadSorted();
+  delete s.t[titleKey(book.title)];
+  saveSorted(s);
 }
 
 function scoreBook(book) {
