@@ -57,7 +57,7 @@ export default function GrowthPlot({ progress = 0, flower = 'tulip', title = '' 
       <path d="M0 160 C60 152 120 158 180 156 C240 154 300 150 360 158 V163 C300 155 240 159 180 161 C120 163 60 157 0 166Z" fill="#6B5B4E" opacity=".55" />
 
       <g transform="translate(180 158)">
-        <path d="M0 0 C0 -20 -3 -45 1 -98" fill="none" stroke="#3F7D58" strokeWidth="3" strokeLinecap="round" pathLength="1" strokeDasharray="1" style={{ strokeDashoffset: 1 - stem, transition: `stroke-dashoffset 2.6s ${EASE}` }} />
+        <path d="M0 0 C0 -20 -3 -45 1 -98" fill="none" stroke="#2D5A3F" strokeWidth="3" strokeLinecap="round" pathLength="1" strokeDasharray="1" style={{ strokeDashoffset: 1 - stem, transition: `stroke-dashoffset 2.6s ${EASE}` }} />
         <g style={{ transform: `scale(${leafL})`, transformOrigin: '-1px -24px', opacity: leafL > 0 ? 1 : 0, transition: grow }}>
           <path d="M-1 -24 C-17 -24 -30 -34 -34 -46 C-20 -46 -7 -38 -1 -24Z" fill="#5FA06F" />
         </g>
@@ -65,7 +65,7 @@ export default function GrowthPlot({ progress = 0, flower = 'tulip', title = '' 
           <path d="M0 -44 C16 -44 29 -53 33 -66 C18 -66 6 -58 0 -44Z" fill="#6DAE7D" />
         </g>
         <g style={{ transform: `translate(1px, ${topY + 3}px) scale(${(0.35 + 0.65 * bud) * (1 - bloom)})`, transformOrigin: '0 0', opacity: bud > 0 && bloom < 1 ? 1 - bloom : 0, transition: grow }}>
-          <path d="M0 4C-6 4 -8 -5 -6 -14C-4 -20 4 -20 6 -14C8 -5 6 4 0 4Z" fill="#8FC79A" stroke="#3F7D58" strokeWidth=".5" />
+          <path d="M0 4C-6 4 -8 -5 -6 -14C-4 -20 4 -20 6 -14C8 -5 6 4 0 4Z" fill="#8FC79A" stroke="#2D5A3F" strokeWidth=".5" />
           <path d="M0 4C-3 -2 -2.5 -12 0 -19C2.5 -12 3 -2 0 4Z" fill="#F58C7A" opacity=".75" />
         </g>
         <g style={{ transform: `translate(1px, ${topY + 4}px) scale(${bloom * headScale})`, transformOrigin: '0 0', opacity: bloom, transition: grow }}>

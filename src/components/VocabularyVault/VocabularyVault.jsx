@@ -1,6 +1,6 @@
 import TabHeader from '../ui/TabHeader';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, Plus, Download, Layers, Search } from 'lucide-react';
+import { Loader2, Plus, Download, Layers, Search } from '../ui/icons';
 import Button from '../ui/Button';
 import BookAutocomplete from './BookAutocomplete';
 import VocabEntryCard from './VocabEntryCard';

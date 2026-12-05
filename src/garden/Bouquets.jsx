@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Sprout, X } from 'lucide-react';
+import { Sprout, X } from '../components/ui/icons';
 import { Tappable, bloomDelay, plural } from './parts';
 import { FlowerIcon } from './FlowerDefs';
 
@@ -270,7 +270,7 @@ function HandTie({ y, col, sd, kind, twine, rot }) {
 }
 
 // ---------- a bunch (3 books or more) ----------
-function Bunch({ books, genreOf, choices, picked, onPick, k, plain }) {
+function Bunch({ books, genreOf, choices, picked, onPick, k, plain, art }) {
   const P = useMemo(() => look(k), [k]);
   const r = P.r;
   const n = books.length;
@@ -402,13 +402,13 @@ function Bunch({ books, genreOf, choices, picked, onPick, k, plain }) {
             {g ? (
               <g className="pp-bloom" style={bloomDelay(i)}>
                 <g transform={`scale(${s.toFixed(2)}) rotate(${h.rot.toFixed(0)})`}>
-                  <use href={`#pp-${choices[g]}-h`} />
+                  {art ? <g dangerouslySetInnerHTML={{ __html: art[choices[g]]?.h || '' }} /> : <use href={`#pp-${choices[g]}-h`} />}
                 </g>
               </g>
             ) : (
               <g>
-                <circle r="7" fill="#7DBB89" stroke="#3F7D58" strokeWidth="1.5" />
-                <text y="3.5" textAnchor="middle" fontSize="10" fontWeight="700" fill="#23403A">?</text>
+                <circle r="7" fill="#7DBB89" stroke="#2D5A3F" strokeWidth="1.5" />
+                <text y="3.5" textAnchor="middle" fontSize="10" fontWeight="700" fill="#1F3A2E">?</text>
               </g>
             )}
             <circle r="11" fill="transparent" />
@@ -433,7 +433,7 @@ function BudVase({ books, genreOf, choices, picked, onPick, seed, plain }) {
   const spots = books.length === 1 ? [{ x: 100, y: 70, lean: 0 }] : [{ x: 85, y: 84, lean: -1 }, { x: 117, y: 62, lean: 1 }];
   return (
     <>
-      <ellipse cx="100" cy="229" rx="30" ry="5" fill="#23403A" opacity=".1" />
+      <ellipse cx="100" cy="229" rx="30" ry="5" fill="#1F3A2E" opacity=".1" />
       <g transform="translate(0 -22)">
         <Sprig kind="euc" angle={-18} len={54} flip />
         <Sprig kind={seed > 0.5 ? 'leaf' : 'baby'} angle={16} len={58} />
@@ -466,8 +466,8 @@ function BudVase({ books, genreOf, choices, picked, onPick, seed, plain }) {
               </g>
             ) : (
               <g>
-                <circle r="8" fill="#7DBB89" stroke="#3F7D58" strokeWidth="1.5" />
-                <text y="4" textAnchor="middle" fontSize="11" fontWeight="700" fill="#23403A">?</text>
+                <circle r="8" fill="#7DBB89" stroke="#2D5A3F" strokeWidth="1.5" />
+                <text y="4" textAnchor="middle" fontSize="11" fontWeight="700" fill="#1F3A2E">?</text>
               </g>
             )}
             <circle r="16" fill="transparent" />
@@ -570,7 +570,7 @@ function BunchSheet({ group, genreOf, choices, onClose }) {
               {avg ? `, ${avg.toFixed(1)} average rating` : ''}
             </p>
           </div>
-          <button onClick={onClose} className="shrink-0 -mr-1 p-1.5 rounded-full text-ink/60 hover:text-ink hover:bg-mint" aria-label="Close">
+          <button onClick={onClose} className="shrink-0 -mr-1 p-1.5 rounded-full text-ink/60 hover:text-ink hover:bg-tint" aria-label="Close">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -595,12 +595,12 @@ function BunchSheet({ group, genreOf, choices, onClose }) {
                     ref={(el) => (rows.current[i] = el)}
                     onClick={() => setHl((h) => (h === b ? null : b))}
                     aria-pressed={on}
-                    className={`w-full flex items-center gap-3 rounded-xl border p-2 text-left transition-colors ${on ? 'border-moss bg-mint' : 'border-line bg-white hover:border-ink/30'}`}
+                    className={`w-full flex items-center gap-3 rounded-xl border p-2 text-left transition-colors ${on ? 'border-moss bg-tint' : 'border-line bg-white hover:border-ink/30'}`}
                   >
                     {g ? (
-                      <FlowerIcon id={choices[g]} size={44} className="shrink-0 bg-mint rounded-lg" />
+                      <FlowerIcon id={choices[g]} size={44} className="shrink-0 bg-tint rounded-lg" />
                     ) : (
-                      <span className="shrink-0 w-[35px] h-11 rounded-lg bg-mint grid place-items-center text-moss">
+                      <span className="shrink-0 w-[35px] h-11 rounded-lg bg-tint grid place-items-center text-moss">
                         <Sprout className="w-5 h-5" aria-hidden="true" />
                       </span>
                     )}
@@ -655,4 +655,4 @@ export function Shelf({ books, genreOf, choices }) {
   );
 }
 
-export { BunchSheet };
+export { BunchSheet, Bunch };

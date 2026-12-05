@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, ExternalLink, CheckCircle2 } from 'lucide-react';
+import { BookOpen, ExternalLink, CheckCircle2 } from '../ui/icons';
 import { coverUrlForBook, getBookMetadata } from '../../lib/bookMetadata';
 import { daysOnShelfLabel } from '../../lib/currentlyReading';
 import { goodreadsUrl } from '../../lib/metadataMatcher';
@@ -145,8 +145,8 @@ export default function CurrentlyReadingCard({ book, readingVelocity, peek, prog
               style={{ left: `calc(${sliderValue}% - 12px)` }}
               aria-hidden="true"
             >
-              <path d="M5 19C5 10 10 5 20 4C19 14 14 19 5 19Z" fill="#5FA06F" stroke="#3F7D58" strokeWidth="1.2" strokeLinejoin="round" />
-              <path d="M5 19C9 14 12 11 16 8" fill="none" stroke="#3F7D58" strokeWidth="1" strokeLinecap="round" />
+              <path d="M5 19C5 10 10 5 20 4C19 14 14 19 5 19Z" fill="#5FA06F" stroke="#2D5A3F" strokeWidth="1.2" strokeLinejoin="round" />
+              <path d="M5 19C9 14 12 11 16 8" fill="none" stroke="#2D5A3F" strokeWidth="1" strokeLinecap="round" />
             </svg>
           </div>
         </div>

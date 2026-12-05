@@ -8,7 +8,7 @@ export default function Logo({ className = 'w-7 h-7' }) {
   ));
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-      <g stroke="#3F7D58" strokeWidth="1.3" strokeLinecap="round" fill="none">
+      <g stroke="#2D5A3F" strokeWidth="1.3" strokeLinecap="round" fill="none">
         <path d="M16 25V12" />
         <path d="M16 25Q12 21 9.5 15" />
         <path d="M16 25Q20 22 22.5 17" />
@@ -20,7 +20,7 @@ export default function Logo({ className = 'w-7 h-7' }) {
       <circle cx="16" cy="8" r="2.2" fill="#FFC21A" />
       <path d="M22.5 18.5C20.6 18.5 20 16.5 20.3 14.5L21 11.6L22.5 13L24 11.6L24.7 14.5C25 16.5 24.4 18.5 22.5 18.5Z" fill="#F58C7A" stroke="#E05A4C" strokeWidth=".3" />
       <path d="M2.5 24C8 22.4 13 23.4 16 26.2C19 23.4 24 22.4 29.5 24V28.6C24 27.2 19 28 16 30.5C13 28 8 27.2 2.5 28.6Z" fill="currentColor" />
-      <path d="M16 26.4V30.2" stroke="#F5F7F3" strokeWidth=".8" />
+      <path d="M16 26.4V30.2" stroke="#FBF8EC" strokeWidth=".8" />
     </svg>
   );
 }

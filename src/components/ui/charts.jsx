@@ -5,11 +5,11 @@
 import Bloom from '../ShelfAwareness/Bloom';
 
 const SOIL = '#4A3F36';
-const TRACK = 'rgba(35,64,58,0.10)';
-const INK = '#23403A';
+const TRACK = 'rgba(31, 58, 46,0.10)';
+const INK = '#1F3A2E';
 
 /** Ring chart for 2-4 category breakdowns. `segments`: [{ label, value }] */
-export function Donut({ segments, size = 96, strokeWidth = 16, centerLabel, color = '#3F7D58' }) {
+export function Donut({ segments, size = 96, strokeWidth = 16, centerLabel, color = '#2D5A3F' }) {
   const shades = [color, SOIL, '#9AA89F', '#C9D3CC'];
   const total = segments.reduce((sum, s) => sum + s.value, 0) || 1;
   const radius = (size - strokeWidth) / 2;
@@ -40,7 +40,7 @@ export function Donut({ segments, size = 96, strokeWidth = 16, centerLabel, colo
           })}
         </g>
         {centerLabel && (
-          <text x={size / 2} y={size / 2} textAnchor="middle" dominantBaseline="central" fontSize={Math.round(size * 0.19)} fontWeight="700" fontFamily="Albert Sans, system-ui, sans-serif" fill={INK}>
+          <text x={size / 2} y={size / 2} textAnchor="middle" dominantBaseline="central" fontSize={Math.round(size * 0.19)} fontWeight="700" fontFamily="Figtree, system-ui, sans-serif" fill={INK}>
             {centerLabel}
           </text>
         )}
@@ -63,7 +63,7 @@ export function Donut({ segments, size = 96, strokeWidth = 16, centerLabel, colo
  * A row of stems, each topped with a bud, standing in soil. The tallest is
  * drawn in full colour, the rest softer. `buckets`: [{ label, count }]
  */
-export function Histogram({ buckets, height = 80, color = '#3F7D58', showCounts, flower }) {
+export function Histogram({ buckets, height = 80, color = '#2D5A3F', showCounts, flower }) {
   const max = Math.max(...buckets.map((b) => b.count), 1);
   const show = showCounts ?? buckets.length <= 8;
   const dense = buckets.length > 8;
@@ -111,7 +111,7 @@ export function Histogram({ buckets, height = 80, color = '#3F7D58', showCounts,
  * Horizontal ranked rows. `items`: [{ label, count, pct, flower? }]
  * A row with a `flower` gets that flower beside its name.
  */
-export function RankedBars({ items, color = '#3F7D58' }) {
+export function RankedBars({ items, color = '#2D5A3F' }) {
   return (
     <ul className="space-y-2.5">
       {items.map((item) => (
@@ -138,13 +138,13 @@ export function RankedBars({ items, color = '#3F7D58' }) {
  * Side-by-side columns for comparisons, rising from a soil line.
  * `items`: [{ label, value (shown), sub?, pct (0-100, column height) }]
  */
-export function Plants({ items, color = '#3F7D58', compact }) {
+export function Plants({ items, color = '#2D5A3F', compact }) {
   const max = compact ? 80 : 120;
   return (
     <div className="flex items-start justify-around gap-3">
       {items.map((it, i) => (
         <div key={i} className="flex-1 min-w-0 flex flex-col items-center text-center">
-          <p className="font-display text-[22px] font-bold leading-none mb-2" style={{ color: '#2F6247' }}>{it.value}</p>
+          <p className="font-display text-[22px] font-bold leading-none mb-2" style={{ color: '#244B34' }}>{it.value}</p>
           <div className="flex items-end w-full justify-center" style={{ height: max }}>
             <div className="w-full max-w-[64px] rounded-spine" style={{ height: 14 + (max - 14) * Math.max(0, Math.min(100, it.pct)) / 100, backgroundColor: color, opacity: i === 0 ? 1 : 0.6 }} />
           </div>
@@ -158,7 +158,7 @@ export function Plants({ items, color = '#3F7D58', compact }) {
 }
 
 /** Genre-to-genre hand-offs: [flower] -> [flower] with a count. */
-export function Transitions({ rows, color = '#3F7D58' }) {
+export function Transitions({ rows, color = '#2D5A3F' }) {
   return (
     <ul className="space-y-2">
       {rows.map((r, i) => (
@@ -177,7 +177,7 @@ export function Transitions({ rows, color = '#3F7D58' }) {
 }
 
 /** Star ratings as a line per author: one flower per book, higher means more stars. */
-export function Arcs({ rows, color = '#3F7D58', flower }) {
+export function Arcs({ rows, color = '#2D5A3F', flower }) {
   const W = 168;
   const H = 74;
   const S = 22;
@@ -214,7 +214,7 @@ export function Arcs({ rows, color = '#3F7D58', flower }) {
 }
 
 /** A to Z in tiles: filled when one of your authors' surnames starts there. */
-export function Alphabet({ letters, color = '#3F7D58' }) {
+export function Alphabet({ letters, color = '#2D5A3F' }) {
   const max = Math.max(...letters.map((l) => l.n), 1);
   return (
     <div className="grid grid-cols-9 gap-1">
@@ -236,7 +236,7 @@ export function Alphabet({ letters, color = '#3F7D58' }) {
 }
 
 /** A stack of books, each as tall as it is long. */
-export function SpineRow({ books, color = '#3F7D58' }) {
+export function SpineRow({ books, color = '#2D5A3F' }) {
   const pages = books.map((b) => b.pages || 300);
   const max = Math.max(...pages, 1);
   return (

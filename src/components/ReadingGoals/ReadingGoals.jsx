@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Plus, Target } from 'lucide-react';
+import { Plus, Target } from '../ui/icons';
 import Button from '../ui/Button';
 import GoalCard from './GoalCard';
 import { addGoal, getAllGoals, updateGoal, deleteGoal } from '../../lib/goalsDb';

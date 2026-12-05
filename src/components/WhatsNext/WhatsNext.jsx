@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Loader2, Search } from 'lucide-react';
+import { Loader2, Search } from '../ui/icons';
 import BookPicker from './BookPicker';
 import MatchCard from './MatchCard';
 import Button from '../ui/Button';

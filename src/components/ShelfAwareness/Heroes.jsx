@@ -45,7 +45,7 @@ export function CountText({ text }) {
 
 function Band({ dark, children, className = '' }) {
   return (
-    <div className={`-mx-5 px-5 ${dark ? 'bg-ink text-white' : 'bg-mint'} ${className}`}>{children}</div>
+    <div className={`-mx-5 px-5 ${dark ? 'bg-ink text-white' : 'bg-tint'} ${className}`}>{children}</div>
   );
 }
 
@@ -124,7 +124,7 @@ function Reel({ hero }) {
       <div className="rounded-md bg-ink overflow-hidden">
         <div className="h-[7px] mx-1 mt-1 rounded-[1px]" style={{ backgroundImage: holes, backgroundSize: '15px 100%' }} />
         <div className="flex h-9 mx-1 my-1 rounded-[3px] overflow-hidden bg-white/10">
-          <div className="h-full flex items-center px-2.5 font-display text-[13px] font-bold text-white" style={{ width: `${Math.max(14, pct)}%`, background: '#3F7D58' }}>
+          <div className="h-full flex items-center px-2.5 font-display text-[13px] font-bold text-white" style={{ width: `${Math.max(14, pct)}%`, background: '#2D5A3F' }}>
             {pct}%
           </div>
         </div>
@@ -155,7 +155,7 @@ function Dots({ hero }) {
           <span
             key={i}
             className="pp-rise w-[10px] h-[10px] rounded-full"
-            style={{ backgroundColor: i < filled ? '#3F7D58' : '#C4D4CA', ...delay(i, 14, 900) }}
+            style={{ backgroundColor: i < filled ? '#2D5A3F' : '#C4D4CA', ...delay(i, 14, 900) }}
           />
         ))}
       </div>
@@ -184,7 +184,7 @@ function Name({ hero }) {
 
 /** One bar divided up: each share grows out from the left. */
 function Split({ hero }) {
-  const colors = ['#2F6247', '#5E9A74', '#B7CFBE'];
+  const colors = ['#244B34', '#5E9A74', '#B7CFBE'];
   return (
     <Band className="py-4">
       <div className="flex h-9 rounded-full overflow-hidden bg-white/60">
@@ -195,7 +195,7 @@ function Split({ hero }) {
       <div className="flex gap-4 mt-3">
         {hero.rows.map((r, i) => (
           <div key={r.label} className="min-w-0">
-            <p className="font-display text-[32px] font-bold leading-none" style={{ color: i === 0 ? '#2F6247' : '#23403A' }}>
+            <p className="font-display text-[32px] font-bold leading-none" style={{ color: i === 0 ? '#244B34' : '#1F3A2E' }}>
               <CountText text={`${r.pct}%`} />
             </p>
             <p className="font-display text-[13px] font-bold text-ink/75 mt-1 flex items-center gap-1.5">
@@ -306,9 +306,9 @@ function Bouquet({ hero }) {
   const items = hero.items.slice(0, 12);
   const n = items.length;
   const W = 300;
-  const H = 168;
+  const H = 150;
   const cx = W / 2;
-  const by = H - 14;
+  const by = H - 6;
   const spread = Math.min(64, 18 + n * 8);
   const pts = items.map((it, i) => {
     const t = n === 1 ? 0 : (i / (n - 1)) * 2 - 1;
@@ -356,14 +356,9 @@ function Bouquet({ hero }) {
             <Bloom id={p.it.flower} head fill />
           </span>
         ))}
-        <div
-          className="absolute left-1/2 -translate-x-1/2 bottom-0 rounded-full bg-ink px-3.5 py-1 font-display text-[13px] font-bold text-white whitespace-nowrap max-w-full overflow-hidden text-ellipsis pp-rise"
-          style={{ animationDelay: '600ms' }}
-        >
-          {hero.name}
-        </div>
       </div>
-      {hero.runnersUp && <p className="text-[13px] text-ink/70 mt-2 leading-snug">{hero.runnersUp}</p>}
+      <p className="font-display text-[16px] font-bold text-ink text-center leading-snug mt-1 break-words">{hero.name}</p>
+      {hero.runnersUp && <p className="text-[13px] text-ink/70 mt-1 leading-snug text-center">{hero.runnersUp}</p>}
     </Band>
   );
 }

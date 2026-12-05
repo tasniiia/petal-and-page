@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import { Share2 } from 'lucide-react';
+import { Share2 } from '../ui/icons';
 import Logo from '../ui/Logo';
 import Bloom from './Bloom';
 import Packet, { CardHead } from './Packet';
@@ -54,7 +54,7 @@ const Slide = forwardRef(function Slide({ slide, index, total, onOpenSummary, ge
                 {slide.heroStats && (
                   <div className="grid grid-cols-2 gap-2">
                     {slide.heroStats.map((s) => (
-                      <div key={s.label} className="rounded-xl bg-mint px-3 py-2 min-w-0">
+                      <div key={s.label} className="rounded-xl bg-tint px-3 py-2 min-w-0">
                         <p className="font-display text-xl font-bold leading-none break-words" style={{ color: ink }}>{s.value}</p>
                         <p className="font-display text-[13px] font-semibold text-ink/70 mt-1 leading-snug">{s.label}</p>
                       </div>

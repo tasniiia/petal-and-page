@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { UploadCloud, Loader2 } from 'lucide-react';
+import { UploadCloud, Loader2 } from '../ui/icons';
 import { parseGoodreadsCsv } from '../../lib/csv';
 import Button from '../ui/Button';
 import { FlowerIcon } from '../../garden/FlowerDefs';
@@ -50,7 +50,7 @@ export default function CsvUpload({ onLibraryParsed }) {
         tabIndex={0}
         aria-label="Choose your Goodreads CSV file"
         className={`rounded-2xl border-2 border-dashed px-6 py-10 text-center cursor-pointer transition-colors ${
-          isDragging ? 'border-moss bg-mint' : 'border-ink/30 bg-card hover:border-moss'
+          isDragging ? 'border-moss bg-tint' : 'border-ink/30 bg-card hover:border-moss'
         }`}
         onDragOver={(e) => {
           e.preventDefault();

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { toPng } from 'html-to-image';
-import { Sparkles, Download, X, ChevronLeft, ChevronRight, Share2 } from 'lucide-react';
+import { Sparkles, Download, X, ChevronLeft, ChevronRight, Share2 } from '../ui/icons';
 import Button from '../ui/Button';
 import Slide from './Slide';
 import RecapModal from './RecapModal';

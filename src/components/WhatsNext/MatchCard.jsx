@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ExternalLink, BookOpen, Clock, ShoppingCart, Library } from 'lucide-react';
+import { ExternalLink, BookOpen, Clock, ShoppingCart, Library } from '../ui/icons';
 import { coverUrlForBook } from '../../lib/bookMetadata';
 import { amazonSearchUrl, worldCatUrl, isAffiliateConfigured } from '../../lib/affiliateLinks';
 

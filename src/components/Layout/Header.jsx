@@ -1,13 +1,13 @@
 import clsx from 'clsx';
-import { Upload } from 'lucide-react';
+import { Upload, Sprout, BookOpen, Leaf, Flower2 } from '../ui/icons';
 import Logo from '../ui/Logo';
 
 // Four sections, one colour: moss marks wherever you are.
 const TABS = [
-  { id: 'garden', label: 'Garden', color: 'bg-moss' },
-  { id: 'next', label: 'Next', color: 'bg-moss' },
-  { id: 'vocab', label: 'Words', color: 'bg-moss' },
-  { id: 'awareness', label: 'Year', color: 'bg-moss' },
+  { id: 'garden', label: 'Garden', Icon: Sprout, color: 'bg-moss' },
+  { id: 'next', label: 'Next', Icon: BookOpen, color: 'bg-moss' },
+  { id: 'vocab', label: 'Words', Icon: Leaf, color: 'bg-moss' },
+  { id: 'awareness', label: 'Year', Icon: Flower2, color: 'bg-moss' },
 ];
 
 export default function Header({ view, onChangeView, hasLibrary, onNewUpload }) {
@@ -54,16 +54,18 @@ export default function Header({ view, onChangeView, hasLibrary, onNewUpload }) 
 }
 
 function Tab({ tab, active, onClick, full }) {
+  const { Icon } = tab;
   return (
     <button
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
       className={clsx(
-        'relative font-display font-semibold text-center leading-tight',
-        full ? 'flex-1 min-w-0 py-3 text-[15px]' : 'px-4 text-[15px]',
+        'relative font-display font-semibold text-center leading-tight flex items-center justify-center',
+        full ? 'flex-1 min-w-0 py-2 text-[13px] flex-col gap-0.5' : 'px-4 text-[15px] gap-2',
         active ? 'text-ink' : 'text-ink/60 hover:text-ink'
       )}
     >
+      <Icon className={full ? 'w-6 h-6' : 'w-5 h-5'} />
       {tab.label}
       <span className={clsx('absolute left-3 right-3 bottom-0 h-[3px] rounded-t-full', active ? tab.color : 'bg-transparent')} />
     </button>

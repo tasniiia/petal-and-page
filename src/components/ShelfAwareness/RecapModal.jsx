@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { toPng } from 'html-to-image';
-import { X, Download, Settings2 } from 'lucide-react';
+import { X, Download, Settings2 } from '../ui/icons';
 import RecapCard from './RecapCard';
 import CustomizeSummaryModal from './CustomizeSummaryModal';
 import { resolveSummaryInsights } from '../../lib/slides';

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { isBookCached, prefetchLibraryMetadata } from '../lib/bookMetadata';
-import { Sprout, Flower2 } from 'lucide-react';
+import { Sprout, Flower2 } from '../components/ui/icons';
 import { classifyAll, sortBook, GENRES, GENRE_BY_ID } from '../lib/genres';
 import { bucketForPages, FlowerIcon, useFlowerArt } from './FlowerDefs';
 import { SPECIES } from './flowerArt.meta';
@@ -73,7 +73,7 @@ function YearGarden({ books, genreOf, choices, picked, focus, onPick, growing, s
   const placed = useMemo(() => placeYear(books.filter((b) => b.dateRead)), [books]);
   const bw = (W - 60) / 12;
   return (
-    <div className="rounded-2xl overflow-hidden border border-line bg-mint">
+    <div className="rounded-2xl overflow-hidden border border-line bg-tint">
       <div className="overflow-x-auto [scrollbar-width:thin]">
         <svg viewBox={`0 0 ${W} ${H}`} className="block w-full h-auto min-w-[640px]" role="group" aria-label={`${label}: ${placed.length} books as flowers, left to right by month`}>
           {SEASON.map((c, m) => (
@@ -300,14 +300,14 @@ export default function Garden({ library, choices, onChoicesChange }) {
               const canFocus = year !== 'all';
               const body = (
                 <>
-                  <FlowerIcon id={g.flower} size={48} className="shrink-0 bg-mint rounded-lg" />
+                  <FlowerIcon id={g.flower} size={48} className="shrink-0 bg-tint rounded-lg" />
                   <span className="min-w-0 flex-1 text-left">
                     <span className="flex justify-between items-baseline gap-3">
                       <span className="font-display font-semibold text-[15px] leading-tight break-words min-w-0">{g.label}</span>
                       <span className="font-display font-bold text-[15px] shrink-0">{g.n}</span>
                     </span>
                     <span className="block text-[13px] text-ink/65 leading-tight">{speciesName(g.flower)}</span>
-                    <span className="block h-1.5 rounded-full bg-mint overflow-hidden mt-1.5">
+                    <span className="block h-1.5 rounded-full bg-tint overflow-hidden mt-1.5">
                       <span className="block h-full rounded-full bg-moss" style={{ width: `${(g.n / counts[0].n) * 100}%` }} />
                     </span>
                   </span>
@@ -331,7 +331,7 @@ export default function Garden({ library, choices, onChoicesChange }) {
             {seeds.length > 0 && (
               <li className="min-w-0">
                 <div className="w-full flex items-center gap-3 rounded-xl border border-dashed border-line bg-white p-2.5">
-                  <span className="shrink-0 w-[38px] h-12 rounded-lg bg-mint grid place-items-center text-moss">
+                  <span className="shrink-0 w-[38px] h-12 rounded-lg bg-tint grid place-items-center text-moss">
                     <Sprout className="w-5 h-5" aria-hidden="true" />
                   </span>
                   <span className="flex-1 min-w-0">
@@ -349,9 +349,9 @@ export default function Garden({ library, choices, onChoicesChange }) {
       {selected && (
         <div className="mt-4 rounded-xl border border-line bg-white p-4 flex gap-4 items-start" role="status">
           {selectedGenre ? (
-            <FlowerIcon id={choices[selectedGenre]} size={64} className="shrink-0 bg-mint rounded-lg" />
+            <FlowerIcon id={choices[selectedGenre]} size={64} className="shrink-0 bg-tint rounded-lg" />
           ) : (
-            <span className="shrink-0 w-[51px] h-16 rounded-lg bg-mint grid place-items-center text-moss">
+            <span className="shrink-0 w-[51px] h-16 rounded-lg bg-tint grid place-items-center text-moss">
               <Sprout className="w-7 h-7" aria-hidden="true" />
             </span>
           )}

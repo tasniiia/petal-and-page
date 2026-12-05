@@ -4,23 +4,23 @@ export default {
   theme: {
     extend: {
       colors: {
-        paper: '#F5F7F3',   // the page
-        card: '#FFFFFF',    // surfaces that sit on the page
-        mint: '#E6EFE9',    // sky, tints, flower tiles
-        ink: '#23403A',     // garden ink: text and strong lines
-        line: '#D3DED7',    // hairlines
-        petal: '#E8788F',   // a pink accent for small details
+        paper: '#FBF8EC',   // the page
+        card: '#FFFEF8',    // surfaces that sit on the page
+        tint: '#F5EBC8',    // sky, tints, flower tiles
+        ink: '#1F3A2E',     // garden ink: text and strong lines
+        line: '#E8DFB8',    // hairlines
+        petal: '#E5806A',   // a pink accent for small details
         // One accent for every section
-        moss: '#3F7D58',    // the accent
-        fern: '#2F6247',    // success
+        moss: '#2D5A3F',    // the accent
+        fern: '#244B34',    // success
         tomato: '#B3261E',  // errors
         soil: '#4A3F36',
       },
       fontFamily: {
-        display: ['"Albert Sans"', 'system-ui', 'sans-serif'],
-        body: ['"Albert Sans"', 'system-ui', 'sans-serif'],
-        mono: ['"Albert Sans"', 'system-ui', 'sans-serif'],
-        serif: ['"Young Serif"', 'Georgia', 'serif'],
+        display: ['Figtree', 'system-ui', 'sans-serif'],
+        body: ['Figtree', 'system-ui', 'sans-serif'],
+        mono: ['Figtree', 'system-ui', 'sans-serif'],
+        serif: ['"DM Serif Display"', 'Georgia', 'serif'],
       },
       borderRadius: {
         spine: '6px 6px 0 0',

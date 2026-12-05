@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { Search, X } from '../ui/icons';
 import { searchBooksForAutocomplete } from '../../lib/vocabulary';
 
 export default function BookAutocomplete({ library, value, onChange }) {
@@ -84,7 +84,7 @@ export default function BookAutocomplete({ library, value, onChange }) {
               role="option"
               aria-selected="false"
               onClick={() => handleSelect(book)}
-              className="w-full text-left px-3.5 py-2.5 hover:bg-mint transition-colors border-b border-line last:border-b-0"
+              className="w-full text-left px-3.5 py-2.5 hover:bg-tint transition-colors border-b border-line last:border-b-0"
             >
               <p className={`text-[15px] leading-snug ${book.isTrackedOption ? 'text-ink/65 italic' : ''}`}>{book.title}</p>
               {book.author && <p className="text-[13px] text-ink/65 leading-snug">{book.author}</p>}

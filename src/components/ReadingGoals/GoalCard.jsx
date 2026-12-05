@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Flame, CheckCircle2, Trash2, Loader2, ChevronDown } from 'lucide-react';
+import { Flame, CheckCircle2, Trash2, Loader2, ChevronDown } from '../ui/icons';
 import { goalTypeLabel, periodLabel } from '../../lib/goals';
 
 export default function GoalCard({ goal, progress, onDelete }) {

@@ -6,11 +6,12 @@
   html {
     -webkit-font-smoothing: antialiased;
     text-size-adjust: 100%;
+    font-synthesis-weight: none; /* never fake a bold the serif doesn't have */
   }
   body {
     @apply bg-paper text-ink font-body text-[16px] leading-[1.6];
   }
-  /* Young Serif only ships one weight, so headings must not ask for bold. */
+  /* DM Serif Display only ships one weight, so headings must not ask for bold. */
   h1, h2, h3, h4 {
     @apply font-serif font-normal;
     text-wrap: balance;
@@ -32,11 +33,11 @@
   /* A card that sits on the page */
   .panel {
     @apply bg-card rounded-2xl border border-line;
-    box-shadow: 0 1px 2px rgba(35, 64, 58, 0.06), 0 8px 20px -14px rgba(35, 64, 58, 0.3);
+    box-shadow: 0 1px 2px rgba(31, 58, 46, 0.06), 0 8px 20px -14px rgba(31, 58, 46, 0.3);
   }
   /* A flatter variant for notes inside a card */
   .panel-tint {
-    @apply rounded-xl border border-line bg-mint;
+    @apply rounded-xl border border-line bg-tint;
   }
 
   /* Section title: sits above a thin stem line */
@@ -71,13 +72,16 @@
     @apply font-display text-[13px] font-semibold leading-snug text-ink/65;
   }
 
+  /* Botanical line icons: one even, rounded stroke, no fill */
+  .pp-icon { stroke-width: 1.7; }
+
   .field {
     @apply w-full bg-white px-3 py-2.5 text-[16px] font-body text-ink rounded-lg border border-ink/30;
   }
   .field:focus {
     @apply outline-none;
     border-color: theme('colors.moss');
-    box-shadow: 0 0 0 3px rgba(63, 125, 88, 0.2);
+    box-shadow: 0 0 0 3px rgba(45, 90, 63, 0.2);
   }
 
   .spine-home { --spine: theme('colors.moss'); }

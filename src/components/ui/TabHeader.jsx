@@ -26,7 +26,7 @@ function Pressed({ words }) {
         <div
           key={`${w}-${i}`}
           className="pp-rise relative bg-white rounded-md px-2.5 pt-3 pb-1.5 min-w-0 flex flex-col items-center"
-          style={{ transform: `rotate(${tilt[i]}deg)`, width: 92, boxShadow: '0 0 0 1px #D3DED7, 0 6px 12px -8px rgba(35,64,58,0.4)', ...rise(i, 120) }}
+          style={{ transform: `rotate(${tilt[i]}deg)`, width: 92, boxShadow: '0 0 0 1px #E8DFB8, 0 6px 12px -8px rgba(31, 58, 46,0.4)', ...rise(i, 120) }}
         >
           <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-9 h-3 rounded-[2px] bg-petal/40" />
           <Bloom id={flowers[i]} head size={42} />
@@ -49,10 +49,10 @@ function Harvest() {
   );
 }
 
-/** The mint scene every section opens with: a small garden vignette and one live stat. */
+/** The butter scene every section opens with: a small garden vignette and one live stat. */
 export function SceneBand({ scene, stat, words }) {
   return (
-    <div className="relative bg-mint overflow-hidden h-[148px] sm:h-[168px]">
+    <div className="relative bg-tint overflow-hidden h-[148px] sm:h-[168px]">
       {stat && (
         <span className="absolute top-3 left-4 z-10 rounded-full bg-white/85 px-3 py-1 font-display text-[13px] font-bold text-fern">
           {stat}

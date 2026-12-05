@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Trash2, PencilLine } from 'lucide-react';
+import { Trash2, PencilLine } from '../ui/icons';
 
 export default function VocabEntryCard({ entry, onDelete, onSaveDefinition, fresh = false }) {
   const [editing, setEditing] = useState(false);

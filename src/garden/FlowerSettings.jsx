@@ -32,10 +32,10 @@ export default function FlowerSettings({ choices, onChange }) {
                   onClick={() => setActive(g.id)}
                   aria-pressed={on}
                   className={`w-full flex items-center gap-2.5 rounded-xl border p-2 text-left transition-colors ${
-                    on ? 'border-moss bg-mint' : 'border-line bg-white hover:border-ink/40'
+                    on ? 'border-moss bg-tint' : 'border-line bg-white hover:border-ink/40'
                   }`}
                 >
-                  <FlowerIcon id={choices[g.id]} size={36} className="shrink-0 bg-mint rounded-lg" />
+                  <FlowerIcon id={choices[g.id]} size={36} className="shrink-0 bg-tint rounded-lg" />
                   <span className="min-w-0">
                     <span className="block font-display font-semibold text-[14px] leading-tight break-words">{g.label}</span>
                     <span className="block text-[12px] text-ink/60 leading-tight truncate">{SPECIES.find((x) => x.id === choices[g.id])?.name}</span>
@@ -59,7 +59,7 @@ export default function FlowerSettings({ choices, onChange }) {
                   onClick={() => pick(activeGenre.id, sp.id)}
                   aria-pressed={on}
                   className={`flex flex-col items-center gap-1 rounded-lg p-1.5 border text-center transition-colors ${
-                    on ? 'border-moss bg-mint' : 'border-line hover:border-ink/40'
+                    on ? 'border-moss bg-tint' : 'border-line hover:border-ink/40'
                   }`}
                 >
                   <FlowerIcon id={sp.id} size={48} />

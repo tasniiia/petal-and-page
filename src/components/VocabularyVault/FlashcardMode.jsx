@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { X, ChevronLeft, ChevronRight, Shuffle, RotateCw } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, Shuffle, RotateCw } from '../ui/icons';
 
 const SWIPE_THRESHOLD = 50; // pixels — below this, treat it as a tap, not a swipe
 

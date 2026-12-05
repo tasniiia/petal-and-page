@@ -3,7 +3,7 @@ import { CountText } from './Heroes';
 import Bloom from './Bloom';
 import { Donut, Histogram, RankedBars, Plants, Transitions, Arcs, Alphabet, SpineRow } from '../ui/charts';
 
-const TRACK = 'rgba(35,64,58,0.10)';
+const TRACK = 'rgba(31, 58, 46,0.10)';
 
 function Bar({ pct, color, h = 'h-2.5' }) {
   return (
@@ -57,7 +57,7 @@ export default function SlideChart({ slide, color, size = 'lg' }) {
               <p className="font-display text-[12px] font-bold mb-1.5" style={{ color }}>{sec.heading}</p>
               <div className="flex flex-wrap gap-1">
                 {sec.items.map((it) => (
-                  <span key={it.label} className="rounded-full bg-mint px-2.5 py-[3px] text-[12.5px] leading-snug text-ink break-words max-w-full">
+                  <span key={it.label} className="rounded-full bg-tint px-2.5 py-[3px] text-[12.5px] leading-snug text-ink break-words max-w-full">
                     {it.label}
                     {it.count > 1 && <span className="font-display font-bold ml-1" style={{ color }}>{'\u00d7'}{it.count}</span>}
                   </span>
@@ -98,12 +98,12 @@ export default function SlideChart({ slide, color, size = 'lg' }) {
     case 'timeline':
       return (
         <div className="space-y-1.5">
-          <div className="rounded-xl bg-mint/60 border-0 px-3.5 py-2.5">
+          <div className="rounded-xl bg-tint/60 border-0 px-3.5 py-2.5">
             <p className="font-display text-[13px] font-bold" style={{ color }}>{slide.timeline.fromYear}</p>
             <p className="font-display text-[15px] font-bold leading-snug break-words">{slide.timeline.fromTitle}</p>
           </div>
           <div className="text-center text-ink/45 text-lg leading-none" aria-hidden="true">{'↓'}</div>
-          <div className="rounded-xl bg-mint/60 border-0 px-3.5 py-2.5">
+          <div className="rounded-xl bg-tint/60 border-0 px-3.5 py-2.5">
             <p className="font-display text-[13px] font-bold" style={{ color }}>{slide.timeline.toYear}</p>
             <p className="font-display text-[15px] font-bold leading-snug break-words">{slide.timeline.toTitle}</p>
           </div>
@@ -121,7 +121,7 @@ export default function SlideChart({ slide, color, size = 'lg' }) {
           {slide.bookList.map((b, i) => !b.author && !b.sublabel ? (
             <li key={i} className="font-display text-[12px] font-bold text-ink/60 pt-1.5">{b.title}</li>
           ) : (
-            <li key={i} className="rounded-xl bg-mint/60 px-3 py-2 flex items-start justify-between gap-3">
+            <li key={i} className="rounded-xl bg-tint/60 px-3 py-2 flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="font-display text-[14px] font-bold leading-snug break-words">{b.title}</p>
                 <p className="text-[13px] text-ink/65 leading-snug break-words">{b.author}</p>
@@ -160,7 +160,7 @@ function RunList({ run, color }) {
   return (
     <ul className="space-y-1.5">
       {run.rows.map((r) => (
-        <li key={r.label} className="flex items-center gap-2.5 rounded-xl bg-mint/60 px-3 py-2">
+        <li key={r.label} className="flex items-center gap-2.5 rounded-xl bg-tint/60 px-3 py-2">
           <Bloom id={r.flower} head size={24} />
           <div className="min-w-0 flex-1">
             <p className="font-display text-[14px] font-bold leading-snug break-words">{r.series && r.count > 1 ? `${r.label} series` : r.label}</p>
@@ -189,7 +189,7 @@ function ScreenList({ screen, color }) {
   return (
     <div>
       {tabs.length > 1 && (
-        <div className="relative z-20 inline-flex rounded-full bg-mint p-0.5 mb-2.5" role="tablist">
+        <div className="relative z-20 inline-flex rounded-full bg-tint p-0.5 mb-2.5" role="tablist">
           {tabs.map((t) => (
             <button
               key={t.id}

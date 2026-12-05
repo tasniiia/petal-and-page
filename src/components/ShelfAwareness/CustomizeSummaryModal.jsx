@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X } from 'lucide-react';
+import { X } from '../ui/icons';
 import Button from '../ui/Button';
 
 export default function CustomizeSummaryModal({ open, onClose, availableSlides, initialSelection, onSave }) {
@@ -40,7 +40,7 @@ export default function CustomizeSummaryModal({ open, onClose, availableSlides, 
               <label
                 key={slide.id}
                 className={`flex items-start gap-3 rounded border-2 p-3 cursor-pointer transition-colors ${
-                  checked ? 'border-moss bg-card' : 'border-line bg-mint/50 hover:border-ink/40'
+                  checked ? 'border-moss bg-card' : 'border-line bg-tint/50 hover:border-ink/40'
                 }`}
               >
                 <input
