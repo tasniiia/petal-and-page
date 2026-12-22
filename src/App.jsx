@@ -11,6 +11,7 @@ import { saveLibraryToStorage, loadLibraryFromStorage, clearStoredLibrary } from
 import { applyCompletedOverrides, reconcileOverrides } from './lib/libraryOverrides';
 import { bookProgressKey } from './lib/readingProgress';
 import { addOverride, getAllOverrides, deleteOverride } from './lib/completedOverridesDb';
+import { applyBookEdits, loadEdits, saveEdits, withEdit, withoutEdit } from './lib/bookEdits';
 
 // The garden opens first; the other tabs load the first time you visit them.
 const ShelfAwareness = lazy(() => import('./components/ShelfAwareness/ShelfAwareness'));
@@ -19,6 +20,7 @@ const VocabularyVault = lazy(() => import('./components/VocabularyVault/Vocabula
 export default function App() {
   const [rawLibrary, setRawLibrary] = useState(() => loadLibraryFromStorage());
   const [overrides, setOverrides] = useState([]);
+  const [edits, setEdits] = useState(() => loadEdits());
   const [view, setView] = useState('garden');
   const [flowers, setFlowers] = useState(() => loadFlowerChoices());
 
@@ -38,9 +40,18 @@ export default function App() {
   // why that needs its own reconciliation step whenever a fresh CSV
   // arrives, handled in handleLibraryParsed below.
   const library = useMemo(
-    () => (rawLibrary ? applyCompletedOverrides(rawLibrary, overrides) : null),
-    [rawLibrary, overrides]
+    () => (rawLibrary ? applyBookEdits(applyCompletedOverrides(rawLibrary, overrides), edits) : null),
+    [rawLibrary, overrides, edits]
   );
+
+  // Details you fill in by hand (finish date, pages, rating, year). patch = null undoes them.
+  function handleEditBook(book, patch) {
+    setEdits((prev) => {
+      const next = patch ? withEdit(prev, book, patch) : withoutEdit(prev, book);
+      saveEdits(next);
+      return next;
+    });
+  }
 
   async function handleMarkFinished(book) {
     const override = { bookKey: bookProgressKey(book), completedDate: new Date().toISOString() };
@@ -110,7 +121,7 @@ export default function App() {
 
             {library && view === 'garden' && (
               <>
-                <Garden library={library} choices={flowers} onChoicesChange={setFlowers} />
+                <Garden library={library} choices={flowers} onChoicesChange={setFlowers} onEditBook={handleEditBook} />
                 <CurrentlyReadingHero library={library} onMarkFinished={handleMarkFinished} />
               </>
             )}

@@ -6,29 +6,29 @@
    .theme-light pins any subtree (share cards, the garden scene) to the light set. */
 :root,
 .theme-light {
-  --c-paper: 251 248 236;
-  --c-card: 255 254 248;
+  --c-paper: 243 249 236;
+  --c-card: 255 255 255;
   --c-surface: 255 255 255;
-  --c-tint: 245 235 200;
-  --c-ink: 31 58 46;
-  --c-line: 232 223 184;
-  --c-petal: 229 128 106;
-  --c-moss: 45 90 63;
-  --c-fern: 36 75 52;
-  --c-tomato: 179 38 30;
+  --c-tint: 227 245 230;
+  --c-ink: 37 56 47;
+  --c-line: 226 235 220;
+  --c-petal: 239 106 151;
+  --c-moss: 47 125 79;
+  --c-fern: 36 100 63;
+  --c-tomato: 200 50 40;
   --c-soil: 74 63 54;
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --c-paper: 15 26 20;
-  --c-card: 23 37 29;
-  --c-surface: 31 48 38;
-  --c-tint: 36 54 41;
-  --c-ink: 238 232 210;
-  --c-line: 50 70 57;
-  --c-petal: 240 150 130;
-  --c-moss: 142 196 156;
-  --c-fern: 168 214 178;
+  --c-paper: 18 31 24;
+  --c-card: 26 42 33;
+  --c-surface: 33 52 41;
+  --c-tint: 36 58 44;
+  --c-ink: 236 244 232;
+  --c-line: 48 72 57;
+  --c-petal: 244 140 172;
+  --c-moss: 140 206 156;
+  --c-fern: 170 220 182;
   --c-tomato: 255 138 128;
   --c-soil: 58 48 40;
 }
@@ -38,14 +38,14 @@
   html {
     -webkit-font-smoothing: antialiased;
     text-size-adjust: 100%;
-    font-synthesis-weight: none; /* never fake a bold the serif doesn't have */
+    font-synthesis-weight: none; /* never fake a weight the font doesn't have */
   }
   body {
     @apply bg-paper text-ink font-body text-[16px] leading-[1.6];
   }
-  /* DM Serif Display only ships one weight, so headings must not ask for bold. */
+  /* Headings use the rounded grotesque, heavy and slightly tight. */
   h1, h2, h3, h4 {
-    @apply font-serif font-normal;
+    @apply font-serif font-extrabold tracking-tight;
     text-wrap: balance;
   }
   p, li {

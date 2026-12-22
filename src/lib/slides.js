@@ -28,7 +28,7 @@ export function buildHeroStats(metrics, library) {
     stats.push({ label: 'Pages Read', value: metrics.totalPages.toLocaleString() });
   }
   if (metrics.gradeCurve) {
-    stats.push({ label: 'Avg Rating', value: `${metrics.gradeCurve.avg.toFixed(2)}\u2605` });
+    stats.push({ label: 'Avg out of 5', value: metrics.gradeCurve.avg.toFixed(2) });
   }
   if (metrics.commitment?.finishRate != null) {
     stats.push({ label: 'Finish Rate', value: `${Math.round(metrics.commitment.finishRate * 100)}%` });
@@ -122,7 +122,7 @@ export function buildSlides({ metrics, insights = {}, library, year = 'all' }) {
     add({
       id: 'shelfLag',
       kind: 'rankedBars',
-      flower: 'tulip',
+      flower: 'pansy',
       eyebrow: 'Shelf time',
       headline: `${fastest.label} waits ${fastest.days} days. ${slowest.label} waits ${slowest.days}.`,
       rankedBars: rows.map((r) => ({ label: r.label, count: `${r.days} days`, pct: pctOf(r.days, max), flower: flowerOf(r.id) })),
@@ -143,7 +143,7 @@ export function buildSlides({ metrics, insights = {}, library, year = 'all' }) {
     add({
       id: 'adapted',
       kind: 'screen',
-      flower: 'lavender',
+      flower: 'cornflower',
       eyebrow: 'Page to screen',
       headline: `${A.pct}% of your books have been adapted`,
       hero: { type: 'reel', big: A.count, unit: `of ${A.total} books on screen`, pct: Math.round((A.count / A.total) * 100), film: filmCount, tv: tvCount },
@@ -230,7 +230,7 @@ export function buildSlides({ metrics, insights = {}, library, year = 'all' }) {
     add({
       id: 'eraRating',
       kind: 'plants',
-      flower: 'tulip',
+      flower: 'pansy',
       eyebrow: 'Era you rate highest',
       headline: `${E.best.label} books win your stars`,
       plants: { items: E.groups.map((g) => ({ label: g.label, sub: `${g.n} books`, value: stars(g.avg), pct: pctOf(g.avg - 1, 4) })) },
@@ -276,7 +276,7 @@ export function buildSlides({ metrics, insights = {}, library, year = 'all' }) {
     add({
       id: 'titleLength',
       kind: 'plants',
-      flower: 'ranunculus',
+      flower: 'hibiscus',
       eyebrow: 'Title length',
       headline: `${best.label} win your stars`,
       plants: { items: groups.map((g) => ({ label: g.label, sub: g.sub, value: stars(g.avg), pct: pctOf(g.avg - 1, 4) })) },
@@ -525,7 +525,7 @@ export function buildSlides({ metrics, insights = {}, library, year = 'all' }) {
     add({
       id: 'graveyard',
       kind: 'book',
-      flower: 'lavender',
+      flower: 'cornflower',
       eyebrow: 'To-read graveyard',
       stat: yearsWaiting >= 1 ? `${yearsWaiting} yr${yearsWaiting === 1 ? '' : 's'}` : 'New',
       statLabel: 'the longest wait on your to-read shelf',
@@ -599,6 +599,60 @@ export function buildSlides({ metrics, insights = {}, library, year = 'all' }) {
     s.notability = N[s.id]?.() ?? 0.3;
   });
 
+  // One line for the share card. It has to say what the number means, not just state it, so each
+  // one sets the figure against something from the reader's own shelf. Cards without one use their headline.
+  const pagesList = library.read.map((b) => b.pages).filter(Boolean);
+  const avgPages = pagesList.length ? pagesList.reduce((n, p) => n + p, 0) / pagesList.length : 0;
+  const x1 = (n) => (Math.round(n * 10) / 10).toString().replace(/\.0$/, '');
+  const P = {
+    bookends: () => {
+      const { longest, shortest } = metrics.pageExtremes;
+      const n = avgPages ? longest.pages / avgPages : 0;
+      return n >= 1.5
+        ? `${longest.pages.toLocaleString()} pages in one book, as long as ${x1(n)} of your average reads. Your shortest was ${shortest.pages}.`
+        : `${longest.pages.toLocaleString()} pages at your longest, ${shortest.pages} at your shortest.`;
+    },
+    timeJump: () => {
+      const { gap, from, to } = metrics.biggestTimeJump;
+      return `Back to back, you went ${gap} years across the calendar: a ${from.originalPublicationYear} book, then a ${to.originalPublicationYear} one.`;
+    },
+    sprint: () => {
+      const { n, days, pages } = I.sprint;
+      return `${n} books and ${pages.toLocaleString()} pages in ${days} days. That is a book every ${x1(days / n)} days.`;
+    },
+    gradeCurve: () => {
+      const { avg, pctFiveStar } = metrics.gradeCurve;
+      return `${pctFiveStar}% of your books earned 5 stars, and your average rating is ${avg.toFixed(1)} out of 5.`;
+    },
+    devotedFan: () => {
+      const { author, count, isTie } = metrics.devotedFan;
+      if (isTie) return null;
+      const pct = Math.round((count / Math.max(1, library.read.length)) * 100);
+      return `${count} of your ${library.read.length} books are by ${author}. That is ${pct}% of everything you finished.`;
+    },
+    authorCountries: () => `Your authors come from ${I.authorCountries.countries} countries, most of them from ${I.authorCountries.rows[0].country}.`,
+    authorGenerations: () => {
+      const G = I.authorGenerations;
+      return `${G.span} years separate your oldest author (born ${G.oldest.born}) from your youngest (born ${G.youngest.born}).`;
+    },
+    adapted: () => `${I.adapted.count} of your ${I.adapted.total} books have been made into a film or show.`,
+    shelfLag: () => {
+      const { fastest, slowest } = I.shelfLag;
+      return `${fastest.label} gets read within ${fastest.days} days of landing on your shelf. ${slowest.label} waits ${slowest.days}.`;
+    },
+    hypeGems: () => {
+      const H = I.hypeGems;
+      return `${shortNum(H.top.n)} readers shelved your most popular book. Only ${shortNum(H.bottom.n)} shelved your most obscure.`;
+    },
+  };
+  slides.forEach((s) => {
+    try {
+      s.punch = P[s.id]?.() || null;
+    } catch {
+      s.punch = null;
+    }
+  });
+
   return slides;
 }
 
@@ -621,7 +675,7 @@ export function pickTopInsights(slides, count = 4) {
  * their summary around the old card shouldn't end up with a broken or
  * empty one.
  */
-export function resolveSummaryInsights(slides, customSelection, count = 3) {
+export function resolveSummaryInsights(slides, customSelection, count = 4) {
   if (customSelection && customSelection.length) {
     const resolved = customSelection.map((id) => slides.find((s) => s.id === id)).filter(Boolean);
     if (resolved.length) return resolved;

@@ -3,6 +3,10 @@
 A mood-based reading companion built from your Goodreads export. No backend,
 no database, no accounts — everything runs client-side in your browser.
 
+## Design refresh (December 2026)
+
+The shell now uses the greenhouse look: Bricolage Grotesque headings with Nunito Sans body text, a pale mint page, white cards, a peony-pink primary button and a leaf-green accent. Everything runs through the colour tokens in `src/index.css`, so dark mode follows automatically. The Year in Bloom cards and the lawn-style garden screen are designed in the concept previews and are not ported yet.
+
 ## The garden
 
 Each finished book is a flower. A year shows as a garden laid out by month
@@ -404,3 +408,15 @@ a physical-feeling index card you flip over to read.
   which year you're viewing, since "oldest unread book" isn't a per-year
   question.
 - **Milestone Co-Op** (social sync) is deferred to a future version.
+
+## Year in Bloom: Story Cut
+
+The Year in Bloom tab is a tap-through story. Its code lives in `src/components/ShelfAwareness/story/`:
+
+- `buildStory.js` counts everything from your export (plus Wikidata, Open Library and the word vault when those lookups are on). A card is simply left out when its data is missing.
+- `render.js` draws each card as markup, `StoryCut.jsx` is the tap-through shell, and `storyCut.css` holds the card styles (all scoped under `.sc`).
+- "Share this card" and the summary's Share and Save image buttons export a PNG with `html-to-image`.
+- **Fastest finishes** measures days from *Date Added* to *Date Read*. Goodreads exports have no start date, so this is the closest honest signal.
+- **Your reader type** comes from the weekday you finish the most books on.
+
+The flower set is 16 flat flowers (`src/garden/flowerArt.js`, measured boxes in `flowerBoxes.js`). Saved flower choices moved to `petalpage.flowers.v5`, and old ids map across (tulip to pansy, lavender to cornflower, ranunculus to hibiscus).

@@ -29,9 +29,13 @@ export default function FlowerDefs() {
   const html = Object.entries(mod.ART)
     .map(([id, a]) => a.p.map((m, i) => `<g id="pp-${id}-${i}">${m}</g>`).join('') + `<g id="pp-${id}-card">${a.c}</g><g id="pp-${id}-h">${a.h}</g>`)
     .join('');
+  // Raw heads (-30..30 box) used by Year in Bloom and the bouquets.
+  const heads = Object.entries(mod.HEADS || {})
+    .map(([id, g]) => `<g id="hd-${id}">${g}</g>`)
+    .join('');
   return (
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">
-      <defs dangerouslySetInnerHTML={{ __html: html }} />
+      <defs dangerouslySetInnerHTML={{ __html: html + heads }} />
     </svg>
   );
 }

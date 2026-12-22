@@ -117,6 +117,47 @@ export function computeLinguisticEra(entries, library, yearScope) {
   };
 }
 
+
+/** The best-scoring words in the vault, for the Year in Bloom Scrabble card. */
+export function computeScrabbleWords(entries, yearScope, n = 5) {
+  const scoped = filterEntriesByScope(entries, yearScope);
+  if (scoped.length < MIN_WORDS_FOR_SCRABBLE) return null;
+  const seen = new Set();
+  const words = [];
+  let total = 0;
+  for (const entry of scoped) {
+    const score = scrabbleScoreForWord(entry.word);
+    total += score;
+    const key = String(entry.word).toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    words.push({ word: entry.word, score });
+  }
+  words.sort((a, b) => b.score - a.score || a.word.localeCompare(b.word));
+  return { total, count: scoped.length, words: words.slice(0, n) };
+}
+
+/** How many vault words came from books of each decade, for the Year in Bloom era hill. */
+export function computeEraDecades(entries, library, yearScope) {
+  const scoped = filterEntriesByScope(entries, yearScope);
+  const years = scoped.map((e) => findPublicationYear(e, library)).filter((y) => y != null && y > 1000);
+  if (years.length < MIN_WORDS_FOR_ERA) return null;
+  const counts = new Map();
+  years.forEach((y) => counts.set(Math.floor(y / 10) * 10, (counts.get(Math.floor(y / 10) * 10) || 0) + 1));
+  const keys = [...counts.keys()];
+  const lo = Math.min(...keys);
+  const hi = Math.max(...keys);
+  const decades = [];
+  for (let d = lo; d <= hi; d += 10) decades.push([d, counts.get(d) || 0]);
+  if (decades.length < 3) {
+    // Pad with empty decades either side so the hill has room to rise.
+    decades.unshift([lo - 10, 0]);
+    decades.push([hi + 10, 0]);
+  }
+  const before = years.filter((y) => y < 2000).length;
+  return { decades, before, since: years.length - before, total: years.length };
+}
+
 /**
  * Converts whichever insights actually had enough data into slide objects
  * matching the shape every other Year in Bloom card already uses — so
@@ -186,7 +227,7 @@ function wordiestBook(entries) {
   return {
     id: 'wordiestBook',
     kind: 'bookList',
-    flower: 'ranunculus',
+    flower: 'hibiscus',
     eyebrow: 'Most word-rich book',
     headline: `"${top.title}" taught you ${top.words.length} words`,
     bookList: rows.slice(0, 3).map((r) => ({ title: r.title, author: r.author || '', sublabel: `${r.words.length} word${r.words.length === 1 ? '' : 's'}` })),

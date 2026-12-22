@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { HEAD_BOX } from '../../garden/flowerBoxes';
 
 // Where each head sits in its own drawing, so we can size it to fit the stem.
-const HEAD_BOX = {"poppy":[-39,-39,77,77],"sunflower":[-37,-37,74,74],"daffodil":[-37,-38,77,72],"rose":[-39,-35,77,78],"cosmos":[-35,-32,67,65],"tulip":[-17,-51,34,57],"daisy":[-36,-34,71,69],"peony":[-44,-40,86,85],"dahlia":[-35,-35,70,70],"marigold":[-36,-36,71,72],"lily":[-38,-39,77,76],"ranunculus":[-38,-37,75,74],"zinnia":[-36,-34,72,67],"orchid":[-31,-30,62,61],"lavender":[-10,-66,21,66],"cherry":[-33,-34,68,68]};
-const TALL = new Set(['tulip', 'lavender']);
+const TALL = new Set();
 
 const STEM_H = 98;
 const EASE = 'cubic-bezier(0.22, 0.61, 0.36, 1)';
@@ -16,7 +16,7 @@ const DROPS = Array.from({ length: 12 }, (_, i) => ({ x: -44 + i * 8, y: (i % 3)
  * progress; when you log more pages a cloud drifts in and it rains, and the
  * plant grows slowly while it does. At 100% it opens into the book's flower.
  */
-export default function GrowthPlot({ progress = 0, flower = 'tulip', title = '' }) {
+export default function GrowthPlot({ progress = 0, flower = 'pansy', title = '' }) {
   const p = Math.max(0, Math.min(100, progress)) / 100;
   const [raining, setRaining] = useState(false);
   const prev = useRef(progress);

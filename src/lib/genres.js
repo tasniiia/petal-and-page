@@ -24,13 +24,13 @@ export const GENRES = [
   },
   { id: 'romance', label: 'Romance', flower: 'peony', match: /\b(romance|romantic|rom-com|romcom|love-stories|chick-lit|contemporary-romance)\b/ },
   { id: 'historical-fiction', label: 'Historical fiction', flower: 'lily', match: /\b(historical-fiction|historical-romance|historical-novel)\b/ },
-  { id: 'fantasy', label: 'Fantasy', flower: 'tulip', match: /\b(fantasy|magic|dragons?|urban-fantasy|paranormal|fae|mythology|fairy-tales?)\b/ },
+  { id: 'fantasy', label: 'Fantasy', flower: 'pansy', match: /\b(fantasy|magic|dragons?|urban-fantasy|paranormal|fae|mythology|fairy-tales?)\b/ },
   { id: 'scifi', label: 'Science fiction', flower: 'cosmos', match: /\b(sci-fi|scifi|science-fiction|speculative|space-opera|cyberpunk)\b/ },
   { id: 'dystopian', label: 'Dystopian', flower: 'cherry', match: /\b(dystopi\w*|post-apocalyptic|apocalyptic)\b/ },
   { id: 'thriller', label: 'Mystery & thriller', flower: 'orchid', match: /\b(thrillers?|mystery|mysteries|crime|suspense|detective|noir|murder|true-crime|psychological)\b/ },
   { id: 'self-help', label: 'Self-help', flower: 'marigold', match: /\b(self-help|selfhelp|self-improvement|personal-development|productivity|habits|motivation|mindfulness)\b/ },
-  { id: 'classics', label: 'Classics', flower: 'lavender', match: /\b(classics?|literature-classics|victorian)\b/ },
-  { id: 'magical', label: 'Magical realism', flower: 'ranunculus', match: /\b(magical-realism|magic-realism)\b/ },
+  { id: 'classics', label: 'Classics', flower: 'cornflower', match: /\b(classics?|literature-classics|victorian)\b/ },
+  { id: 'magical', label: 'Magical realism', flower: 'hibiscus', match: /\b(magical-realism|magic-realism)\b/ },
   { id: 'anthology', label: 'Anthologies & essays', flower: 'daisy', match: /\b(short-stories|short-story|essays?|anthology|anthologies)\b/ },
   { id: 'other', label: 'Everything else', flower: 'dahlia', match: null },
 ];
@@ -182,14 +182,14 @@ export function classifyAll(books) {
 }
 
 // ---- your flower choices (per-genre overrides, kept in this browser) ----
-const KEY = 'petalpage.flowers.v4';
+const KEY = 'petalpage.flowers.v5';
 
 export function loadFlowerChoices() {
   const base = Object.fromEntries(GENRES.map((g) => [g.id, g.flower]));
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
     const merged = { ...base };
-    const ALIAS = { bluebell: 'lavender', forgetmenot: 'ranunculus' };
+    const ALIAS = { bluebell: 'cornflower', forgetmenot: 'hibiscus', tulip: 'pansy', lavender: 'cornflower', ranunculus: 'hibiscus' };
     for (const id of Object.keys(base)) if (saved[id]) merged[id] = ALIAS[saved[id]] || saved[id];
     // A saved set that repeats a flower falls back to the defaults.
     return new Set(Object.values(merged)).size === Object.keys(merged).length ? merged : base;

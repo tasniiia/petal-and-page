@@ -38,9 +38,9 @@ export default function CurrentlyReadingCard({ book, readingVelocity, peek, prog
   const flower = (() => {
     try {
       const genre = classifyAll([book]).get(book);
-      return (genre && loadFlowerChoices()[genre]) || 'tulip';
+      return (genre && loadFlowerChoices()[genre]) || 'pansy';
     } catch {
-      return 'tulip';
+      return 'pansy';
     }
   })();
 

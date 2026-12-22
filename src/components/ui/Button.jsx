@@ -9,11 +9,11 @@ export default function Button({
   ...props
 }) {
   const base =
-    'inline-flex items-center justify-center gap-2 font-display font-bold rounded-full text-center leading-tight transition-colors disabled:opacity-40 disabled:cursor-not-allowed';
+    'inline-flex items-center justify-center gap-2 font-display font-extrabold rounded-2xl text-center leading-tight transition-colors disabled:opacity-40 disabled:cursor-not-allowed';
   const variants = {
-    primary: 'bg-moss text-paper hover:bg-fern',
-    dark: 'bg-moss text-paper hover:bg-fern',
-    secondary: 'bg-transparent text-ink border-2 border-ink/60 hover:bg-ink hover:text-paper',
+    primary: 'bg-petal text-white shadow-[0_3px_0_rgb(214_71_122)] hover:brightness-105 active:translate-y-0.5 active:shadow-[0_1px_0_rgb(214_71_122)]',
+    dark: 'bg-petal text-white shadow-[0_3px_0_rgb(214_71_122)] hover:brightness-105 active:translate-y-0.5 active:shadow-[0_1px_0_rgb(214_71_122)]',
+    secondary: 'bg-card text-ink shadow-[0_0_0_1.5px_rgb(var(--c-line)),0_3px_0_rgb(var(--c-line))] hover:bg-tint active:translate-y-0.5',
     ghost: 'bg-transparent text-ink/75 hover:text-ink underline underline-offset-4 decoration-2 decoration-line hover:decoration-ink',
   };
   const sizes = {

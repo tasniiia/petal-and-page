@@ -10,7 +10,7 @@
     />
 
     <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#FBF8EC" />
+    <meta name="theme-color" content="#F3F9EC" />
     <!-- Set the theme before first paint so dark mode never flashes light. -->
     <script>
       (function () {
@@ -18,7 +18,7 @@
           var t = localStorage.getItem('petalpage.theme');
           if (t !== 'dark' && t !== 'light') t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
           document.documentElement.dataset.theme = t;
-          if (t === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0F1A14');
+          if (t === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#121F18');
         } catch (e) {}
       })();
     </script>
@@ -35,7 +35,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=DM+Serif+Display&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Nunito+Sans:wght@400;600;700;800&display=swap"
       rel="stylesheet"
     />
   </head>

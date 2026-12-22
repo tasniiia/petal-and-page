@@ -478,21 +478,13 @@ function BudVase({ books, genreOf, choices, picked, onPick, seed, plain }) {
   );
 }
 
-const fmtDay = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
 function Stars({ n }) {
   if (!n) return <span className="text-[12.5px] text-ink/55">Not rated</span>;
-  return (
-    <span className="inline-flex items-center gap-1 text-[13px] font-display font-semibold text-ink/80" aria-label={`${n} out of 5 stars`}>
-      <span className="tracking-[1px] text-[13px] leading-none" aria-hidden="true">
-        <span className="text-moss">{'★'.repeat(n)}</span>
-        <span className="text-ink/20">{'★'.repeat(5 - n)}</span>
-      </span>
-      {n}
-    </span>
-  );
+  return <span className="font-display font-bold text-[13px] text-moss">{n} out of 5</span>;
 }
 
+const fmtMonth = (d) => d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 const avgOf = (books) => {
   const rated = books.filter((b) => b.myRating > 0);
   return rated.length ? rated.reduce((t, b) => t + b.myRating, 0) / rated.length : null;
@@ -516,9 +508,9 @@ function Bouquet({ title, books, genreOf, choices, onOpen }) {
           onOpen();
         }
       }}
-      className="rounded-2xl border border-line bg-surface p-2.5 pb-3 text-center min-w-0 cursor-pointer transition-shadow hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-moss"
+      className="rounded-2xl border border-line bg-card p-2.5 pb-3 text-center min-w-0 cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-moss"
     >
-      <svg viewBox="0 0 200 262" className="block w-full h-auto rounded-xl bg-[#F3EEE3]" aria-hidden="true">
+      <svg viewBox="0 0 200 262" className="block w-full h-auto rounded-xl bg-[#FBF6E6]" aria-hidden="true">
         <g transform={big}>
           <Cmp plain books={books} genreOf={genreOf} choices={choices} picked={null} onPick={() => {}} seed={seed} k={title} />
         </g>
@@ -526,7 +518,7 @@ function Bouquet({ title, books, genreOf, choices, onOpen }) {
       <p className="mt-2 font-display font-semibold text-[15px] leading-tight">{title}</p>
       <p className="text-[13px] text-ink/65 leading-snug px-1">
         {plural(n, 'book', 'books')}
-        {avg ? `, ${avg.toFixed(1)} avg rating` : ''}
+        {avg ? ` \u00b7 ${avg.toFixed(1)} out of 5 on average` : ''}
       </p>
     </div>
   );
@@ -567,7 +559,7 @@ function BunchSheet({ group, genreOf, choices, onClose }) {
             <h3 className="font-serif text-[22px] leading-tight">{group.title}</h3>
             <p className="text-[13.5px] text-ink/65">
               {plural(group.books.length, 'book', 'books')}
-              {avg ? `, ${avg.toFixed(1)} average rating` : ''}
+              {avg ? ` \u00b7 ${avg.toFixed(1)} out of 5 on average` : ''}
             </p>
           </div>
           <button onClick={onClose} className="shrink-0 -mr-1 p-1.5 rounded-full text-ink/60 hover:text-ink hover:bg-tint" aria-label="Close">
@@ -577,7 +569,7 @@ function BunchSheet({ group, genreOf, choices, onClose }) {
 
         <div className="flex-1 min-h-0 overflow-y-auto sm:overflow-hidden sm:grid sm:grid-cols-[15rem_minmax(0,1fr)] sm:grid-rows-[minmax(0,1fr)]">
           <div className="p-4 sm:border-r border-line bg-surface sm:overflow-y-auto">
-            <svg viewBox="0 0 200 262" className="block mx-auto w-40 sm:w-full h-auto rounded-xl bg-[#F3EEE3]" role="group" aria-label="The bouquet. Tap a flower to find its book.">
+            <svg viewBox="0 0 200 262" className="block mx-auto w-40 sm:w-full h-auto rounded-xl bg-[#FBF6E6]" role="group" aria-label="The bouquet. Tap a flower to find its book.">
               <g transform={big}>
                 <Cmp books={group.books} genreOf={genreOf} choices={choices} picked={hl} onPick={flowerTapped} seed={seed} k={group.title} />
               </g>
@@ -609,7 +601,7 @@ function BunchSheet({ group, genreOf, choices, onClose }) {
                       <span className="block text-[13px] text-ink/70 leading-snug break-words">{b.author}</span>
                       <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12.5px] text-ink/60">
                         <Stars n={b.myRating} />
-                        {b.dateRead && <span>Finished {fmtDay(b.dateRead)}</span>}
+                        {b.dateRead && <span>Finished {fmtMonth(b.dateRead)}</span>}
                       </span>
                     </span>
                   </button>

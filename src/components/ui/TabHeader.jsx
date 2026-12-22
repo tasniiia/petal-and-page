@@ -4,7 +4,7 @@ const rise = (i, step = 90) => ({ animationDelay: `${i * step}ms` });
 
 /** Plants standing on soil, small to tall: the next book is always the next one to grow. */
 function Seedlings() {
-  const row = [['tulip', 40], ['daisy', 58], ['daffodil', 78], ['rose', 98], ['sunflower', 124]];
+  const row = [['pansy', 40], ['daisy', 58], ['daffodil', 78], ['rose', 98], ['sunflower', 124]];
   return (
     <div className="absolute inset-x-0 bottom-[6px] flex items-end justify-center gap-2 sm:gap-4">
       {row.map(([id, size], i) => (
@@ -18,7 +18,7 @@ function Seedlings() {
 function Pressed({ words }) {
   const fallback = ['petrichor', 'quixotic', 'ephemeral'];
   const labels = [...(words || []), ...fallback].slice(0, 3);
-  const flowers = ['ranunculus', 'daffodil', 'cosmos'];
+  const flowers = ['hibiscus', 'daffodil', 'cosmos'];
   const tilt = [-4, 2, -2];
   return (
     <div className="absolute inset-x-0 bottom-0 top-11 flex items-center justify-center gap-3 sm:gap-5 px-4">

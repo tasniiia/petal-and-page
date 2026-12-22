@@ -18,7 +18,7 @@ export const SPECIES = [
  {
   "id": "rose",
   "name": "Rose",
-  "note": "Classic, thorny, full of big ideas. Ideas and culture."
+  "note": "Classic and full of big ideas. Ideas and culture."
  },
  {
   "id": "cosmos",
@@ -26,9 +26,9 @@ export const SPECIES = [
   "note": "Named for the universe. Science fiction."
  },
  {
-  "id": "tulip",
-  "name": "Tulip",
-  "note": "Neat and cheerful, with a touch of tulip-mania madness. Fantasy."
+  "id": "pansy",
+  "name": "Pansy",
+  "note": "Little faces with a lot of story. Fantasy."
  },
  {
   "id": "daisy",
@@ -56,9 +56,9 @@ export const SPECIES = [
   "note": "Elegant, a little theatrical. Historical fiction."
  },
  {
-  "id": "ranunculus",
-  "name": "Ranunculus",
-  "note": "Layered like a good story, softer than it looks. Magical realism."
+  "id": "hibiscus",
+  "name": "Hibiscus",
+  "note": "Tropical and a little surreal. Magical realism."
  },
  {
   "id": "zinnia",
@@ -71,8 +71,8 @@ export const SPECIES = [
   "note": "Rare and a little mysterious. Mystery and thrillers."
  },
  {
-  "id": "lavender",
-  "name": "Lavender",
+  "id": "cornflower",
+  "name": "Cornflower",
   "note": "Calm, soft and a little nostalgic. Classics."
  },
  {
@@ -81,4 +81,3 @@ export const SPECIES = [
   "note": "Beautiful and fleeting, a little eerie. Dystopian."
  }
 ];
-

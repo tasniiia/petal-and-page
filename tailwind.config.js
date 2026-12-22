@@ -18,10 +18,10 @@ export default {
         soil: 'rgb(var(--c-soil) / <alpha-value>)',
       },
       fontFamily: {
-        display: ['Figtree', 'system-ui', 'sans-serif'],
-        body: ['Figtree', 'system-ui', 'sans-serif'],
-        mono: ['Figtree', 'system-ui', 'sans-serif'],
-        serif: ['"DM Serif Display"', 'Georgia', 'serif'],
+        display: ['"Bricolage Grotesque"', '"Nunito Sans"', 'system-ui', 'sans-serif'],
+        body: ['"Nunito Sans"', 'system-ui', 'sans-serif'],
+        mono: ['"Nunito Sans"', 'system-ui', 'sans-serif'],
+        serif: ['"Bricolage Grotesque"', '"Nunito Sans"', 'system-ui', 'sans-serif'], // headings: a rounded, friendly grotesque
       },
       borderRadius: {
         spine: '6px 6px 0 0',

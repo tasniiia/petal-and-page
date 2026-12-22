@@ -1,12 +1,8 @@
-import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { toPng } from 'html-to-image';
-import { Sparkles, Download, X, ChevronLeft, ChevronRight, Share2 } from '../ui/icons';
+import { useEffect, useMemo, useState } from 'react';
+import { Sparkles, Share2 } from '../ui/icons';
 import Button from '../ui/Button';
-import Slide from './Slide';
-import RecapModal from './RecapModal';
 import { computeAllMetrics, getAvailableYears, filterLibraryByYear } from '../../lib/metrics';
-import { buildSlides, buildHeroStats, trimSlides } from '../../lib/slides';
+import { buildSlides } from '../../lib/slides';
 import { computeInsights } from '../../lib/insights';
 import { lookupAuthors, lookupAdaptations } from '../../lib/wikidata';
 import { lookupPopularity } from '../../lib/openlibrary';
@@ -14,9 +10,9 @@ import { classifyAll, GENRE_BY_ID } from '../../lib/genres';
 import { SceneBand } from '../ui/TabHeader';
 import Packet from './Packet';
 import { getAllVocabEntries } from '../../lib/vocabularyDb';
-import { computeScrabblePower, computeLinguisticEra, computeVocabDeepSlides, buildVocabInsightSlides } from '../../lib/vocabularyInsights';
-import { loadFlowerChoices } from '../../lib/genres';
-import { shareImage, canShareFiles } from '../../lib/share';
+import { computeScrabbleWords, computeEraDecades, computeLinguisticEra } from '../../lib/vocabularyInsights';
+import StoryCut from './story/StoryCut';
+import { buildStory } from './story/buildStory';
 
 export default function ShelfAwareness({ library }) {
   const availableYears = useMemo(() => getAvailableYears(library), [library]);
@@ -93,78 +89,40 @@ export default function ShelfAwareness({ library }) {
     scope,
   ]);
 
-  // Pressed Words lives in IndexedDB, which is async, unlike the rest
-  // of this deck (built synchronously from the CSV-derived library) — so
-  // these cards necessarily arrive an instant after the rest of the deck
-  // renders, once this resolves, rather than being part of the same
-  // synchronous buildSlides() pass.
-  const [vocabSlides, setVocabSlides] = useState([]);
+  // The word vault lives in IndexedDB, so its two cards (Scrabble and reading era) arrive a moment after the rest.
+  const [vocab, setVocab] = useState({});
   useEffect(() => {
     let cancelled = false;
-    const scopeLabel = scope === 'all' ? 'All Time' : String(scope);
-
     getAllVocabEntries()
       .then((entries) => {
         if (cancelled || !entries.length) return;
-
-        const scrabblePower = computeScrabblePower(entries, scope);
-        const linguisticEra = computeLinguisticEra(entries, library, scope);
-
-        const genres = classifyAll(library.read);
-        const byTitle = new Map([...genres].map(([b, g]) => [b.title, g]));
-        const choices = loadFlowerChoices();
-        const deep = computeVocabDeepSlides(entries, library, scope, {
-          genreOf: (title) => byTitle.get(title) || null,
-          labelOf: (id) => GENRE_BY_ID[id]?.label || id,
-          flowerOf: (id) => choices[id] || GENRE_BY_ID[id]?.flower || 'dahlia',
-        });
-        setVocabSlides(buildVocabInsightSlides({ scrabblePower, linguisticEra, scopeLabel, deep }));
+        const scrabble = computeScrabbleWords(entries, scope);
+        const era = computeEraDecades(entries, library, scope);
+        const eraRaw = computeLinguisticEra(entries, library, scope);
+        setVocab({ scrabble, era, eraRaw });
       })
       .catch((err) => {
         console.warn('[Petal & Page] Could not load vocabulary insights:', err.message || err);
       });
-
     return () => {
       cancelled = true;
     };
   }, [library, scope]);
 
-  // Vocab-derived cards slot in just before the closing "outro" card, which
-  // buildSlides always places last.
-  const slides = useMemo(() => {
-    const all = vocabSlides.length
-      ? [...coreSlides.slice(0, -1), ...vocabSlides.map((v) => ({ flower: 'ranunculus', notability: 0.5, ...v })), coreSlides[coreSlides.length - 1]]
-      : coreSlides;
-    return trimSlides(all);
-  }, [coreSlides, vocabSlides]);
-
-  // What grew, by genre: the reader's top genres with their flower and book count (the intro's one flower graphic).
-  const genreMix = useMemo(() => {
-    const choices = loadFlowerChoices();
-    const genres = classifyAll(scopedLibrary.read);
-    const counts = new Map();
-    for (const g of genres.values()) if (g) counts.set(g, (counts.get(g) || 0) + 1);
-    const top = [...counts.entries()].sort((x, y) => y[1] - x[1]).slice(0, 5);
-    const max = top.length ? top[0][1] : 1;
-    return top
-      .map(([g, n]) => ({ flower: choices[g] || GENRE_BY_ID[g]?.flower, label: GENRE_BY_ID[g]?.label || g, count: n, share: n / max }))
-      .filter((x) => x.flower);
-  }, [scopedLibrary]);
-
-  const heroStats = useMemo(() => buildHeroStats(metrics, scopedLibrary), [metrics, scopedLibrary]);
-  const shareableSlides = slides;
+  // Everything the story cards draw, counted from your own export.
+  const story = useMemo(
+    () => buildStory({ library: scopedLibrary, metrics, insights, slides: coreSlides, authors: wd.authors, vocab, scope }),
+    [scopedLibrary, metrics, insights, coreSlides, wd.authors, vocab, scope]
+  );
+  const cardCount = ['binge', 'shelf', 'fastest', 'fan', 'screen', 'hype', 'places', 'voices', 'scrabble', 'era', 'review', 'type'].filter((k) => story[k]).length;
 
   const [error, setError] = useState(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [recapOpen, setRecapOpen] = useState(false);
-  const [current, setCurrent] = useState(0);
-  const slideRef = useRef(null);
-  const canShare = useMemo(() => canShareFiles(), []);
+  const [playing, setPlaying] = useState(null); // null, or { end: boolean }
 
-  function handleGenerate() {
+  function handleGenerate(end = false) {
     setError(null);
-    if (slides.length <= 2) {
-      // just intro + outro — not enough read books to say anything interesting
+    if (cardCount < 1) {
+      // nothing beyond the opening and closing cards, so there is not enough on the shelf to say anything interesting
       setError(
         scope === 'all'
           ? "Finish and rate a few more books first. Right now there's not enough on your shelf to judge."
@@ -172,40 +130,10 @@ export default function ShelfAwareness({ library }) {
       );
       return;
     }
-    setCurrent(0);
-    setIsPlaying(true);
+    setPlaying({ end });
   }
 
-  const goNext = useCallback(() => {
-    setCurrent((c) => Math.min(c + 1, slides.length - 1));
-  }, [slides]);
-
-  const goPrev = useCallback(() => {
-    setCurrent((c) => Math.max(c - 1, 0));
-  }, []);
-
-  useEffect(() => {
-    if (!isPlaying) return;
-    function onKey(e) {
-      if (e.key === 'ArrowRight') goNext();
-      if (e.key === 'ArrowLeft') goPrev();
-      if (e.key === 'Escape') setIsPlaying(false);
-    }
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [isPlaying, goNext, goPrev]);
-
-  async function handleDownload() {
-    if (!slideRef.current) return;
-    try {
-      const dataUrl = await toPng(slideRef.current, { pixelRatio: 2 });
-      await shareImage(dataUrl, `petal-and-page-${slides[current].id}.png`, 'My year in books');
-    } catch (e) {
-      setError('Could not export that slide as an image.');
-    }
-  }
-
-  if (!isPlaying) {
+  if (!playing) {
     return (
       <div className="max-w-xl mx-auto px-4 py-10 sm:py-14">
         <Packet className="rounded-2xl">
@@ -257,16 +185,16 @@ export default function ShelfAwareness({ library }) {
           </label>
 
           <div className="flex flex-col gap-3">
-            <Button onClick={handleGenerate} size="lg" variant="dark">
+            <Button onClick={() => handleGenerate(false)} size="lg" variant="dark">
               <Sparkles className="w-4 h-4 shrink-0" /> Start my recap
             </Button>
             <Button
-              onClick={() => setRecapOpen(true)}
+              onClick={() => handleGenerate(true)}
               size="lg"
               variant="secondary"
               className=""
             >
-              <Share2 className="w-4 h-4 shrink-0" /> Make a shareable summary
+              <Share2 className="w-4 h-4 shrink-0" /> Jump to my summary
             </Button>
           </div>
           {error && (
@@ -278,110 +206,9 @@ export default function ShelfAwareness({ library }) {
           </div>
         </Packet>
 
-        {recapOpen && (
-          <RecapModal
-            heroStats={heroStats}
-            genreMix={genreMix}
-            shareableSlides={shareableSlides}
-            scopeLabel={scope === 'all' ? 'All time' : `${scope} recap`}
-            onClose={() => setRecapOpen(false)}
-          />
-        )}
-
       </div>
     );
   }
 
-  const slide = slides[current];
-
-  return (
-    <>
-      {/* One tap-through story on every screen size */}
-      <div className="fixed inset-0 z-40 bg-[#0F1A14] flex items-center justify-center p-4 sm:p-8">
-        {/* progress segments */}
-        <div className="absolute top-4 left-4 right-4 flex gap-1.5 z-10">
-          {slides.map((_, i) => (
-            <div key={i} className="h-1 flex-1 rounded-full bg-white/25 overflow-hidden">
-              <div
-                className="h-full bg-white transition-all"
-                style={{ width: i <= current ? '100%' : '0%' }}
-              />
-            </div>
-          ))}
-        </div>
-
-        <div className="absolute top-8 right-4 sm:right-8 z-10 flex items-center gap-1">
-          <button onClick={handleDownload} className="text-white/55 hover:text-white p-1.5" aria-label={canShare ? 'Share this card' : 'Save this card as an image'} title={canShare ? 'Share this card' : 'Save this card'}>
-            {canShare ? <Share2 className="w-5 h-5" /> : <Download className="w-5 h-5" />}
-          </button>
-          <button onClick={() => setIsPlaying(false)} className="text-white/70 hover:text-white p-1.5" aria-label="Close">
-            <X className="w-6 h-6" />
-          </button>
-        </div>
-
-        <div className="relative rounded-2xl overflow-hidden" style={{ aspectRatio: '9 / 16', height: 'min(100%, 46rem)', maxWidth: '100%' }}>
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={slide.id}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="absolute inset-0"
-            >
-              <Slide
-                ref={slideRef}
-                slide={slide}
-                index={current}
-                total={slides.length}
-                genreMix={genreMix}
-                onOpenSummary={() => setRecapOpen(true)}
-              />
-            </motion.div>
-          </AnimatePresence>
-
-          {/* tap zones */}
-          <button
-            className="absolute left-0 top-0 w-1/3 h-full z-10"
-            aria-label="Previous slide"
-            onClick={goPrev}
-          />
-          <button
-            className="absolute right-0 top-0 w-1/3 h-full z-10"
-            aria-label="Next slide"
-            onClick={goNext}
-          />
-        </div>
-
-        <button
-          onClick={goPrev}
-          disabled={current === 0}
-          className="hidden md:flex absolute left-8 top-1/2 -translate-y-1/2 text-white/70 hover:text-white disabled:opacity-20"
-          aria-label="Previous"
-        >
-          <ChevronLeft className="w-8 h-8" />
-        </button>
-        <button
-          onClick={goNext}
-          disabled={current === slides.length - 1}
-          className="hidden md:flex absolute right-8 top-1/2 -translate-y-1/2 text-white/70 hover:text-white disabled:opacity-20"
-          aria-label="Next"
-        >
-          <ChevronRight className="w-8 h-8" />
-        </button>
-
-      </div>
-
-      {recapOpen && (
-        <RecapModal
-          heroStats={heroStats}
-          genreMix={genreMix}
-          shareableSlides={shareableSlides}
-          scopeLabel={scope === 'all' ? 'All time' : `${scope} recap`}
-          onClose={() => setRecapOpen(false)}
-        />
-      )}
-
-    </>
-  );
+  return <StoryCut data={story} startAtEnd={playing.end} onClose={() => setPlaying(null)} />;
 }

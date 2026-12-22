@@ -14,11 +14,11 @@ export default function Header({ view, onChangeView, hasLibrary, onNewUpload }) 
   const { theme, toggle } = useTheme();
   const dark = theme === 'dark';
   return (
-    <header className="bg-paper/95 backdrop-blur sticky top-0 z-30 border-b border-line">
+    <header className="bg-card/95 backdrop-blur sticky top-0 z-30 border-b border-line">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
         <div className="flex items-center gap-2 min-w-0 text-ink">
           <Logo className="w-8 h-8 shrink-0" />
-          <span className="font-serif text-[20px] leading-none whitespace-nowrap">Petal &amp; Page</span>
+          <span className="font-serif font-extrabold tracking-tight text-[21px] leading-none whitespace-nowrap">Petal <span className="text-petal">&amp;</span> Page</span>
         </div>
 
         {hasLibrary && (
