@@ -167,7 +167,7 @@ export function WateringCan({ className = 'w-8 h-6' }) {
   );
 }
 
-export default function TopGarden({ books, genreOf, choices, picked, focus, onPick, label, scrub = true }) {
+export default function TopGarden({ books, genreOf, choices, picked, focus, onPick, label, scrub = true, right = null }) {
   const monthOf = (b) => (b.dateRead ? b.dateRead.getMonth() + 1 : 12);
   const items = useMemo(
     () => books.map((b) => ({ key: `${b.title}|${b.author}`, book: b, flower: genreOf(b) ? choices[genreOf(b)] : null, genre: genreOf(b), rating: b.myRating, m: monthOf(b) })),
@@ -211,12 +211,13 @@ export default function TopGarden({ books, genreOf, choices, picked, focus, onPi
 
   return (
     <div className="theme-light tg-wrap">
-      <div className="flex items-end justify-between gap-3 flex-wrap mb-2">
+      <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
         <div>
-          <p className="font-display font-extrabold text-[22px] leading-tight text-ink" aria-live="polite">
+          <p className="font-display font-extrabold text-[18px] leading-tight text-ink" aria-live="polite">
             {visibleCount} {visibleCount === 1 ? 'book' : 'books'} finished{month < 12 ? ` by ${MONTHS[month - 1]}` : ''}
           </p>
         </div>
+        {right}
       </div>
 
       <div className="tg-scene">

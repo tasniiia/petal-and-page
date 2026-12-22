@@ -20,6 +20,34 @@ const PLURAL = {
 const fmtDate = (d) => (d ? d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'date unknown');
 const speciesName = (id) => (SPECIES.find((s) => s.id === id)?.name || id).toLowerCase();
 
+const VaseIcon = (props) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+    <path d="M9 21h6c1.5-2 2.2-4 1.6-6.2C16 12.6 14.5 12 14.5 10h-5c0 2-1.5 2.6-2.1 4.8C6.800 17 7.5 19 9 21z" />
+    <path d="M12 10V5M12 7.5C10 7.5 9 6 9 4.5 11 4.5 12 6 12 7.5zM12 6.5c0-1.5 1-3 3-3 0 1.5-1 3-3 3z" />
+  </svg>
+);
+
+/** Two-way switch between the garden bed and the season bouquets. Light thumb, so it never competes with the dark period tabs. */
+function ViewToggle({ view, onChange }) {
+  return (
+    <div className="inline-flex rounded-full bg-tint p-1" role="group" aria-label="Choose a view">
+      {[['garden', 'Garden', Flower2], ['bouquets', 'Bouquets', VaseIcon]].map(([v, l, Icon]) => (
+        <button
+          key={v}
+          type="button"
+          aria-pressed={view === v}
+          onClick={() => onChange(v)}
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-display font-semibold text-[14px] transition-colors ${
+            view === v ? 'bg-surface text-ink shadow-sm' : 'text-ink/60 hover:text-ink'
+          }`}
+        >
+          <Icon className="w-4 h-4" aria-hidden="true" /> {l}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export default function Garden({ library, choices, onChoicesChange, onEditBook }) {
   const art = useFlowerArt();
   const years = useMemo(() => {
@@ -92,6 +120,7 @@ export default function Garden({ library, choices, onChoicesChange, onEditBook }
   const gaps = useMemo(() => library.read.filter((b) => missingDetails(b).length), [library.read]);
   const undated = gaps.filter((b) => !b.dateRead).length;
   const selectedGenre = selected ? genreOf(selected) : null;
+  const toggle = <ViewToggle view={view} onChange={(v) => { setView(v); setPicked(null); }} />;
   const onPick = (b) => setPicked((p) => (p === b ? null : b));
 
   return (
@@ -120,18 +149,23 @@ export default function Garden({ library, choices, onChoicesChange, onEditBook }
             </p>
           )}
         </div>
-        <div className="flex gap-1.5 overflow-x-auto max-w-full pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Choose a year">
+        <div
+          className="flex w-full sm:w-auto overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-2xl border border-line bg-surface p-1 gap-1"
+          role="group"
+          aria-label="Choose a time period"
+        >
           {[...years, 'all'].map((y) => (
             <button
               key={y}
+              type="button"
               onClick={() => {
                 setYear(y);
                 setPicked(null);
                 setFocus(null);
               }}
               aria-pressed={year === y}
-              className={`shrink-0 font-display font-semibold text-[14px] px-3.5 py-1.5 rounded-full border transition-colors ${
-                year === y ? 'bg-ink text-paper border-ink' : 'border-line bg-surface text-ink/80 hover:border-ink/50'
+              className={`flex-1 sm:flex-none shrink-0 font-display font-semibold text-[15px] px-4 py-2 rounded-xl transition-colors ${
+                year === y ? 'bg-ink text-paper shadow-sm' : 'text-ink/70 hover:text-ink hover:bg-tint'
               }`}
             >
               {y === 'all' ? 'All time' : y}
@@ -140,27 +174,15 @@ export default function Garden({ library, choices, onChoicesChange, onEditBook }
         </div>
       </div>
 
-      <div className="flex justify-end mb-2">
-        <div className="inline-flex rounded-xl bg-surface p-1 border border-line" role="group" aria-label="Choose a view">
-          {[['garden', 'Garden'], ['bouquets', 'Bouquets']].map(([v, l]) => (
-            <button
-              key={v}
-              type="button"
-              aria-pressed={view === v}
-              onClick={() => {
-                setView(v);
-                setPicked(null);
-              }}
-              className={`px-3.5 py-1.5 rounded-lg font-display font-semibold text-[14px] transition-colors ${view === v ? 'bg-ink text-paper' : 'text-ink/70 hover:text-ink'}`}
-            >
-              {l}
-            </button>
-          ))}
-        </div>
-      </div>
       {art &&
         (view === 'bouquets' ? (
-          <Shelf key={`shelf${year}`} books={books} genreOf={genreOf} choices={choices} />
+          <>
+            <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
+              <p className="font-display font-extrabold text-[18px] leading-tight text-ink">{plural(books.length, 'book', 'books')} finished</p>
+              {toggle}
+            </div>
+            <Shelf key={`shelf${year}`} books={books} genreOf={genreOf} choices={choices} />
+          </>
         ) : (
           <TopGarden
             key={`y${year}`}
@@ -172,6 +194,7 @@ export default function Garden({ library, choices, onChoicesChange, onEditBook }
             onPick={onPick}
             label={label}
             scrub={year !== 'all'}
+            right={toggle}
           />
         ))}
       <p className="mt-2 text-[13px] text-ink/65 leading-snug">
