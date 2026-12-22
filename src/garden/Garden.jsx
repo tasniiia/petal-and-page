@@ -2,37 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { isBookCached, prefetchLibraryMetadata } from '../lib/bookMetadata';
 import { Sprout, Flower2 } from '../components/ui/icons';
 import { classifyAll, sortBook, manualGenre, clearManualGenre, GENRES, GENRE_BY_ID } from '../lib/genres';
-import { bucketForPages, FlowerIcon, useFlowerArt } from './FlowerDefs';
+import { FlowerIcon, useFlowerArt } from './FlowerDefs';
 import { SPECIES } from './flowerArt.meta';
 import FlowerSettings from './FlowerSettings';
 import { Shelf } from './Bouquets';
-import { Seed, Tappable, bloomDelay, plural } from './parts';
+import TopGarden from './TopGarden';
+import { plural } from './parts';
 import BookEditor from './BookEditor';
 import { bookEditKey, missingDetails } from '../lib/bookEdits';
-
-const W0 = 720; // scene width in drawing units
-const W_PHONE = 840; // a little wider on phones: more room between flowers, same flower size
-const H = 400;
-const SOIL_Y = 350;
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-// The lawn is mown in stripes, one stripe per month, so the months read as bands of grass.
-const LAWN = ['#D4ECB4', '#CBE7A8'];
-const SEASON = Array.from({ length: 12 }, (_, m) => LAWN[m % 2]);
-// Four rows from back to front: baseline y and scale.
-const ROWS = [[306, 0.74], [320, 0.82], [334, 0.92], [347, 1.0]];
-const EDGE = 50; // keeps wide blooms inside the picture
-// Plants further back sit a little softer, like a garden seen with some depth.
-const ROW_OPACITY = [0.88, 0.94, 0.98, 1];
-const GAP = 38; // room between neighbours in a row, so stems and leaves don't pile up
-const jig = (title, salt) => {
-  let h = 2166136261;
-  for (const c of `${title}${salt}`) {
-    h ^= c.charCodeAt(0);
-    h = Math.imul(h, 16777619);
-  }
-  return (h >>> 0) / 4294967296 - 0.5;
-};
-const STEMS = [88, 128, 168, 204];
 
 const PLURAL = {
   poppy: 'poppies', sunflower: 'sunflowers', daffodil: 'daffodils', rose: 'roses', daisy: 'daisies',
@@ -42,109 +19,6 @@ const PLURAL = {
 
 const fmtDate = (d) => (d ? d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'date unknown');
 const speciesName = (id) => (SPECIES.find((s) => s.id === id)?.name || id).toLowerCase();
-
-/** Places each book on its month. Books crowd into the next free row instead of overlapping. */
-function placeYear(list, W) {
-  const last = [-99, -99, -99, -99];
-  const out = [];
-  [...list]
-    .sort((a, b) => a.dateRead - b.dateRead)
-    .forEach((book, n) => {
-      const d = book.dateRead;
-      const xt = EDGE + (d.getMonth() + (d.getDate() - 1) / 31) * ((W - 2 * EDGE) / 12);
-      let r = -1;
-      let x = xt;
-      for (let k = 0; k < 4; k++) {
-        const rr = (n + k) % 4;
-        if (last[rr] <= xt - GAP * ROWS[rr][1]) {
-          r = rr;
-          break;
-        }
-      }
-      if (r < 0) {
-        r = last.indexOf(Math.min(...last));
-        x = last[r] + GAP * ROWS[r][1];
-      }
-      x = Math.min(x, W - EDGE);
-      last[r] = x;
-      out.push({ book, x: Math.max(EDGE, Math.min(W - EDGE, x + jig(book.title, 'x') * 8)), r, lean: jig(book.title, 'l') * 3 });
-    });
-  return out.sort((a, b) => a.r - b.r);
-}
-
-/** One year, laid out left to right by the month each book was finished. */
-function useIsPhone() {
-  const q = '(max-width: 639px)';
-  const [phone, setPhone] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(q).matches);
-  useEffect(() => {
-    const mq = window.matchMedia?.(q);
-    if (!mq) return undefined;
-    const on = () => setPhone(mq.matches);
-    mq.addEventListener?.('change', on);
-    return () => mq.removeEventListener?.('change', on);
-  }, []);
-  return phone;
-}
-
-function YearGarden({ books, genreOf, choices, picked, focus, onPick, growing, showGrowing, label }) {
-  const phone = useIsPhone();
-  const W = phone ? W_PHONE : W0;
-  const placed = useMemo(() => placeYear(books.filter((b) => b.dateRead), W), [books, W]);
-  const bw = (W - 60) / 12;
-  return (
-    <div className="theme-light rounded-2xl overflow-hidden border border-line bg-tint">
-      <div className="overflow-x-auto [scrollbar-width:thin]">
-        <svg viewBox={`0 0 ${W} ${H}`} className="block w-full h-auto min-w-[748px] sm:min-w-[640px]" role="group" aria-label={`${label}: ${placed.length} books as flowers, left to right by month`}>
-          {SEASON.map((c, m) => (
-            <rect key={m} x={30 + m * bw} y="0" width={bw + 0.5} height={SOIL_Y} fill={c} />
-          ))}
-          <rect width="30" height={SOIL_Y} fill={SEASON[0]} />
-          <rect x={W - 30} width="30" height={SOIL_Y} fill={SEASON[11]} />
-          {[['Winter', 1.5], ['Spring', 4], ['Summer', 7], ['Autumn', 10]].map(([n, m]) => (
-            <text key={n} x={30 + m * bw} y="20" textAnchor="middle" fontSize="12" fontWeight="700" fill="#3F5A4D">{n}</text>
-          ))}
-          {placed.map(({ book, x, r, lean }, i) => {
-            const R = ROWS[r];
-            const s = R[1] * (0.9 + 0.04 * (book.myRating || 3));
-            const g = genreOf(book);
-            const dim = (picked && picked !== book) || (focus && g !== focus);
-            const bucket = bucketForPages(book.pages);
-            return (
-              <Tappable
-                key={`${book.title}-${i}`}
-                label={`${book.title} by ${book.author}`}
-                onPick={() => onPick(book)}
-                transform={`translate(${x.toFixed(1)} ${R[0]})`}
-                opacity={dim ? 0.4 : ROW_OPACITY[r]}
-              >
-                {g ? (
-                  <g className="pp-bloom" style={bloomDelay(i)}>
-                    <g transform={`rotate(${lean.toFixed(1)}) scale(${s.toFixed(3)})`}>
-                      <use href={`#pp-${choices[g]}-${bucket}`} />
-                    </g>
-                  </g>
-                ) : (
-                  <Seed s={1.15 * R[1] + 0.2} unsure />
-                )}
-                <rect x="-14" y={-STEMS[bucket] * s - 34} width="28" height={STEMS[bucket] * s + 36} fill="transparent" />
-              </Tappable>
-            );
-          })}
-          {showGrowing &&
-            Array.from({ length: Math.min(growing, 4) }).map((_, i) => (
-              <g key={i} transform={`translate(${W - 44 - i * 18} ${SOIL_Y})`}>
-                <Seed />
-              </g>
-            ))}
-          <rect y={SOIL_Y} width={W} height={H - SOIL_Y} fill="#4A3F36" />
-          {MONTHS.map((m, i) => (
-            <text key={m} x={30 + (i + 0.5) * bw} y={SOIL_Y + 25} textAnchor="middle" fontSize="13" fontWeight="600" fill="#E9DFD2">{m}</text>
-          ))}
-        </svg>
-      </div>
-    </div>
-  );
-}
 
 export default function Garden({ library, choices, onChoicesChange, onEditBook }) {
   const art = useFlowerArt();
@@ -269,7 +143,7 @@ export default function Garden({ library, choices, onChoicesChange, onEditBook }
         (year === 'all' ? (
           <Shelf key="shelf" books={books} genreOf={genreOf} choices={choices} />
         ) : (
-          <YearGarden
+          <TopGarden
             key={`y${year}`}
             books={books}
             genreOf={genreOf}
@@ -277,16 +151,13 @@ export default function Garden({ library, choices, onChoicesChange, onEditBook }
             picked={selected}
             focus={focus}
             onPick={onPick}
-            growing={growing}
-            showGrowing={year === years[0]}
             label={label}
           />
         ))}
       <p className="mt-2 text-[13px] text-ink/65 leading-snug">
         {year === 'all'
           ? 'One bunch for each season, with a bud vase when there are only one or two. Bigger blooms are higher ratings, out of 5. Tap a bouquet to see its books.'
-          : 'Left to right is the calendar. Taller stems are longer books and bigger blooms are higher ratings. Tap a flower to see its book and genre.'}
-        {year !== 'all' && <span className="sm:hidden"> Swipe sideways to walk through the year.</span>}
+          : 'Every flower is a book you finished, with the kinds mixed together. Bigger blooms are higher ratings, out of 5. Slide the watering can to watch the year grow, and tap a flower to see its book.'}
       </p>
 
       <section className="mt-5 min-w-0" aria-labelledby="key-h">
@@ -573,4 +444,3 @@ export default function Garden({ library, choices, onChoicesChange, onEditBook }
   );
 }
 
-export { YearGarden };

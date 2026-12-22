@@ -420,3 +420,7 @@ The Year in Bloom tab is a tap-through story. Its code lives in `src/components/
 - **Your reader type** comes from the weekday you finish the most books on.
 
 The flower set is 16 flat flowers (`src/garden/flowerArt.js`, measured boxes in `flowerBoxes.js`). Saved flower choices moved to `petalpage.flowers.v5`, and old ids map across (tulip to pansy, lavender to cornflower, ranunculus to hibiscus).
+
+## Garden tab: top-down bed
+
+For a single year, the Garden tab shows a top-down lawn bed (`src/garden/TopGarden.jsx`). Every finished book is a flower, kinds are mixed, bigger blooms are higher ratings. The watering-can slider and play button grow the year month by month, and "Water the garden" replays the bloom. The side-view calendar garden was removed. All time still shows the Bouquets shelf.

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { LEAVES } from './topArt';
 // Matches STEM_HEIGHTS in flowerArt.js; kept here so this file doesn't pull the art in eagerly.
 const STEM_HEIGHTS = [88, 128, 168, 204];
 
@@ -33,9 +34,13 @@ export default function FlowerDefs() {
   const heads = Object.entries(mod.HEADS || {})
     .map(([id, g]) => `<g id="hd-${id}">${g}</g>`)
     .join('');
+  // Leaf rosettes for the top-down garden.
+  const leaves = Object.entries(LEAVES)
+    .map(([id, g]) => `<g id="lv-${id}">${g}</g>`)
+    .join('');
   return (
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">
-      <defs dangerouslySetInnerHTML={{ __html: html + heads }} />
+      <defs dangerouslySetInnerHTML={{ __html: html + heads + leaves }} />
     </svg>
   );
 }
