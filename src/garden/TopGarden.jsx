@@ -78,7 +78,7 @@ export function layoutBed(items) {
   const ih = H - 2 * m - 18;
   const foot = (it) => (it.flower ? FOOTPRINT[it.flower] || 24 : 14);
   const area = items.reduce((s, it) => s + Math.PI * foot(it) ** 2, 0) || 1;
-  const scale = Math.max(0.42, Math.min(1.1, Math.sqrt((0.46 * iw * ih) / area)));
+  const scale = Math.max(0.3, Math.min(1.1, Math.sqrt((0.46 * iw * ih) / area)));
   const order = items.map((it, i) => ({ it, i })).sort((a, b) => foot(b.it) - foot(a.it));
   const gap = 66 * scale;
   const out = [];
@@ -167,7 +167,7 @@ export function WateringCan({ className = 'w-8 h-6' }) {
   );
 }
 
-export default function TopGarden({ books, genreOf, choices, picked, focus, onPick, label }) {
+export default function TopGarden({ books, genreOf, choices, picked, focus, onPick, label, scrub = true }) {
   const monthOf = (b) => (b.dateRead ? b.dateRead.getMonth() + 1 : 12);
   const items = useMemo(
     () => books.map((b) => ({ key: `${b.title}|${b.author}`, book: b, flower: genreOf(b) ? choices[genreOf(b)] : null, genre: genreOf(b), rating: b.myRating, m: monthOf(b) })),
@@ -177,7 +177,6 @@ export default function TopGarden({ books, genreOf, choices, picked, focus, onPi
   const plants = useMemo(() => layoutBed(items), [items]);
   const [month, setMonth] = useState(12);
   const [playing, setPlaying] = useState(false);
-  const [water, setWater] = useState(0);
   const timer = useRef(null);
 
   useEffect(() => {
@@ -218,9 +217,6 @@ export default function TopGarden({ books, genreOf, choices, picked, focus, onPi
             {visibleCount} {visibleCount === 1 ? 'book' : 'books'} finished{month < 12 ? ` by ${MONTHS[month - 1]}` : ''}
           </p>
         </div>
-        <button type="button" className="tg-btn" onClick={() => setWater((n) => n + 1)}>
-          <WateringCan /> Water the garden
-        </button>
       </div>
 
       <div className="tg-scene">
@@ -239,7 +235,7 @@ export default function TopGarden({ books, genreOf, choices, picked, focus, onPi
                 {p.flower && (
                   <g className={`tg-mo${p.m > month ? ' off' : ''}`}>
                     <g className={`tg-pop${focus && p.genre === focus ? ' sel' : ''}${focus && p.genre !== focus ? ' dim' : ''}${pickedItem === p ? ' pick' : ''}`}>
-                      <g className="tg-bloom" key={`lb-${water}`} style={{ '--gd': `${((p.idx * 37) % 18) / 10}s` }}>
+                      <g className="tg-bloom" style={{ '--gd': `${((p.idx * 37) % 18) / 10}s` }}>
                         <g transform={`scale(${(p.sz * p.ls).toFixed(2)}) rotate(${p.lrot || 0})`}>
                           <use href={`#lv-${p.flower}`} />
                         </g>
@@ -277,7 +273,7 @@ export default function TopGarden({ books, genreOf, choices, picked, focus, onPi
                   >
                     <g className={`tg-mo${p.m > month ? ' off' : ''}`}>
                       <g className={`tg-pop${sel ? ' sel' : ''}${dim ? ' dim' : ''}${isPick ? ' pick' : ''}`}>
-                        <g className="tg-bloom" key={`hb-${water}`} style={{ '--gd': `${((p.idx * 37) % 18) / 10}s` }}>
+                        <g className="tg-bloom" style={{ '--gd': `${((p.idx * 37) % 18) / 10}s` }}>
                           {p.flower ? (
                             <g transform={`rotate(${p.rot.toFixed(0)}) scale(${(p.sz * (HEAD_SCALE[p.flower] || 1)).toFixed(2)})`}>
                               <use href={`#hd-${p.flower}`} />
@@ -306,6 +302,7 @@ export default function TopGarden({ books, genreOf, choices, picked, focus, onPi
         </svg>
       </div>
 
+      {scrub && (
       <div className="tg-time">
         <button type="button" className={`tg-play${playing ? ' on' : ''}`} onClick={togglePlay} aria-label={playing ? 'Pause' : 'Watch the year grow'}>
           {playing ? (
@@ -339,6 +336,7 @@ export default function TopGarden({ books, genreOf, choices, picked, focus, onPi
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 }

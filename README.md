@@ -423,4 +423,4 @@ The flower set is 16 flat flowers (`src/garden/flowerArt.js`, measured boxes in 
 
 ## Garden tab: top-down bed
 
-For a single year, the Garden tab shows a top-down lawn bed (`src/garden/TopGarden.jsx`). Every finished book is a flower, kinds are mixed, bigger blooms are higher ratings. The watering-can slider and play button grow the year month by month, and "Water the garden" replays the bloom. The side-view calendar garden was removed. All time still shows the Bouquets shelf.
+For a single year, the Garden tab shows a top-down lawn bed (`src/garden/TopGarden.jsx`). Every finished book is a flower, kinds are mixed, bigger blooms are higher ratings. The watering-can slider and play button grow the year month by month. The side-view calendar garden was removed. All time shows the same garden for every book, and a Garden / Bouquets toggle switches any view to the season bouquets.

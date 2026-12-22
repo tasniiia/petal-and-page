@@ -28,6 +28,7 @@ export default function Garden({ library, choices, onChoicesChange, onEditBook }
   }, [library.read]);
   const [year, setYear] = useState(years[0] ?? 'all');
   const [picked, setPicked] = useState(null);
+  const [view, setView] = useState('garden'); // 'garden' | 'bouquets'
   const [editing, setEditing] = useState(false);
   const [focus, setFocus] = useState(null);
   const [editKey, setEditKey] = useState(null); // the book whose details are open for editing
@@ -103,7 +104,7 @@ export default function Garden({ library, choices, onChoicesChange, onEditBook }
                 ? 'Nothing planted yet.'
                 : `${year} is still bare soil.`
               : year === 'all'
-                ? 'Every bouquet so far.'
+                ? view === 'bouquets' ? 'Every bouquet so far.' : 'Every flower so far.'
                 : `${year} was a garden.`}
           </h1>
           <p className="mt-2 text-[16px] text-ink/75">
@@ -139,9 +140,27 @@ export default function Garden({ library, choices, onChoicesChange, onEditBook }
         </div>
       </div>
 
+      <div className="flex justify-end mb-2">
+        <div className="inline-flex rounded-xl bg-surface p-1 border border-line" role="group" aria-label="Choose a view">
+          {[['garden', 'Garden'], ['bouquets', 'Bouquets']].map(([v, l]) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={view === v}
+              onClick={() => {
+                setView(v);
+                setPicked(null);
+              }}
+              className={`px-3.5 py-1.5 rounded-lg font-display font-semibold text-[14px] transition-colors ${view === v ? 'bg-ink text-paper' : 'text-ink/70 hover:text-ink'}`}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
+      </div>
       {art &&
-        (year === 'all' ? (
-          <Shelf key="shelf" books={books} genreOf={genreOf} choices={choices} />
+        (view === 'bouquets' ? (
+          <Shelf key={`shelf${year}`} books={books} genreOf={genreOf} choices={choices} />
         ) : (
           <TopGarden
             key={`y${year}`}
@@ -152,12 +171,15 @@ export default function Garden({ library, choices, onChoicesChange, onEditBook }
             focus={focus}
             onPick={onPick}
             label={label}
+            scrub={year !== 'all'}
           />
         ))}
       <p className="mt-2 text-[13px] text-ink/65 leading-snug">
-        {year === 'all'
+        {view === 'bouquets'
           ? 'One bunch for each season, with a bud vase when there are only one or two. Bigger blooms are higher ratings, out of 5. Tap a bouquet to see its books.'
-          : 'Every flower is a book you finished, with the kinds mixed together. Bigger blooms are higher ratings, out of 5. Slide the watering can to watch the year grow, and tap a flower to see its book.'}
+          : year === 'all'
+            ? 'Every flower is a book you have finished, with the kinds mixed together. Bigger blooms are higher ratings, out of 5. Tap a flower to see its book.'
+            : 'Every flower is a book you finished, with the kinds mixed together. Bigger blooms are higher ratings, out of 5. Slide the watering can to watch the year grow, and tap a flower to see its book.'}
       </p>
 
       <section className="mt-5 min-w-0" aria-labelledby="key-h">
@@ -251,8 +273,8 @@ export default function Garden({ library, choices, onChoicesChange, onEditBook }
                 <li key={`${b.title}-${i}`}>
                   <button
                     type="button"
-                    onClick={() => year !== 'all' && onPick(b)}
-                    className={`w-full text-left py-2 flex items-baseline justify-between gap-3 ${year !== 'all' ? 'hover:text-moss' : 'cursor-default'}`}
+                    onClick={() => onPick(b)}
+                    className={`w-full text-left py-2 flex items-baseline justify-between gap-3 hover:text-moss`}
                   >
                     <span className="min-w-0">
                       <span className="block font-display font-semibold text-[15px] leading-snug break-words">{b.title}</span>
