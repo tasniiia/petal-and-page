@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { toPng } from 'html-to-image';
 import { X, ChevronLeft, ChevronRight } from '../../ui/icons';
+import { loadCovers } from '../../../lib/covers';
 import { appLinks, canShareFiles, copyImage, downloadImage, shareImage } from '../../../lib/share';
 import { buildDeck } from './render';
 import './storyCut.css';
@@ -40,18 +41,36 @@ function inlineUses(root) {
   });
 }
 
-async function cardToPng(el) {
+// The image maker copies each element's look into the picture, but skips parts of drawings (SVG text and shapes),
+// so anything styled by a class loses its colour and font. This writes those looks onto the drawing itself.
+function inlineSvgStyles(root) {
+  const props = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'opacity', 'font-family', 'font-size', 'font-weight', 'letter-spacing'];
+  root.querySelectorAll('svg [class]').forEach((n) => {
+    const cs = getComputedStyle(n);
+    props.forEach((p) => n.style.setProperty(p, cs.getPropertyValue(p)));
+  });
+}
+
+async function cardToPng(source) {
+  // The summary sits in a frame with buttons under it; the picture is just the card itself.
+  const el = source.classList?.contains('ocard') ? source.querySelector('.rc') || source : source;
   // offsetWidth/Height are the card's own size, before the on-screen scaling.
   const rect = { width: el.offsetWidth, height: el.offsetHeight };
+  // The picture is taken of an inner box. Only the outer box sits off-screen: if the box being photographed
+  // were itself positioned off-screen, the picture would come out blank.
+  const park = document.createElement('div');
+  park.style.cssText = 'position:fixed;left:-10000px;top:0;pointer-events:none;';
   const wrap = document.createElement('div');
   wrap.className = 'sc sc-still';
-  wrap.style.cssText = `position:fixed;left:-10000px;top:0;width:${rect.width}px;height:${rect.height}px;`;
+  wrap.style.cssText = `position:relative;width:${rect.width}px;height:${rect.height}px;`;
   const clone = el.cloneNode(true);
   clone.style.animation = 'none';
   clone.querySelectorAll('.shp,.dacts,.prog').forEach((n) => n.remove());
   inlineUses(clone);
   wrap.appendChild(clone);
-  document.body.appendChild(wrap);
+  park.appendChild(wrap);
+  document.body.appendChild(park);
+  inlineSvgStyles(wrap);
   try {
     // Fonts and drawings can trip the first attempt (Safari especially), so retry, then retry without embedding fonts.
     const opts = { pixelRatio: 3, cacheBust: false };
@@ -65,7 +84,7 @@ async function cardToPng(el) {
       }
     }
   } finally {
-    wrap.remove();
+    park.remove();
   }
 }
 
@@ -91,7 +110,23 @@ function countUp(host) {
 
 /** The tap-through "Year in Bloom" story. All of it is drawn from the data in `data`. */
 export default function StoryCut({ data, startAtEnd = false, onClose }) {
-  const deck = useMemo(() => buildDeck(data), [data]);
+  // Covers for the books the cards show. They arrive a moment after the cards open; a book with none keeps its flower.
+  const [covers, setCovers] = useState({});
+  useEffect(() => {
+    let live = true;
+    const books = [
+      data.jump?.from.book,
+      data.jump?.to.book,
+      data.bookends?.shortest.book,
+      data.bookends?.longest.book,
+      ...(data.fastest?.items || []).map((i) => i.book),
+    ];
+    loadCovers(books).then((c) => live && setCovers(c));
+    return () => {
+      live = false;
+    };
+  }, [data]);
+  const deck = useMemo(() => buildDeck({ ...data, covers }), [data, covers]);
   const last = deck.slides.length - 1;
   const [cur, setCur] = useState(startAtEnd ? last : 0);
   const [, force] = useState(0);

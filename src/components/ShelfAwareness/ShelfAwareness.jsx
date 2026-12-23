@@ -114,7 +114,7 @@ export default function ShelfAwareness({ library }) {
     () => buildStory({ library: scopedLibrary, metrics, insights, slides: coreSlides, authors: wd.authors, vocab, scope }),
     [scopedLibrary, metrics, insights, coreSlides, wd.authors, vocab, scope]
   );
-  const cardCount = ['binge', 'shelf', 'fastest', 'fan', 'screen', 'hype', 'places', 'voices', 'scrabble', 'era', 'review', 'type'].filter((k) => story[k]).length;
+  const cardCount = ['binge', 'shelf', 'fastest', 'bookends', 'jump', 'fan', 'screen', 'hype', 'places', 'voices', 'scrabble', 'era', 'review', 'type'].filter((k) => story[k]).length;
 
   const [error, setError] = useState(null);
   const [playing, setPlaying] = useState(null); // null, or { end: boolean }

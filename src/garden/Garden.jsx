@@ -10,6 +10,8 @@ import TopGarden from './TopGarden';
 import { plural } from './parts';
 import BookEditor from './BookEditor';
 import { bookEditKey, missingDetails } from '../lib/bookEdits';
+import { useCover } from '../lib/covers';
+import { coverUrlForBook } from '../lib/bookMetadata';
 
 const PLURAL = {
   poppy: 'poppies', sunflower: 'sunflowers', daffodil: 'daffodils', rose: 'roses', daisy: 'daisies',
@@ -45,6 +47,42 @@ function ViewToggle({ view, onChange }) {
         </button>
       ))}
     </div>
+  );
+}
+
+/** The picked book: its cover when there is one (with the genre's flower as a badge), else the flower on its own. */
+function PickedMark({ book, flower }) {
+  const data = useCover(book);
+  const [bad, setBad] = useState(false);
+  const direct = coverUrlForBook(book, 'M');
+  const src = data || (!bad && direct) || null;
+  useEffect(() => setBad(false), [book]);
+  if (!src) {
+    return flower ? (
+      <FlowerIcon id={flower} size={64} className="shrink-0 bg-tint rounded-lg" />
+    ) : (
+      <span className="shrink-0 w-[51px] h-16 rounded-lg bg-tint grid place-items-center text-moss">
+        <Sprout className="w-7 h-7" aria-hidden="true" />
+      </span>
+    );
+  }
+  return (
+    <span className="relative shrink-0 block" style={{ width: 64, height: 96 }}>
+      <img
+        src={src}
+        alt=""
+        onError={() => setBad(true)}
+        className="rounded-md bg-tint ring-1 ring-line"
+        style={{ width: 64, height: 96, objectFit: 'cover', display: 'block', boxShadow: '0 2px 6px rgba(37,56,47,.25)' }}
+      />
+      {flower && (
+        <span className="absolute grid place-items-center rounded-full bg-surface ring-2 ring-line" style={{ left: -9, bottom: -9, width: 32, height: 32 }}>
+          <svg viewBox="-30 -30 60 60" width="26" height="26" aria-hidden="true">
+            <use href={`#hd-${flower}`} />
+          </svg>
+        </span>
+      )}
+    </span>
   );
 }
 
@@ -339,13 +377,7 @@ export default function Garden({ library, choices, onChoicesChange, onEditBook }
 
       {selected && (
         <div className="mt-4 rounded-xl border border-line bg-surface p-4 flex gap-4 items-start" role="status">
-          {selectedGenre ? (
-            <FlowerIcon id={choices[selectedGenre]} size={64} className="shrink-0 bg-tint rounded-lg" />
-          ) : (
-            <span className="shrink-0 w-[51px] h-16 rounded-lg bg-tint grid place-items-center text-moss">
-              <Sprout className="w-7 h-7" aria-hidden="true" />
-            </span>
-          )}
+          <PickedMark book={selected} flower={selectedGenre ? choices[selectedGenre] : null} />
           <div className="min-w-0">
             <p className="font-display font-bold text-[17px] leading-snug break-words">{selected.title}</p>
             <p className="text-[15px] text-ink/75 break-words">{selected.author}</p>

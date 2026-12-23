@@ -1,6 +1,7 @@
 // Turns the reader's own numbers (metrics, insights, vocabulary vault) into the data the Story Cut cards draw.
 // Everything here is counted from the uploaded export. A card is simply left out when its data is missing.
 import { classifyAll, GENRE_BY_ID, loadFlowerChoices, authorKey } from '../../../lib/genres';
+import { coverKey } from '../../../lib/covers';
 
 const DAY = 86400000;
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -91,7 +92,7 @@ export function buildStory({ library, metrics, insights: I = {}, slides = [], au
   if (quick.length >= 3) {
     D.fastest = {
       headline: `${['', '', '', 'Three', 'Four', 'Five'][quick.length]} books you couldn\u2019t wait to read`,
-      items: quick.map(({ b, days }) => ({ title: cleanTitle(b.title), author: b.author, days, flower: flowerOfBook(b) })),
+      items: quick.map(({ b, days }) => ({ title: cleanTitle(b.title), author: b.author, days, flower: flowerOfBook(b), book: b, ck: coverKey(b) })),
       body: `Ranked by how soon you finished each one after adding it to your shelf. ${cleanTitle(quick[0].b.title)} took ${quick[0].days} ${quick[0].days === 1 ? 'day' : 'days'}.`,
     };
   }
@@ -131,7 +132,7 @@ export function buildStory({ library, metrics, insights: I = {}, slides = [], au
   // ---- the time jump: biggest gap in publication year between two books read back to back ----
   const tj = metrics.biggestTimeJump;
   if (tj && tj.gap >= 10) {
-    const side = (b) => ({ title: cleanTitle(b.title), author: b.author, year: b.originalPublicationYear, flower: flowerOfBook(b) });
+    const side = (b) => ({ title: cleanTitle(b.title), author: b.author, year: b.originalPublicationYear, flower: flowerOfBook(b), book: b, ck: coverKey(b) });
     const gens = Math.round(tj.gap / 25);
     D.jump = {
       gap: tj.gap,
@@ -139,6 +140,19 @@ export function buildStory({ library, metrics, insights: I = {}, slides = [], au
       to: side(tj.to),
       headline: `A ${tj.gap}-year leap between two reads`,
       body: `You finished ${cleanTitle(tj.from.title)}, then went straight to ${cleanTitle(tj.to.title)}.${gens >= 2 ? ` That is about ${gens} generations of writers apart.` : ''}`,
+    };
+  }
+
+  // ---- the bookends: your shortest and longest book ----
+  const pe = metrics.pageExtremes;
+  if (pe && pe.ratio >= 2) {
+    const sideB = (b) => ({ title: cleanTitle(b.title), author: b.author, pages: b.pages, flower: flowerOfBook(b), book: b, ck: coverKey(b) });
+    D.bookends = {
+      ratio: pe.ratio,
+      shortest: sideB(pe.shortest),
+      longest: sideB(pe.longest),
+      headline: `One book was ${pe.ratio}\u00d7 longer`,
+      body: `${cleanTitle(pe.longest.title)} runs ${pe.longest.pages.toLocaleString()} pages. ${cleanTitle(pe.shortest.title)} is ${pe.shortest.pages.toLocaleString()}.`,
     };
   }
 

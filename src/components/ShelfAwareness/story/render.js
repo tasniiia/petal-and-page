@@ -13,6 +13,7 @@ const dl = (i, step, cap) => `animation-delay:${Math.min(i * (step || 70), cap |
 const band = (inner, dark, cls) => `<div class="hb${dark ? ' dk' : ''}${cls ? ` ${cls}` : ''}">${inner}</div>`;
 const bigtxt = (n, u, s) => `<div class="bn"><span class="n"${s ? ` style="font-size:${s}px"` : ''}>${n}</span><span class="u">${u}</span></div>`;
 const bar = (p, h) => `<div class="tk" style="height:${h || 10}px"><span style="width:${p}%"></span></div>`;
+const cvOf = (D, it) => (D.covers && it && D.covers[it.ck]) || null;
 const plural = (n, one, many) => (n === 1 ? one : many || `${one}s`);
 
 const SCRABBLE = { a: 1, b: 3, c: 3, d: 2, e: 1, f: 4, g: 2, h: 4, i: 1, j: 8, k: 5, l: 1, m: 3, n: 1, o: 1, p: 3, q: 10, r: 1, s: 1, t: 1, u: 1, v: 4, w: 4, x: 8, y: 4, z: 10 };
@@ -98,10 +99,50 @@ function fastest(D) {
       `<ol class="f5">${f.items
         .map((b, i) => {
           const z = Math.round(58 - i * 6);
-          return `<li class="pp-rise" style="${dl(i, 110)}"><span class="rk">${i + 1}</span><div><b>${esc(b.title)}</b><em>${esc(b.author)}</em></div><span class="dy"><b>${b.days}</b> ${b.days === 1 ? 'day' : 'days'}</span><span class="fz" style="width:${z}px">${hd(b.flower, z)}</span></li>`;
+          return `<li class="pp-rise" style="${dl(i, 110)}"><span class="rk">${i + 1}</span><div><b>${esc(b.title)}</b><em>${esc(b.author)}</em></div><span class="dy"><b>${b.days}</b> ${b.days === 1 ? 'day' : 'days'}</span>${cvOf(D, b) ? `<span class="fz cvr"><img class="cvi" src="${cvOf(D, b)}" alt=""><i class="cvb">${hd(b.flower, 22)}</i></span>` : `<span class="fz" style="width:${z}px">${hd(b.flower, z)}</span>`}</li>`;
         })
         .join('')}</ol>`,
     p: f.body,
+  };
+}
+
+function bookends(D) {
+  const b = D.bookends;
+  const W = 360;
+  const H = 304;
+  const base = 200;
+  const maxP = Math.max(b.longest.pages, b.shortest.pages);
+  const bw = 108;
+  const bh = 162;
+  const thick = (p) => 7 + (p / maxP) * 26;
+  const trunc = (t) => (t.length > 22 ? `${t.slice(0, 21)}\u2026` : t);
+  let k = 0;
+  const book = (it, cx) => {
+    const t = thick(it.pages);
+    const total = bw + t;
+    const x0 = cx - total / 2;
+    const y0 = base - bh;
+    const c = cvOf(D, it);
+    const id = `bk${k++}`;
+    const face = c
+      ? `<clipPath id="${id}"><rect x="${x0.toFixed(1)}" y="${y0}" width="${bw}" height="${bh}" rx="5"/></clipPath><image href="${c}" x="${x0.toFixed(1)}" y="${y0}" width="${bw}" height="${bh}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/><rect x="${x0.toFixed(1)}" y="${y0}" width="${bw}" height="${bh}" rx="5" fill="none" stroke="rgba(37,56,47,.28)"/>`
+      : `<rect x="${x0.toFixed(1)}" y="${y0}" width="${bw}" height="${bh}" rx="5" fill="#F3E7C8" stroke="rgba(37,56,47,.22)"/><svg x="${(x0 + bw / 2 - 30).toFixed(1)}" y="${y0 + bh / 2 - 30}" width="60" height="60" viewBox="-30 -30 60 60" aria-hidden="true"><use href="#hd-${it.flower}"/></svg>`;
+    const side = `<path d="M${(x0 + bw - 3).toFixed(1)},${y0 + 3} h${(t + 3).toFixed(1)} v${bh - 6} h-${(t + 3).toFixed(1)}z" fill="#E4D6B2" stroke="rgba(37,56,47,.22)"/><path d="M${(x0 + bw + t * 0.33).toFixed(1)},${y0 + 8} v${bh - 16} M${(x0 + bw + t * 0.66).toFixed(1)},${y0 + 8} v${bh - 16}" stroke="rgba(37,56,47,.14)" stroke-width="1.4"/>`;
+    const badge = c ? `<circle cx="${(x0 + 4).toFixed(1)}" cy="${base - 8}" r="18" fill="#fff"/><svg x="${(x0 - 11).toFixed(1)}" y="${base - 23}" width="30" height="30" viewBox="-30 -30 60 60" aria-hidden="true"><use href="#hd-${it.flower}"/></svg>` : '';
+    return (
+      `<ellipse cx="${cx.toFixed(1)}" cy="${base + 3}" rx="${(total / 2 + 8).toFixed(1)}" ry="4" fill="rgba(37,56,47,.14)"/>${side}${face}${badge}` +
+      `<text x="${cx.toFixed(1)}" y="${base + 36}" text-anchor="middle" class="bkn">${it.pages.toLocaleString()}</text>` +
+      `<text x="${cx.toFixed(1)}" y="${base + 51}" text-anchor="middle" class="bku">pages</text>` +
+      `<text x="${cx.toFixed(1)}" y="${base + 70}" text-anchor="middle" class="bkt">${esc(trunc(it.title))}</text>`
+    );
+  };
+  const svg = `<svg class="bks" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(b.longest.title)}, ${b.longest.pages} pages, next to ${esc(b.shortest.title)}, ${b.shortest.pages} pages" width="100%">${book(b.shortest, 92)}${book(b.longest, 266)}<g><circle cx="180" cy="${base - 62}" r="23" fill="#EF6A97"/><text x="180" y="${base - 55}" text-anchor="middle" class="bkx">${b.ratio}&#215;</text></g></svg>`;
+  return {
+    f: 'peony',
+    t: 'The bookends',
+    hero: () => band(svg, 0, 'bkb'),
+    h: b.headline,
+    p: b.body,
   };
 }
 
@@ -367,11 +408,34 @@ function jump(D) {
     ticks += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${AX}" y2="${AX + 6}" stroke="#244B34" stroke-width="2" stroke-linecap="round"/>`;
     if (y <= new Date().getFullYear() && Math.abs(x - xa) > 30 && Math.abs(x - xb) > 30) ticks += `<text x="${x.toFixed(1)}" y="${AX + 21}" text-anchor="middle" class="jtk">${y}</text>`;
   }
-  const plant = (x, it) =>
-    `<path d="M${x.toFixed(1)},${AX} L${x.toFixed(1)},112" stroke="#5E9A74" stroke-width="4" stroke-linecap="round" fill="none"/>` +
-    `<path d="M${x.toFixed(1)},146 q-20,-4 -24,-22 q20,0 24,22z" fill="#7FBE91"/><path d="M${x.toFixed(1)},134 q20,-4 24,-20 q-20,-2 -24,20z" fill="#9BCFA6"/>` +
-    `<svg x="${(x - 29).toFixed(1)}" y="68" width="58" height="58" viewBox="-30 -30 60 60" aria-hidden="true"><use href="#hd-${it.flower}"/></svg>` +
-    `<text x="${x.toFixed(1)}" y="${AX + 40}" text-anchor="middle" class="jyr">${it.year}</text>`;
+  let ck = 0;
+  const plant = (x, it) => {
+    const c = cvOf(D, it);
+    const yr = `<text x="${x.toFixed(1)}" y="${AX + 40}" text-anchor="middle" class="jyr">${it.year}</text>`;
+    if (c) {
+      // A cover stands on the timeline like a book on a shelf, with the genre's flower pinned to its corner.
+      const bw = 62;
+      const bh = 93;
+      const bx = x - bw / 2;
+      const by = AX - bh;
+      const id = `jc${ck++}`;
+      return (
+        `<rect x="${(bx + 3).toFixed(1)}" y="${by + 3}" width="${bw}" height="${bh}" rx="5" fill="rgba(37,56,47,.16)"/>` +
+        `<clipPath id="${id}"><rect x="${bx.toFixed(1)}" y="${by}" width="${bw}" height="${bh}" rx="5"/></clipPath>` +
+        `<image href="${c}" x="${bx.toFixed(1)}" y="${by}" width="${bw}" height="${bh}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>` +
+        `<rect x="${bx.toFixed(1)}" y="${by}" width="${bw}" height="${bh}" rx="5" fill="none" stroke="rgba(37,56,47,.28)"/>` +
+        `<circle cx="${(bx + 4).toFixed(1)}" cy="${AX - 8}" r="18" fill="#fff"/>` +
+        `<svg x="${(bx - 11).toFixed(1)}" y="${AX - 23}" width="30" height="30" viewBox="-30 -30 60 60" aria-hidden="true"><use href="#hd-${it.flower}"/></svg>` +
+        yr
+      );
+    }
+    return (
+      `<path d="M${x.toFixed(1)},${AX} L${x.toFixed(1)},112" stroke="#5E9A74" stroke-width="4" stroke-linecap="round" fill="none"/>` +
+      `<path d="M${x.toFixed(1)},146 q-20,-4 -24,-22 q20,0 24,22z" fill="#7FBE91"/><path d="M${x.toFixed(1)},134 q20,-4 24,-20 q-20,-2 -24,20z" fill="#9BCFA6"/>` +
+      `<svg x="${(x - 29).toFixed(1)}" y="68" width="58" height="58" viewBox="-30 -30 60 60" aria-hidden="true"><use href="#hd-${it.flower}"/></svg>` +
+      yr
+    );
+  };
   const mid = (xa + xb) / 2;
   const dir = xb >= xa ? 1 : -1;
   const x0 = xa + dir * 16;
@@ -485,6 +549,7 @@ export function buildDeck(D) {
   if (D.binge) slides.push(binge(D));
   if (D.shelf) slides.push(shelf(D));
   if (D.fastest) slides.push(fastest(D));
+  if (D.bookends) slides.push(bookends(D));
   if (D.fan) slides.push(fan(D));
   if (D.jump) slides.push(jump(D));
   if (D.screen) slides.push(screen(D));

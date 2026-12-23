@@ -650,3 +650,18 @@
 .sc .hb.bz{padding:14px 16px 10px}
 .sc .rl.scl li{padding:6px 12px}
 .sc .rl.scl{gap:5px}
+
+/* Pictures are full-bleed, so they sit neatly in a story or a chat */
+.sc-still .card,.sc-still .rc,.sc-still .ocard{border-radius:0!important;box-shadow:none!important}
+
+/* Book covers */
+.sc .f5 .fz.cvr{position:relative;width:40px;height:58px;display:block;margin-right:2px}
+.sc .f5 .cvi{display:block;width:40px;height:58px;object-fit:cover;border-radius:5px;box-shadow:0 0 0 1px rgba(37,56,47,.25),0 2px 5px rgba(37,56,47,.2)}
+.sc .f5 .cvb{position:absolute;left:-9px;bottom:-7px;width:24px;height:24px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.sc .f5 .cvb svg{display:block}
+.sc .bks{display:block;overflow:visible}
+.sc .bks .bkn{font:800 28px 'Bricolage Grotesque',sans-serif;fill:#25382F}
+.sc .bks .bku{font:700 11.5px 'Nunito Sans',sans-serif;fill:rgba(37,56,47,.65)}
+.sc .bks .bkt{font:700 12px 'Nunito Sans',sans-serif;fill:rgba(37,56,47,.8)}
+.sc .bks .bkx{font:800 20px 'Bricolage Grotesque',sans-serif;fill:#fff}
+.sc .hb.bkb{padding:14px 10px 8px}
