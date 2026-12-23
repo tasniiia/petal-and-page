@@ -349,19 +349,28 @@ function jump(D) {
     ticks += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${AX}" y2="${AX + 6}" stroke="#244B34" stroke-width="2" stroke-linecap="round"/>`;
     if (y <= new Date().getFullYear() && Math.abs(x - xa) > 30 && Math.abs(x - xb) > 30) ticks += `<text x="${x.toFixed(1)}" y="${AX + 21}" text-anchor="middle" class="jtk">${y}</text>`;
   }
-  const plant = (x, it, tag) =>
+  const plant = (x, it) =>
     `<path d="M${x.toFixed(1)},${AX} L${x.toFixed(1)},112" stroke="#5E9A74" stroke-width="4" stroke-linecap="round" fill="none"/>` +
     `<path d="M${x.toFixed(1)},146 q-20,-4 -24,-22 q20,0 24,22z" fill="#7FBE91"/><path d="M${x.toFixed(1)},134 q20,-4 24,-20 q-20,-2 -24,20z" fill="#9BCFA6"/>` +
     `<svg x="${(x - 29).toFixed(1)}" y="68" width="58" height="58" viewBox="-30 -30 60 60" aria-hidden="true"><use href="#hd-${it.flower}"/></svg>` +
-    `<text x="${x.toFixed(1)}" y="${AX + 40}" text-anchor="middle" class="jyr">${it.year}</text>` +
-    `<text x="${x.toFixed(1)}" y="${AX + 54}" text-anchor="middle" class="jtg">${tag}</text>`;
+    `<text x="${x.toFixed(1)}" y="${AX + 40}" text-anchor="middle" class="jyr">${it.year}</text>`;
   const mid = (xa + xb) / 2;
   const dir = xb >= xa ? 1 : -1;
   const x0 = xa + dir * 16;
   const x1 = xb - dir * 16;
-  const arc = `M${x0.toFixed(1)},62 Q${mid.toFixed(1)},-34 ${x1.toFixed(1)},62`;
-  const ah = `M${(x1 - dir * 10).toFixed(1)},48 L${x1.toFixed(1)},62 L${(x1 - dir * 14).toFixed(1)},66`;
-  const svg = `<svg class="jmp" viewBox="0 0 ${W} 228" role="img" aria-label="${j.gap} years between ${esc(j.from.title)}, published ${a}, and ${esc(j.to.title)}, published ${b}" width="100%"><path d="${arc}" fill="none" stroke="#D6477A" stroke-width="4" stroke-linecap="round"/><path d="${ah}" fill="none" stroke="#D6477A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="${mid.toFixed(1)}" y="50" text-anchor="middle" class="jgp">${j.gap}</text><text x="${mid.toFixed(1)}" y="65" text-anchor="middle" class="jgl">years apart</text><line x1="${L - 14}" x2="${R + 14}" y1="${AX}" y2="${AX}" stroke="#244B34" stroke-width="3" stroke-linecap="round"/>${ticks}${plant(xa, j.from, 'read first')}${plant(xb, j.to, 'read next')}</svg>`;
+  // The arrowhead follows the curve: a filled triangle turned to the arc's direction at its end.
+  const cy = -34;
+  const ey = 62;
+  const tl = Math.hypot(x1 - mid, ey - cy);
+  const tx = (x1 - mid) / tl;
+  const ty = (ey - cy) / tl;
+  const nx = -ty;
+  const ny = tx;
+  const bx = x1 - tx * 15;
+  const by = ey - ty * 15;
+  const arc = `M${x0.toFixed(1)},${ey} Q${mid.toFixed(1)},${cy} ${(x1 - tx * 6).toFixed(1)},${(ey - ty * 6).toFixed(1)}`;
+  const ah = `M${x1.toFixed(1)},${ey} L${(bx + nx * 8).toFixed(1)},${(by + ny * 8).toFixed(1)} L${(bx - nx * 8).toFixed(1)},${(by - ny * 8).toFixed(1)} Z`;
+  const svg = `<svg class="jmp" viewBox="0 0 ${W} 216" role="img" aria-label="${j.gap} years between ${esc(j.from.title)}, published ${a}, and ${esc(j.to.title)}, published ${b}" width="100%"><path d="${arc}" fill="none" stroke="#D6477A" stroke-width="4" stroke-linecap="round"/><path d="${ah}" fill="#D6477A" stroke="#D6477A" stroke-width="3" stroke-linejoin="round"/><text x="${mid.toFixed(1)}" y="50" text-anchor="middle" class="jgp">${j.gap}</text><text x="${mid.toFixed(1)}" y="65" text-anchor="middle" class="jgl">years apart</text><line x1="${L - 14}" x2="${R + 14}" y1="${AX}" y2="${AX}" stroke="#244B34" stroke-width="3" stroke-linecap="round"/>${ticks}${plant(xa, j.from)}${plant(xb, j.to)}</svg>`;
   return {
     f: 'cherry',
     t: 'The time jump',
@@ -369,7 +378,7 @@ function jump(D) {
     h: j.headline,
     body: () =>
       `<ul class="jl">${[j.from, j.to]
-        .map((it, i) => `<li class="pp-rise" style="${dl(i, 140)}"><span>${i ? 'Read next' : 'Read first'}</span><div><b>${esc(it.title)}</b><em>${esc(it.author)}</em></div><i>${it.year}</i></li>`)
+        .map((it, i) => `<li class="pp-rise" style="${dl(i, 140)}"><span>${hd(it.flower, 38)}</span><div><b>${esc(it.title)}</b><em>${esc(it.author)}</em></div><i>${it.year}</i></li>`)
         .join('')}</ul>`,
     p: j.body,
   };
