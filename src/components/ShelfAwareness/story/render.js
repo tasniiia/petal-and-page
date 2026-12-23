@@ -115,10 +115,9 @@ function screen(D) {
   const list = (tab) => {
     const cur = tab === 'film' ? s.film : s.tv;
     const n = tab === 'film' ? s.filmCount : s.tvCount;
-    return `<div class="tabs"><button type="button" data-t="film" class="${tab === 'film' ? 'on' : ''}">Film <i>${s.filmCount}</i></button><button type="button" data-t="tv" class="${tab === 'tv' ? 'on' : ''}">TV <i>${s.tvCount}</i></button></div><ul class="sl2">${cur
-      .slice(0, 5)
+    return `<div class="tabs"><button type="button" data-t="film" class="${tab === 'film' ? 'on' : ''}">Film <i>${s.filmCount}</i></button><button type="button" data-t="tv" class="${tab === 'tv' ? 'on' : ''}">TV <i>${s.tvCount}</i></button></div><ul class="sl2 scl" tabindex="0" aria-label="All ${n} titles">${cur
       .map((x) => `<li><span>${esc(x.label)}</span><em>${x.year || ''}</em></li>`)
-      .join('')}</ul>${n > Math.min(5, cur.length) ? `<p class="mo">and ${n - Math.min(5, cur.length)} more</p>` : ''}`;
+      .join('')}</ul>${cur.length > 5 ? `<p class="mo">Scroll for all ${cur.length}</p>` : ''}`;
   };
   return {
     f: 'cosmos',
@@ -197,10 +196,9 @@ function places(D) {
     hero: () => band(bigtxt(pl.countries, pl.countries === 1 ? 'country' : 'countries') + wmap(), 0, 'pt'),
     h: pl.headline,
     body: () =>
-      `<div class="pl">${pl.rows
-        .slice(0, 4)
+      `<div class="pl scl" tabindex="0" aria-label="All ${pl.countries} countries">${pl.rows
         .map((r, i) => `<div class="pp-rise" style="${dl(i, 90)}"><div class="rt"><span>${esc(r.label)}</span><b>${r.count}</b></div>${bar(Math.max(6, (r.count / top) * 100), 6)}</div>`)
-        .join('')}${pl.more ? `<p class="mo">and ${pl.more} more ${plural(pl.more, 'country', 'countries')}</p>` : ''}</div>`,
+        .join('')}</div>${pl.rows.length > 4 ? `<p class="mo">Scroll for all ${pl.rows.length} countries</p>` : ''}`,
     p: pl.body,
   };
 }

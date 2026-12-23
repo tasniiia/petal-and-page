@@ -1,26 +1,11 @@
-// The mark: a daisy, a tulip and a cosmos growing out of an open book.
-export default function Logo({ className = 'w-7 h-7' }) {
-  const daisy = Array.from({ length: 10 }, (_, i) => (
-    <ellipse key={i} cx="16" cy="3.6" rx="1.7" ry="3.4" transform={`rotate(${i * 36} 16 8)`} fill="#FFFFFF" stroke="#C3CFDC" strokeWidth=".35" />
-  ));
-  const cosmos = Array.from({ length: 8 }, (_, i) => (
-    <ellipse key={i} cx="9" cy="8.6" rx="2" ry="3" transform={`rotate(${i * 45} 9 12.4)`} fill="#F76DB4" stroke="#D83A92" strokeWidth=".3" />
-  ));
+// The mark: an open book with a sprout growing out of it, on forest green.
+export default function Logo({ className = 'w-8 h-8' }) {
   return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-      <g stroke="#2D5A3F" strokeWidth="1.3" strokeLinecap="round" fill="none">
-        <path d="M16 25V12" />
-        <path d="M16 25Q12 21 9.5 15" />
-        <path d="M16 25Q20 22 22.5 17" />
+    <svg viewBox="0 0 180 180" className={className} aria-hidden="true">
+      <rect width="180" height="180" rx="40" fill="#25382F" />
+      <g transform="translate(0 -28)">
+        <path d="M18 144C44 140 72 144 90 160C108 144 136 140 162 144V153C136 149 108 153 90 169C72 153 44 149 18 153Z" fill="#EF6A97"/><path d="M90 142C72 126 46 120 24 124V146C46 142 72 146 90 160Z" fill="#EFE5CC"/><path d="M90 142C108 126 134 120 156 124V146C134 142 108 146 90 160Z" fill="#FBF3DC"/><path d="M90 130C89 110 92 92 90 70" stroke="#8CCB90" strokeWidth="5.5" strokeLinecap="round" fill="none"/><path d="M90.0 106.0C70.1 119.5 53.4 109.4 46.7 94.7C60.4 96.5 77.7 101.1 90.0 106.0Z" fill="#8CCB90"/><path d="M90.0 106.0C87.0 83.2 65.6 83.3 46.7 94.7C60.4 96.5 77.7 101.1 90.0 106.0Z" fill="#8CCB90"/><path d="M90.0 106.0Q69.2 98.5 53.2 95.4" stroke="#8CCB90" strokeWidth="1.6" strokeLinecap="round" fill="none" opacity="0"/><path d="M90.0 88.0C92.2 66.4 112.2 65.0 130.1 74.3C117.5 77.3 101.5 82.8 90.0 88.0Z" fill="#A6DDA0"/><path d="M90.0 88.0C109.2 99.8 124.5 89.1 130.1 74.3C117.5 77.3 101.5 82.8 90.0 88.0Z" fill="#A6DDA0"/><path d="M90.0 88.0Q109.4 79.8 124.2 75.6" stroke="#A6DDA0" strokeWidth="1.6" strokeLinecap="round" fill="none" opacity="0"/>
       </g>
-      <path d="M16 24C13.5 23 12 21.5 11.5 19.5C14 20 15.5 21.5 16 24ZM16 24C18.5 23 20 21.5 20.5 19.5C18 20 16.5 21.5 16 24Z" fill="#5FA06F" />
-      {cosmos}
-      <circle cx="9" cy="12.4" r="1.6" fill="#FFC21A" />
-      {daisy}
-      <circle cx="16" cy="8" r="2.2" fill="#FFC21A" />
-      <path d="M22.5 18.5C20.6 18.5 20 16.5 20.3 14.5L21 11.6L22.5 13L24 11.6L24.7 14.5C25 16.5 24.4 18.5 22.5 18.5Z" fill="#F58C7A" stroke="#E05A4C" strokeWidth=".3" />
-      <path d="M2.5 24C8 22.4 13 23.4 16 26.2C19 23.4 24 22.4 29.5 24V28.6C24 27.2 19 28 16 30.5C13 28 8 27.2 2.5 28.6Z" fill="currentColor" />
-      <path d="M16 26.4V30.2" stroke="#FBF8EC" strokeWidth=".8" />
     </svg>
   );
 }

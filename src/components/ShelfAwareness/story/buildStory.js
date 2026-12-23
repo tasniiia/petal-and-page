@@ -59,7 +59,12 @@ export function buildStory({ library, metrics, insights: I = {}, slides = [], au
       plants: sp.hero.plants,
       headline: sp.headline,
       body: sp.body,
-      rows: sp.runList.rows.slice(0, 3).map((r) => ({ flower: r.flower, label: r.label, when: r.count > 1 ? `${r.count} books` : r.when })),
+      rows: sp.runList.rows.slice(0, 3).map((r) => ({
+        flower: r.flower,
+        // A run of several books by one title is a series: say so, so it is clear every one was finished in the stretch.
+        label: r.count > 1 && !/series$/i.test(r.label) ? `${r.label} Series` : r.label,
+        when: r.count > 1 ? `${r.count} books` : r.when,
+      })),
     };
   }
 
@@ -150,8 +155,12 @@ export function buildStory({ library, metrics, insights: I = {}, slides = [], au
     D.places = {
       countries: ac.hero.big,
       pins: ac.hero.pins,
-      rows: ac.places.rows,
-      more: ac.places.more,
+      rows: (() => {
+        const all = I.authorCountries?.rows || [];
+        const max = all[0]?.n || 1;
+        return all.length ? all.map((r) => ({ label: r.country, count: r.n, pct: Math.round((r.n / max) * 100) })) : ac.places.rows;
+      })(),
+      more: 0,
       headline: ac.headline,
       body: ac.body,
     };

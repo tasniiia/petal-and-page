@@ -38,7 +38,7 @@ function ViewToggle({ view, onChange }) {
           aria-pressed={view === v}
           onClick={() => onChange(v)}
           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-display font-semibold text-[14px] transition-colors ${
-            view === v ? 'bg-surface text-ink shadow-sm' : 'text-ink/60 hover:text-ink'
+            view === v ? 'bg-surface text-ink shadow-sm ring-1 ring-moss/60' : 'text-ink/60 hover:text-ink'
           }`}
         >
           <Icon className="w-4 h-4" aria-hidden="true" /> {l}

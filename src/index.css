@@ -208,7 +208,7 @@
   box-shadow: 0 0 0 1.5px rgb(var(--c-line)), 0 3px 0 rgb(var(--c-line));
 }
 .tg-btn:active { transform: translateY(2px); box-shadow: 0 0 0 1.5px rgb(var(--c-line)), 0 1px 0 rgb(var(--c-line)); }
-.tg-time { margin-top: 12px; display: flex; align-items: center; gap: 14px; background: rgba(255, 255, 255, 0.9); border-radius: 20px; padding: 12px 20px 10px 14px; box-shadow: 0 0 0 1px rgb(var(--c-line)); }
+.tg-time { margin-top: 12px; display: flex; align-items: center; gap: 14px; background: rgb(var(--c-card)); border-radius: 20px; padding: 12px 20px 10px 14px; box-shadow: 0 0 0 1px rgb(var(--c-line)); }
 .tg-play {
   flex: none; width: 48px; height: 48px; margin-bottom: 6px; border-radius: 50%; border: 0; background: var(--tg-pink); color: #fff;
   display: grid; place-items: center; box-shadow: 0 3px 0 var(--tg-pinkd);

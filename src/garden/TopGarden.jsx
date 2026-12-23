@@ -210,7 +210,7 @@ export default function TopGarden({ books, genreOf, choices, picked, focus, onPi
   const tagText = pickedItem ? (pickedItem.book.title.length > 26 ? `${pickedItem.book.title.slice(0, 25)}…` : pickedItem.book.title) : '';
 
   return (
-    <div className="theme-light tg-wrap">
+    <div className="tg-wrap">
       <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
         <div>
           <p className="font-display font-extrabold text-[18px] leading-tight text-ink" aria-live="polite">
@@ -220,7 +220,7 @@ export default function TopGarden({ books, genreOf, choices, picked, focus, onPi
         {right}
       </div>
 
-      <div className="tg-scene">
+      <div className="tg-scene theme-light">
         <svg
           viewBox={`0 0 ${W} ${H}`}
           className="tg-svg"
