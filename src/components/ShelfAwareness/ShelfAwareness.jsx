@@ -10,9 +10,10 @@ import { classifyAll, GENRE_BY_ID } from '../../lib/genres';
 import { SceneBand } from '../ui/TabHeader';
 import Packet from './Packet';
 import { getAllVocabEntries } from '../../lib/vocabularyDb';
-import { computeScrabbleWords, computeEraDecades, computeLinguisticEra } from '../../lib/vocabularyInsights';
+import { computeScrabbleWords } from '../../lib/vocabularyInsights';
 import StoryCut from './story/StoryCut';
 import { buildStory } from './story/buildStory';
+import { loadBirthYear, saveBirthYear } from './story/gardenStats';
 
 export default function ShelfAwareness({ library }) {
   const availableYears = useMemo(() => getAvailableYears(library), [library]);
@@ -89,7 +90,7 @@ export default function ShelfAwareness({ library }) {
     scope,
   ]);
 
-  // The word vault lives in IndexedDB, so its two cards (Scrabble and reading era) arrive a moment after the rest.
+  // The word vault lives in IndexedDB, so its Scrabble card arrives a moment after the rest.
   const [vocab, setVocab] = useState({});
   useEffect(() => {
     let cancelled = false;
@@ -97,9 +98,7 @@ export default function ShelfAwareness({ library }) {
       .then((entries) => {
         if (cancelled || !entries.length) return;
         const scrabble = computeScrabbleWords(entries, scope);
-        const era = computeEraDecades(entries, library, scope);
-        const eraRaw = computeLinguisticEra(entries, library, scope);
-        setVocab({ scrabble, era, eraRaw });
+        setVocab({ scrabble });
       })
       .catch((err) => {
         console.warn('[Petal & Page] Could not load vocabulary insights:', err.message || err);
@@ -109,12 +108,19 @@ export default function ShelfAwareness({ library }) {
     };
   }, [library, scope]);
 
+  // Asked once, on the "Older than you" card, and kept on this device.
+  const [birthYear, setBirthYear] = useState(loadBirthYear);
+  function changeBirthYear(y) {
+    if (y) saveBirthYear(y);
+    setBirthYear(y);
+  }
+
   // Everything the story cards draw, counted from your own export.
   const story = useMemo(
-    () => buildStory({ library: scopedLibrary, metrics, insights, slides: coreSlides, authors: wd.authors, vocab, scope }),
-    [scopedLibrary, metrics, insights, coreSlides, wd.authors, vocab, scope]
+    () => buildStory({ library: scopedLibrary, metrics, insights, slides: coreSlides, authors: wd.authors, vocab, scope, birthYear }),
+    [scopedLibrary, metrics, insights, coreSlides, wd.authors, vocab, scope, birthYear]
   );
-  const cardCount = ['binge', 'shelf', 'fastest', 'bookends', 'jump', 'fan', 'screen', 'hype', 'places', 'voices', 'scrabble', 'era', 'review', 'type'].filter((k) => story[k]).length;
+  const cardCount = ['binge', 'shelf', 'fastest', 'hangover', 'comeback', 'bookends', 'jump', 'fan', 'screen', 'hype', 'places', 'voices', 'scrabble', 'era', 'review', 'type'].filter((k) => story[k]).length;
 
   const [error, setError] = useState(null);
   const [playing, setPlaying] = useState(null); // null, or { end: boolean }
@@ -210,5 +216,5 @@ export default function ShelfAwareness({ library }) {
     );
   }
 
-  return <StoryCut data={story} startAtEnd={playing.end} onClose={() => setPlaying(null)} />;
+  return <StoryCut onBirthYear={changeBirthYear} data={story} startAtEnd={playing.end} onClose={() => setPlaying(null)} />;
 }

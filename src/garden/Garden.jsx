@@ -76,13 +76,6 @@ function PickedMark({ book, flower }) {
         className="rounded-md bg-tint ring-1 ring-line"
         style={{ width: 64, height: 96, objectFit: 'cover', display: 'block', boxShadow: '0 2px 6px rgba(37,56,47,.25)' }}
       />
-      {flower && (
-        <span className="absolute grid place-items-center rounded-full bg-surface ring-2 ring-line" style={{ left: -9, bottom: -9, width: 32, height: 32 }}>
-          <svg viewBox="-30 -30 60 60" width="26" height="26" aria-hidden="true">
-            <use href={`#hd-${flower}`} />
-          </svg>
-        </span>
-      )}
     </span>
   );
 }

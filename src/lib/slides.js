@@ -184,7 +184,7 @@ export function buildSlides({ metrics, insights = {}, library, year = 'all' }) {
       id: 'authorCountries',
       kind: 'places',
       flower: 'cosmos',
-      eyebrow: 'Passport stamps',
+      eyebrow: 'Where your authors are from',
       headline: `Your authors come from ${C.countries} countries`,
       hero: {
         type: 'map',

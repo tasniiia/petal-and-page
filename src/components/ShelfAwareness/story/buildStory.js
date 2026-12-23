@@ -2,6 +2,7 @@
 // Everything here is counted from the uploaded export. A card is simply left out when its data is missing.
 import { classifyAll, GENRE_BY_ID, loadFlowerChoices, authorKey } from '../../../lib/genres';
 import { coverKey } from '../../../lib/covers';
+import { bookHangover, comebackBook, olderThanYou, tuner, reviewPair } from './gardenStats';
 
 const DAY = 86400000;
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -15,7 +16,7 @@ function sample(list, n) {
   return out;
 }
 
-export function buildStory({ library, metrics, insights: I = {}, slides = [], authors, vocab = {}, scope = 'all' }) {
+export function buildStory({ library, metrics, insights: I = {}, slides = [], authors, vocab = {}, scope = 'all', birthYear = null }) {
   const read = library.read;
   const choices = loadFlowerChoices();
   const genreMap = classifyAll(read);
@@ -80,7 +81,12 @@ export function buildStory({ library, metrics, insights: I = {}, slides = [], au
 
   // ---- shelf time ----
   const sl = slide('shelfLag');
-  if (sl) D.shelf = { headline: sl.headline, rows: sl.rankedBars.slice(0, 5), body: sl.body };
+  if (sl) {
+    // The quickest few and always the slowest, since the headline names both.
+    const all = sl.rankedBars;
+    const rows = all.length > 5 ? [...all.slice(0, 4), all[all.length - 1]] : all;
+    D.shelf = { headline: sl.headline, rows, body: 'Each snail crawls for as many days as that genre usually waits on your shelf before you finish it.' };
+  }
 
   // ---- fastest finishes: days from adding a book to finishing it ----
   const quick = read
@@ -93,9 +99,15 @@ export function buildStory({ library, metrics, insights: I = {}, slides = [], au
     D.fastest = {
       headline: `${['', '', '', 'Three', 'Four', 'Five'][quick.length]} books you couldn\u2019t wait to read`,
       items: quick.map(({ b, days }) => ({ title: cleanTitle(b.title), author: b.author, days, flower: flowerOfBook(b), book: b, ck: coverKey(b) })),
-      body: `Ranked by how soon you finished each one after adding it to your shelf. ${cleanTitle(quick[0].b.title)} took ${quick[0].days} ${quick[0].days === 1 ? 'day' : 'days'}.`,
+      body: 'From added to finished, faster than most seeds sprout.',
     };
   }
+
+  // ---- book hangover, and the book that ended the longest gap ----
+  D.hangover = bookHangover(sorted, cleanTitle);
+  D.comeback = comebackBook(sorted, cleanTitle);
+  // The flower in each scene is the book's own genre flower.
+  [D.hangover, D.comeback].forEach((x) => x && (x.flower = flowerOfBook(x.book)));
 
   // ---- the devoted fan ----
   const df = metrics.devotedFan;
@@ -119,7 +131,7 @@ export function buildStory({ library, metrics, insights: I = {}, slides = [], au
         author: dfSlide.hero.name,
         runners: dfSlide.hero.runnersUp,
         flower: topG ? flowerOf(topG[0]) : 'sunflower',
-        books: list.map((b) => ({ pages: b.pages || median, rating: b.myRating || 0 })),
+        books: list.map((b) => ({ title: cleanTitle(b.title), pages: b.pages || median, rating: b.myRating || 0 })),
         headline: dfSlide.headline,
         five,
         body: df.isTie
@@ -152,7 +164,7 @@ export function buildStory({ library, metrics, insights: I = {}, slides = [], au
       shortest: sideB(pe.shortest),
       longest: sideB(pe.longest),
       headline: `One book was ${pe.ratio}\u00d7 longer`,
-      body: `${cleanTitle(pe.longest.title)} runs ${pe.longest.pages.toLocaleString()} pages. ${cleanTitle(pe.shortest.title)} is ${pe.shortest.pages.toLocaleString()}.`,
+      body: `First prize goes to ${cleanTitle(pe.longest.title)}.`,
     };
   }
 
@@ -175,14 +187,16 @@ export function buildStory({ library, metrics, insights: I = {}, slides = [], au
   // ---- hype and hidden gems ----
   const hg = slide('hypeGems');
   if (hg) {
+    const bloom = (side) => {
+      const b = read.find((x) => x.title === side.label || cleanTitle(x.title) === cleanTitle(side.label));
+      return { ...side, label: cleanTitle(side.label), flower: b ? flowerOfBook(b) : side.flower };
+    };
     D.hype = {
       headline: hg.headline,
-      left: hg.hero.left,
-      right: hg.hero.right,
+      left: bloom(hg.hero.left),
+      right: bloom(hg.hero.right),
       ratio: hg.hero.ratio,
-      segments: hg.donut.segments,
-      center: hg.donut.centerLabel,
-      body: hg.body,
+      body: `${I.hypeGems.gems}% of your books are hidden gems. Reader counts are from Open Library.`,
     };
   }
 
@@ -241,36 +255,17 @@ export function buildStory({ library, metrics, insights: I = {}, slides = [], au
     }
   }
 
-  // ---- vocabulary: scrabble and era ----
+  // ---- vocabulary: scrabble ----
   if (vocab.scrabble?.words?.length) D.scrabble = vocab.scrabble;
-  if (vocab.era && vocab.eraRaw) {
-    const r = vocab.eraRaw;
-    const eraName = r.era === 'Modern-Era' ? 'modern-lit' : r.era === '20th-Century' ? 'twentieth-century' : r.era.replace('-Century', ' century').toLowerCase();
-    const phrase = r.era === 'Modern-Era' ? 'in the 21st century' : r.era === '20th-Century' ? 'in the 20th century' : `in the ${r.era.replace('-', ' ').toLowerCase()}`;
-    D.era = {
-      decades: vocab.era.decades,
-      before: vocab.era.before,
-      since: vocab.era.since,
-      headline: `A ${eraName} reader`,
-      stat: `${r.pct}%`,
-      statLabel: `of ${r.totalWithYear} traceable words came from books published ${phrase}`,
-      body: `Every word in your vault is tied to the book you learned it from, so this isn\u2019t about the words\u2019 own age. ${r.dominantCount} of ${r.totalWithYear} traceable words came from books published ${phrase}.`,
-    };
-  }
+  // ---- the decades your books come from, and how old the shelf is next to you ----
+  D.era = tuner(read);
+  D.older = olderThanYou(read, birthYear, cleanTitle);
 
   // ---- review temper ----
   if (I.reviewTemper) {
-    const { lowWords, highWords, ratio, kind } = I.reviewTemper;
-    const long = Math.max(lowWords, highWords);
-    const short = Math.min(lowWords, highWords);
-    D.review = {
-      ratio,
-      high: highWords,
-      low: lowWords,
-      unit: kind === 'grumble' ? 'longer when a book lets you down' : 'longer when you love it',
-      headline: kind === 'grumble' ? `You write ${ratio}\u00d7 more when a book lets you down` : `You write ${ratio}\u00d7 more when a book wins you over`,
-      body: `An average ${kind === 'grumble' ? 'disappointed' : 'glowing'} review runs ${long} words. The other kind: ${short}. Each line stands for about seven words.`,
-    };
+    const { ratio, kind } = I.reviewTemper;
+    const pair = reviewPair(read, kind, cleanTitle);
+    if (pair) D.review = { ratio, kind, pair };
   }
 
   // ---- reader type: the day you finish most, plus loyalty ----

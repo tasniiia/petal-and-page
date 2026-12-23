@@ -3,6 +3,7 @@ import { toPng } from 'html-to-image';
 import { X, ChevronLeft, ChevronRight } from '../../ui/icons';
 import { loadCovers } from '../../../lib/covers';
 import { appLinks, canShareFiles, copyImage, downloadImage, shareImage } from '../../../lib/share';
+import { validBirthYear } from './gardenStats';
 import { buildDeck } from './render';
 import './storyCut.css';
 
@@ -70,6 +71,13 @@ async function cardToPng(source) {
   wrap.appendChild(clone);
   park.appendChild(wrap);
   document.body.appendChild(park);
+  // The image maker only packs fonts it finds on ordinary text, not on text inside drawings. Name the handwriting font once so it comes along.
+  if (wrap.innerHTML.includes('Caveat')) {
+    const hint = document.createElement('span');
+    hint.style.cssText = "font-family:'Caveat';position:absolute;left:0;top:0;opacity:0";
+    hint.textContent = '.';
+    wrap.appendChild(hint);
+  }
   inlineSvgStyles(wrap);
   try {
     // Fonts and drawings can trip the first attempt (Safari especially), so retry, then retry without embedding fonts.
@@ -109,7 +117,7 @@ function countUp(host) {
 }
 
 /** The tap-through "Year in Bloom" story. All of it is drawn from the data in `data`. */
-export default function StoryCut({ data, startAtEnd = false, onClose }) {
+export default function StoryCut({ data, startAtEnd = false, onClose, onBirthYear }) {
   // Covers for the books the cards show. They arrive a moment after the cards open; a book with none keeps its flower.
   const [covers, setCovers] = useState({});
   useEffect(() => {
@@ -117,8 +125,6 @@ export default function StoryCut({ data, startAtEnd = false, onClose }) {
     const books = [
       data.jump?.from.book,
       data.jump?.to.book,
-      data.bookends?.shortest.book,
-      data.bookends?.longest.book,
       ...(data.fastest?.items || []).map((i) => i.book),
     ];
     loadCovers(books).then((c) => live && setCovers(c));
@@ -159,6 +165,7 @@ export default function StoryCut({ data, startAtEnd = false, onClose }) {
 
   useEffect(() => {
     function onKey(e) {
+      if (e.target.closest?.('input')) return; // typing a year, not turning cards
       if (e.key === 'ArrowRight') goNext();
       if (e.key === 'ArrowLeft') goPrev();
       if (e.key === 'Escape') (sheetRef.current ? setSheet(null) : onClose());
@@ -209,7 +216,24 @@ export default function StoryCut({ data, startAtEnd = false, onClose }) {
     say((await copyImage(sheet.url)) ? 'Image copied. Paste it into a chat or post.' : 'Could not copy here. Try Save image.');
   }
 
+  // The one question the story asks. Enter works too, since it is a real form.
+  function onHostSubmit(e) {
+    const form = e.target.closest('[data-byr]');
+    if (!form) return;
+    e.preventDefault();
+    const y = Number(form.elements.year.value.trim());
+    if (!validBirthYear(y)) {
+      form.querySelector('.byr-e').textContent = `Enter a year from 1900 to ${new Date().getFullYear()}.`;
+      return;
+    }
+    onBirthYear?.(y);
+  }
+
   function onHostClick(e) {
+    if (e.target.closest('[data-byr-edit]')) {
+      onBirthYear?.(null);
+      return;
+    }
     const tab = e.target.closest('.tabs button');
     if (tab) {
       const s = deck.slides[cur];
@@ -250,7 +274,7 @@ export default function StoryCut({ data, startAtEnd = false, onClose }) {
         <button type="button" className="absolute left-0 top-0 h-full w-1/3" style={{ zIndex: 4 }} aria-label="Previous card" onClick={goPrev} />
         <button type="button" className="absolute right-0 top-0 h-full w-2/3" style={{ zIndex: 4 }} aria-label="Next card" onClick={goNext} />
         {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
-        <div ref={host} style={{ display: 'contents' }} onClick={onHostClick} dangerouslySetInnerHTML={{ __html: html }} />
+        <div ref={host} style={{ display: 'contents' }} onClick={onHostClick} onSubmit={onHostSubmit} dangerouslySetInnerHTML={{ __html: html }} />
       </div>
       </div>
 

@@ -665,3 +665,37 @@
 .sc .bks .bkt{font:700 12px 'Nunito Sans',sans-serif;fill:rgba(37,56,47,.8)}
 .sc .bks .bkx{font:800 20px 'Bricolage Grotesque',sans-serif;fill:#fff}
 .sc .hb.bkb{padding:14px 10px 8px}
+
+/* the author map */
+.sc .hb.mpb{padding:0;background:#BFDDEB}
+.sc .wmap{display:block}
+.sc .mpl{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;row-gap:0;align-content:start}
+.sc .mpl.scl{max-height:148px;overflow-y:auto}
+.sc .mpl div{display:flex;align-items:center;gap:9px;min-width:0;padding:8px 0;border-bottom:1px solid rgba(37,56,47,.14);font-size:14px}
+.sc .mpl i{flex:none;width:12px;height:12px;border-radius:3px}
+.sc .mpl span{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc .mpl b{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:16px}
+
+/* garden scenes: the drawing fills the band edge to edge */
+.sc .card .hb.gsc{padding:0!important}
+.sc .hb.gsc+.cb .stb b{font-size:60px;line-height:1}
+.sc .hb.gsc+.cb .stb+p{margin-top:-4px}
+.sc .mk{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.sc .mk li{display:flex;align-items:center;gap:9px;background:#EBC08B;border-bottom:3px solid #D9A871;border-radius:8px;padding:6px 12px 5px}
+.sc .mk b{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:15px;color:#25382F}
+.sc .mk i{font-style:normal;font-weight:800;font-size:13px;color:rgba(37,56,47,.72)}
+.sc .byr{position:relative;z-index:6;display:grid;gap:8px}
+.sc .byr label{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:18px;color:#25382F}
+.sc .byr div{display:flex;gap:10px}
+.sc .byr input{width:112px;height:46px;border:2px solid rgba(37,56,47,.35);border-radius:12px;background:#FFFDF4;padding:0 14px;font:800 20px 'Bricolage Grotesque',sans-serif;color:#25382F}
+.sc .byr input:focus-visible{outline:3px solid #D6477A;outline-offset:1px}
+.sc .byr button{height:46px;border:0;border-radius:12px;padding:0 20px;background:#25382F;color:#fff;font:800 15px 'Nunito Sans',sans-serif;cursor:pointer}
+.sc .byr-e{margin:0;font-size:13.5px!important;font-weight:700;color:#A32250!important}
+.sc .byr-e:empty{display:none}
+.sc .lnk{position:relative;z-index:6;border:0;background:none;padding:0 0 0 4px;font:700 13px 'Nunito Sans',sans-serif;color:rgba(37,56,47,.72);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sc-still .lnk{display:none}
+.sc .sill{border-radius:18px;overflow:hidden;margin:0}
+.sc .hb.gbd{background:#DDF0E4!important}
+.sc .hb.gbd .gb1{border-bottom:8px solid #C98F5E;margin-inline:-16px;padding-inline:16px;max-width:none!important}
+.sc .pers .sill{width:100%;margin:16px 0 0;flex:none}
+.sc .card .byr,.sc .card .lnk{pointer-events:auto}
