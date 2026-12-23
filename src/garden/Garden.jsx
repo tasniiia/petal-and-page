@@ -61,6 +61,26 @@ export default function Garden({ library, choices, onChoicesChange, onEditBook }
   const [focus, setFocus] = useState(null);
   const [editKey, setEditKey] = useState(null); // the book whose details are open for editing
   const [showAllGaps, setShowAllGaps] = useState(false);
+  // A reading goal per period ('all' or a year). Optional, and only kept on this device.
+  const [goals, setGoals] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('pp-goals') || '{}') || {};
+    } catch {
+      return {};
+    }
+  });
+  const setGoal = (v) =>
+    setGoals((cur) => {
+      const next = { ...cur };
+      if (v) next[year] = v;
+      else delete next[year];
+      try {
+        localStorage.setItem('pp-goals', JSON.stringify(next));
+      } catch {
+        /* storage can be blocked; the goal then lasts for this visit */
+      }
+      return next;
+    });
   // Bumped when a lookup finishes or you sort a seed, so genres are worked out again.
   const [tick, setTick] = useState(0);
   const [sorting, setSorting] = useState(null);
@@ -195,6 +215,8 @@ export default function Garden({ library, choices, onChoicesChange, onEditBook }
             label={label}
             scrub={year !== 'all'}
             right={toggle}
+            goal={goals[year] || null}
+            onGoal={setGoal}
           />
         ))}
       <p className="mt-2 text-[13px] text-ink/65 leading-snug">

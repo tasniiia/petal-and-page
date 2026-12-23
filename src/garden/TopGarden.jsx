@@ -62,22 +62,44 @@ function wobblyRect(x, y, w, h, r, amp, lam) {
   });
   return `M${pts.join(' L')}Z`;
 }
-const SAND = wobblyRect(10, 10, W - 20, H - 20, 40, 4, 44);
-const SOIL = wobblyRect(22, 22, W - 44, H - 44, 30, 2.4, 44);
+/**
+ * How big the bed is. It grows with the books you have, and with your goal if you set one, so a small
+ * shelf gets a small, comfortably planted garden instead of a big empty one. With no goal there is
+ * always some spare room (about a quarter more than you have), so there is space for what comes next.
+ */
+const FULL_CAP = 68; // the capacity that fills the whole lawn
+export function bedCapacity(n, goal) {
+  if (goal && goal > 0) return Math.max(goal, n, 6);
+  return Math.max(14, Math.ceil(n * 1.25) + 4);
+}
+export function bedRect(cap) {
+  const k = Math.sqrt(Math.max(0.3, Math.min(1, cap / FULL_CAP)));
+  const w = (W - 20) * k;
+  const h = (H - 20) * k;
+  return { x: (W - w) / 2, y: (H - h) / 2, w, h, k };
+}
+const bedPaths = (bed) => {
+  const r1 = Math.min(40, bed.w / 5);
+  const r2 = Math.min(30, bed.w / 6.5);
+  return {
+    sand: wobblyRect(bed.x, bed.y, bed.w, bed.h, r1, 4 * Math.max(0.6, bed.k), 44),
+    soil: wobblyRect(bed.x + 12, bed.y + 12, bed.w - 24, bed.h - 24, r2, 2.4 * Math.max(0.6, bed.k), 44),
+  };
+};
 
 /**
  * Packs the flowers into the bed. Big flowers claim their space first, and flowers of the
  * same kind keep their distance, so kinds end up mixed. Deterministic: same books, same garden.
  */
-export function layoutBed(items) {
+export function layoutBed(items, bed = bedRect(FULL_CAP), cap = items.length) {
   const r = rng(hashStr(items.map((i) => i.key).join('|')) ^ items.length);
-  const m = 10;
-  const ix = m + 9;
-  const iy = m + 9;
-  const iw = W - 2 * m - 18;
-  const ih = H - 2 * m - 18;
+  const ix = bed.x + 9;
+  const iy = bed.y + 9;
+  const iw = bed.w - 18;
+  const ih = bed.h - 18;
   const foot = (it) => (it.flower ? FOOTPRINT[it.flower] || 24 : 14);
-  const area = items.reduce((s, it) => s + Math.PI * foot(it) ** 2, 0) || 1;
+  // Size the flowers as if the bed were full to its capacity, so they keep the same size as new books arrive.
+  const area = (items.reduce((s, it) => s + Math.PI * foot(it) ** 2, 0) || 1) * Math.max(1, cap / Math.max(1, items.length));
   const scale = Math.max(0.3, Math.min(1.1, Math.sqrt((0.46 * iw * ih) / area)));
   const order = items.map((it, i) => ({ it, i })).sort((a, b) => foot(b.it) - foot(a.it));
   const gap = 66 * scale;
@@ -148,33 +170,19 @@ function Sprout() {
   );
 }
 
-const CAN = (
-  <g strokeLinecap="round" strokeLinejoin="round">
-    <path d="M6.5 12c-5 0-5 8 0 8" fill="none" stroke="#2F7FA8" strokeWidth="2.6" />
-    <path d="M9.5 9.5c0-6 8-6 8 0" fill="none" stroke="#2F7FA8" strokeWidth="2.6" />
-    <path d="M17.5 18L26 8.5" stroke="#4FA3CB" strokeWidth="3.4" fill="none" />
-    <path d="M23.6 4.6l5.4 4.6" stroke="#2F7FA8" strokeWidth="4.6" fill="none" />
-    <path d="M6.5 9.5h13.5l-1.6 11.2a2.2 2.2 0 0 1-2.2 1.9H10.3a2.2 2.2 0 0 1-2.2-1.9z" fill="#5BB8E0" stroke="#2F7FA8" strokeWidth="1.4" />
-    <path d="M10.5 12.5l.7 6.5" stroke="#fff" strokeWidth="1.6" opacity=".6" fill="none" />
-    <path d="M30.5 11.5l1.4 3M27.6 12.6l.9 3M32.4 8.2l2.2 1.6" stroke="#5BB8E0" strokeWidth="1.8" fill="none" />
-  </g>
-);
-export function WateringCan({ className = 'w-8 h-6' }) {
-  return (
-    <svg viewBox="0 1 36 26" className={className} aria-hidden="true">
-      {CAN}
-    </svg>
-  );
-}
-
-export default function TopGarden({ books, genreOf, choices, picked, focus, onPick, label, scrub = true, right = null }) {
+export default function TopGarden({ books, genreOf, choices, picked, focus, onPick, label, scrub = true, right = null, goal = null, onGoal = null }) {
   const monthOf = (b) => (b.dateRead ? b.dateRead.getMonth() + 1 : 12);
   const items = useMemo(
     () => books.map((b) => ({ key: `${b.title}|${b.author}`, book: b, flower: genreOf(b) ? choices[genreOf(b)] : null, genre: genreOf(b), rating: b.myRating, m: monthOf(b) })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [books, choices, genreOf],
   );
-  const plants = useMemo(() => layoutBed(items), [items]);
+  const cap = bedCapacity(items.length, goal);
+  const bed = useMemo(() => bedRect(cap), [cap]);
+  const paths = useMemo(() => bedPaths(bed), [bed]);
+  const plants = useMemo(() => layoutBed(items, bed, cap), [items, bed, cap]);
+  const [editGoal, setEditGoal] = useState(false);
+  const [draft, setDraft] = useState('');
   const [month, setMonth] = useState(12);
   const [playing, setPlaying] = useState(false);
   const timer = useRef(null);
@@ -220,6 +228,50 @@ export default function TopGarden({ books, genreOf, choices, picked, focus, onPi
         {right}
       </div>
 
+      {onGoal && (
+        <div className="tg-goal">
+          {editGoal ? (
+            <form
+              className="tg-goal-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const v = Math.round(Number(draft));
+                onGoal(v >= 1 && v <= 999 ? v : null);
+                setEditGoal(false);
+              }}
+            >
+              <label htmlFor="tg-goal-in">My goal is</label>
+              <input id="tg-goal-in" type="number" inputMode="numeric" min="1" max="999" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="books" autoFocus />
+              <button type="submit" className="tg-goal-save">Save</button>
+              {goal ? (
+                <button type="button" className="tg-goal-link" onClick={() => { onGoal(null); setEditGoal(false); }}>
+                  Remove
+                </button>
+              ) : null}
+              <button type="button" className="tg-goal-link" onClick={() => setEditGoal(false)}>
+                Cancel
+              </button>
+            </form>
+          ) : goal ? (
+            <div className="tg-goal-row">
+              <div className="tg-goal-bar" role="img" aria-label={`${visibleCount} of ${goal} books toward your goal`}>
+                <i style={{ width: `${Math.min(100, (visibleCount / goal) * 100)}%` }} />
+              </div>
+              <span className="tg-goal-txt">
+                <b>{visibleCount}</b> of {goal}
+              </span>
+              <button type="button" className="tg-goal-link" onClick={() => { setDraft(String(goal)); setEditGoal(true); }}>
+                Edit goal
+              </button>
+            </div>
+          ) : (
+            <button type="button" className="tg-goal-link" onClick={() => { setDraft(''); setEditGoal(true); }}>
+              Set a reading goal for this garden
+            </button>
+          )}
+        </div>
+      )}
+
       <div className="tg-scene theme-light">
         <svg
           viewBox={`0 0 ${W} ${H}`}
@@ -228,8 +280,8 @@ export default function TopGarden({ books, genreOf, choices, picked, focus, onPi
           role="group"
           aria-label={`${label}: ${visibleCount} books as flowers in a garden bed seen from above`}
         >
-          <path d={SAND} fill="#F4DFB8" />
-          <path d={SOIL} fill="#9C7853" />
+          <path d={paths.sand} fill="#F4DFB8" />
+          <path d={paths.soil} fill="#9C7853" />
           <g id="tg-leaves">
             {plants.map((p) => (
               <g key={`l-${p.key}-${p.idx}`} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`} className="tg-pl">
