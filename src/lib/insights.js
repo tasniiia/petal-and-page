@@ -146,11 +146,29 @@ function sprint(seq, genreOf, labelOf) {
   if (byAuthor && byAuthor.n / books.length >= 0.6) theme = { type: 'author', label: byAuthor.key, share: byAuthor.n / books.length };
   else if (byGenre && byGenre.n / books.length >= 0.6) theme = { type: 'genre', label: labelOf(byGenre.key), id: byGenre.key, share: byGenre.n / books.length };
   // Group the stretch by series so a Harry Potter run reads as one thing, not seven.
+  // A box set is one Goodreads entry that holds several books ("#1-7", "Books 1-7", "7-Book Set"),
+  // so each entry carries how many books it really is.
+  const volumesOf = (title) => {
+    const t = String(title || '');
+    let m = /#\s*(\d+)\s*[-\u2013\u2014]\s*#?\s*(\d+)/.exec(t) || /\bbooks?\s+(\d+)\s*(?:-|\u2013|to|through)\s*(\d+)/i.exec(t);
+    if (m) {
+      const v = Number(m[2]) - Number(m[1]) + 1;
+      if (v > 1 && v <= 60) return v;
+    }
+    m = /\b(\d{1,2})[\s-]*(?:book|volume|novel)s?\b/i.exec(t);
+    if (m && Number(m[1]) > 1) return Number(m[1]);
+    return 1;
+  };
   const groups = [];
   const bySeries = new Map();
+  let total = 0;
   books.forEach((b) => {
-    const m = /\(([^()]*?),?\s*#\s*\d+[^()]*\)/.exec(String(b.title || ''));
-    const name = m ? m[1].trim() : '';
+    const title = String(b.title || '');
+    const vols = volumesOf(title);
+    total += vols;
+    const m = /\(([^()]*?),?\s*#\s*\d+[^()]*\)/.exec(title);
+    let name = m ? m[1].trim() : '';
+    if (!name && vols > 1) name = title.replace(/\s*[(:,].*$/, '').replace(/\s*\b(box(ed)?\s*set|collection|complete.*)$/i, '').trim();
     if (name) {
       let g = bySeries.get(name);
       if (!g) {
@@ -158,16 +176,16 @@ function sprint(seq, genreOf, labelOf) {
         bySeries.set(name, g);
         groups.push(g);
       }
-      g.n++;
+      g.n += vols;
     } else {
-      groups.push({ label: String(b.title || '').replace(/\s*\(.*$/, '').trim(), series: false, n: 1, genre: genreOf(b), from: b.dateRead });
+      groups.push({ label: title.replace(/\s*\(.*$/, '').trim(), series: false, n: 1, genre: genreOf(b), from: b.dateRead });
     }
   });
   const seriesRun = groups.filter((g) => g.series && g.n >= 3).sort((a, b) => b.n - a.n)[0] || null;
   return {
     groups,
     seriesRun,
-    n: books.length,
+    n: total,
     days,
     pages,
     from: books[0].dateRead,

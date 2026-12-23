@@ -216,7 +216,8 @@ function voices(D) {
       bq += `<div class="pp-rise" style="${dl(i, 160)}"><div class="gbq" style="width:${w}px">${BQ(list, i + 5, {})}</div></div>`;
       tx += `<div class="pp-rise" style="${dl(i, 160)}"><b style="color:${g.color}">${g.pct}%</b><span>${esc(g.label)}</span><em>${g.n} ${g.n === 1 ? 'author' : 'authors'}</em></div>`;
     });
-    return `<div class="gb1">${bq}</div><div class="gb2">${tx}</div>`;
+    const cols = `style="grid-template-columns:repeat(${v.groups.length},minmax(0,1fr));${v.groups.length < 3 ? `max-width:${v.groups.length * 140}px;margin-inline:auto` : ''}"`;
+    return `<div class="gb1" ${cols}>${bq}</div><div class="gb2" ${cols}>${tx}</div>`;
   };
   return {
     f: 'lily',

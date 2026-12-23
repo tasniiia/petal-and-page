@@ -267,10 +267,14 @@ export function buildStory({ library, metrics, insights: I = {}, slides = [], au
     tiles.push({ big: `${S.days} days`, text: S.seriesRun ? `to read ${S.seriesRun.n} ${S.seriesRun.label} books` : `to read ${S.n} books` });
   }
   if (D.places) tiles.push({ big: String(D.places.countries), text: `${D.places.countries === 1 ? 'country' : 'countries'} your authors are from` });
-  if (D.type) tiles.push({ big: D.type.day, text: 'is the day you finish the most books' });
+  // The reader-type banner already says which day you finish most, and the key list already ranks genres, so neither repeats as a tile.
   if (D.fan) tiles.push({ big: String(D.fan.count), text: `books by ${D.fan.author}` });
   if (D.screen) tiles.push({ big: `${D.screen.pct}%`, text: 'of your books have been adapted' });
-  if (topGenres[0]) tiles.push({ big: String(topGenres[0].count), text: `${topGenres[0].label} books` });
+  // Distinct fallbacks, so the poster always has three tiles that say three different things.
+  const five = read.filter((b) => b.myRating === 5).length;
+  if (five > 0) tiles.push({ big: String(five), text: `${five === 1 ? 'book' : 'books'} rated 5 out of 5` });
+  const longest = read.reduce((m, b) => ((b.pages || 0) > (m?.pages || 0) ? b : m), null);
+  if (longest?.pages) tiles.push({ big: longest.pages.toLocaleString(), text: `pages in ${cleanTitle(longest.title)}, your longest` });
   const bgs = ['#FBD0DF', '#CDE6F5', '#FFD9B8'];
   D.summary = {
     label,
