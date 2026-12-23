@@ -599,3 +599,19 @@
 .sc .sm-bq{width:46%}
 .sc .sm-tiles div{padding:3.6cqw 3.2cqw 3.8cqw}
 .sc .sm-type{padding:3.4cqw 5cqw 3.6cqw}
+
+/* The time jump */
+.sc .jmp{display:block;overflow:visible}
+.sc .jmp .jgp{font:800 34px 'Bricolage Grotesque',sans-serif;fill:#D6477A}
+.sc .jmp .jgl{font:700 12px 'Nunito Sans',sans-serif;fill:rgba(37,56,47,.7)}
+.sc .jmp .jyr{font:800 19px 'Bricolage Grotesque',sans-serif;fill:#25382F}
+.sc .jmp .jtg{font:700 11px 'Nunito Sans',sans-serif;fill:rgba(37,56,47,.65)}
+.sc .jmp .jtk{font:600 10.5px 'Nunito Sans',sans-serif;fill:rgba(37,56,47,.5)}
+.sc .hb.jb{padding:10px 12px 8px}
+.sc .jl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sc .jl li{display:flex;align-items:center;gap:12px;background:rgba(255,253,244,.85);border-radius:16px;padding:10px 14px;min-height:54px}
+.sc .jl li>span{flex:none;width:62px;font-weight:800;font-size:11.5px;line-height:1.15;color:#D6477A}
+.sc .jl li div{flex:1;min-width:0}
+.sc .jl b{display:block;font-size:15px;line-height:1.15}
+.sc .jl em{font-style:normal;font-size:12.5px;color:rgba(37,56,47,.65)}
+.sc .jl i{flex:none;font-style:normal;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:22px;color:#2F7D4F}

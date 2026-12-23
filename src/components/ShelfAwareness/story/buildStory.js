@@ -119,6 +119,20 @@ export function buildStory({ library, metrics, insights: I = {}, slides = [], au
     }
   }
 
+  // ---- the time jump: biggest gap in publication year between two books read back to back ----
+  const tj = metrics.biggestTimeJump;
+  if (tj && tj.gap >= 10) {
+    const side = (b) => ({ title: cleanTitle(b.title), author: b.author, year: b.originalPublicationYear, flower: flowerOfBook(b) });
+    const gens = Math.round(tj.gap / 25);
+    D.jump = {
+      gap: tj.gap,
+      from: side(tj.from),
+      to: side(tj.to),
+      headline: `A ${tj.gap}-year leap between two reads`,
+      body: `You finished ${cleanTitle(tj.from.title)}, then went straight to ${cleanTitle(tj.to.title)}.${gens >= 2 ? ` That is about ${gens} generations of writers apart.` : ''}`,
+    };
+  }
+
   // ---- page to screen ----
   const ad = slide('adapted');
   if (ad) {

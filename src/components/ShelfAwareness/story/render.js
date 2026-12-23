@@ -324,6 +324,57 @@ function era(D) {
   };
 }
 
+function jump(D) {
+  const j = D.jump;
+  const W = 360;
+  const H = 214;
+  const L = 34;
+  const R = 326;
+  const AX = 168;
+  const a = j.from.year;
+  const b = j.to.year;
+  const lo = Math.min(a, b);
+  const hi = Math.max(a, b);
+  const pad = Math.max((hi - lo) * 0.16, 3);
+  const d0 = lo - pad;
+  const d1 = hi + pad;
+  const X = (y) => L + ((y - d0) / (d1 - d0)) * (R - L);
+  const span = d1 - d0;
+  const step = span >= 160 ? 50 : span >= 70 ? 25 : span >= 34 ? 10 : 5;
+  const xa = X(a);
+  const xb = X(b);
+  let ticks = '';
+  for (let y = Math.ceil(d0 / step) * step; y <= d1; y += step) {
+    const x = X(y);
+    ticks += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${AX}" y2="${AX + 6}" stroke="#244B34" stroke-width="2" stroke-linecap="round"/>`;
+    if (y <= new Date().getFullYear() && Math.abs(x - xa) > 30 && Math.abs(x - xb) > 30) ticks += `<text x="${x.toFixed(1)}" y="${AX + 21}" text-anchor="middle" class="jtk">${y}</text>`;
+  }
+  const plant = (x, it, tag) =>
+    `<path d="M${x.toFixed(1)},${AX} L${x.toFixed(1)},112" stroke="#5E9A74" stroke-width="4" stroke-linecap="round" fill="none"/>` +
+    `<path d="M${x.toFixed(1)},146 q-20,-4 -24,-22 q20,0 24,22z" fill="#7FBE91"/><path d="M${x.toFixed(1)},134 q20,-4 24,-20 q-20,-2 -24,20z" fill="#9BCFA6"/>` +
+    `<svg x="${(x - 29).toFixed(1)}" y="68" width="58" height="58" viewBox="-30 -30 60 60" aria-hidden="true"><use href="#hd-${it.flower}"/></svg>` +
+    `<text x="${x.toFixed(1)}" y="${AX + 40}" text-anchor="middle" class="jyr">${it.year}</text>` +
+    `<text x="${x.toFixed(1)}" y="${AX + 54}" text-anchor="middle" class="jtg">${tag}</text>`;
+  const mid = (xa + xb) / 2;
+  const dir = xb >= xa ? 1 : -1;
+  const x0 = xa + dir * 16;
+  const x1 = xb - dir * 16;
+  const arc = `M${x0.toFixed(1)},62 Q${mid.toFixed(1)},-34 ${x1.toFixed(1)},62`;
+  const ah = `M${(x1 - dir * 10).toFixed(1)},48 L${x1.toFixed(1)},62 L${(x1 - dir * 14).toFixed(1)},66`;
+  const svg = `<svg class="jmp" viewBox="0 0 ${W} 228" role="img" aria-label="${j.gap} years between ${esc(j.from.title)}, published ${a}, and ${esc(j.to.title)}, published ${b}" width="100%"><path d="${arc}" fill="none" stroke="#D6477A" stroke-width="4" stroke-linecap="round"/><path d="${ah}" fill="none" stroke="#D6477A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="${mid.toFixed(1)}" y="50" text-anchor="middle" class="jgp">${j.gap}</text><text x="${mid.toFixed(1)}" y="65" text-anchor="middle" class="jgl">years apart</text><line x1="${L - 14}" x2="${R + 14}" y1="${AX}" y2="${AX}" stroke="#244B34" stroke-width="3" stroke-linecap="round"/>${ticks}${plant(xa, j.from, 'read first')}${plant(xb, j.to, 'read next')}</svg>`;
+  return {
+    f: 'cherry',
+    t: 'The time jump',
+    hero: () => band(svg, 0, 'jb'),
+    h: j.headline,
+    body: () =>
+      `<ul class="jl">${[j.from, j.to]
+        .map((it, i) => `<li class="pp-rise" style="${dl(i, 140)}"><span>${i ? 'Read next' : 'Read first'}</span><div><b>${esc(it.title)}</b><em>${esc(it.author)}</em></div><i>${it.year}</i></li>`)
+        .join('')}</ul>`,
+    p: j.body,
+  };
+}
+
 function review(D) {
   const r = D.review;
   const note = (fl, rt, words, n, col, del) => {
@@ -408,6 +459,7 @@ export function buildDeck(D) {
   if (D.shelf) slides.push(shelf(D));
   if (D.fastest) slides.push(fastest(D));
   if (D.fan) slides.push(fan(D));
+  if (D.jump) slides.push(jump(D));
   if (D.screen) slides.push(screen(D));
   if (D.hype) slides.push(hype(D));
   if (D.places) slides.push(places(D));
