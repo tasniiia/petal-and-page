@@ -247,7 +247,7 @@ function readerType(D) {
     custom: () =>
       `<div class="cold pers"><h1>${esc(t.name)}</h1><p class="tg">${esc(t.tagline)}</p><div class="sill">${typeScene(t.id, t.name)}</div><ul class="tr3">${t.facts
         .map((f, i) => `<li class="pp-rise" style="animation-delay:${1500 + i * 160}ms"><b>${esc(f.big)}</b><span>${esc(f.text)}</span></li>`)
-        .join('')}</ul></div>`,
+        .join('')}</ul></div></div>`,
   };
 }
 
@@ -259,13 +259,19 @@ function outro(D) {
 // the summary poster
 // ---------------------------------------------------------------------------
 
+/** Where a friend who sees the picture can go. Off the web (or on a test address) it just says what this is. */
+function siteLine() {
+  const h = typeof location !== 'undefined' && /^https?:$/.test(location.protocol) ? location.host.replace(/^www\./, '') : '';
+  return h && !/^(localhost|127\.|\[)/.test(h) ? `Grow yours: ${h}` : 'Made from a Goodreads export';
+}
+
 export function recapHtml(D) {
   const s = D.summary;
-  return `<div class="rc rcn"><div class="sm-in"><div class="sm-top"><span>Year in Bloom</span><b>${esc(s.label)}</b></div><div class="sm-hero"><div class="sm-bq">${BQ(s.flowers, 4, { ov: 0.8, dx: 1, dy: 0.72, big: 1.12 })}</div><ul class="sm-key">${s.key.slice(0, 4)
+  return `<div class="rc rcn"><div class="sm-in"><div class="sm-top"><b>${esc(s.title)}</b><span>${esc(s.label)}</span></div><div class="sm-stats${s.stats.reduce((n, x) => n + String(x[0]).length, 0) > 13 ? ' sm-wide' : ''}">${s.stats.map((x) => `<div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('')}</div><div class="sm-hero"><div class="sm-bq">${BQ(s.flowers, 4, { ov: 0.8, dx: 1, dy: 0.72, big: 1.12 })}</div><div class="sm-list"><h4>${s.key.length > 1 ? 'Most-read genres' : 'Most-read genre'}</h4><ul class="sm-key">${s.key.slice(0, 4)
     .map((g) => `<li>${hd(g.flower, 26)}<div><b>${esc(g.label)}</b><span>${g.count} ${g.count === 1 ? 'book' : 'books'}</span></div></li>`)
-    .join('')}</ul></div><div class="sm-type" style="--tb:${s.type.bg}">${typeCrop(s.type.id)}<div class="tx"><span>Your reader type</span><b>${esc(s.type.name)}</b><p>${esc(s.type.tagline)}</p></div></div><div class="sm-stats">${s.stats.map((x) => `<div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('')}</div><div class="sm-tiles">${s.tiles
-    .map((t) => `<div style="background:${t.bg}"><b>${esc(t.big)}</b><em>${esc(t.text)}</em></div>`)
-    .join('')}</div><div class="sm-foot"><span>Petal &amp; Page</span><i>Made from a Goodreads export</i></div></div></div>`;
+    .join('')}</ul></div></div><div class="sm-type" style="--tb:${s.type.bg}">${typeCrop(s.type.id)}<div class="tx"><span>Your reader type</span><b>${esc(s.type.name)}</b><p>${esc(s.type.tagline)}</p></div></div><div class="sm-tiles">${s.tiles
+    .map((t) => `<div><b>${esc(t.big)}</b><em>${esc(t.text)}</em></div>`)
+    .join('')}</div><div class="sm-foot"><span>Petal &amp; Page</span><i>${esc(siteLine())}</i></div></div></div>`;
 }
 
 // ---------------------------------------------------------------------------

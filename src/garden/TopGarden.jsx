@@ -170,6 +170,34 @@ function Sprout() {
   );
 }
 
+let pen = null;
+const textWidth = (t) => {
+  try {
+    pen = pen || document.createElement('canvas').getContext('2d');
+    pen.font = `800 15px ${getComputedStyle(document.body).fontFamily}`;
+    return pen.measureText(t).width;
+  } catch {
+    return t.length * 8.8;
+  }
+};
+/** Lays out a title over evenly filled lines, never shortened. */
+function titleTag(title, max = 290) {
+  const words = String(title).trim().split(/\s+/);
+  const lay = (w) => words.reduce((ls, x) => {
+    const next = ls.length ? `${ls[ls.length - 1]} ${x}` : x;
+    if (ls.length && textWidth(next) <= w) ls[ls.length - 1] = next;
+    else ls.push(x);
+    return ls;
+  }, []);
+  let lines = lay(max);
+  for (let w = max; w > 60; w -= 8) {
+    const t = lay(w);
+    if (t.length > lines.length || t.some((l) => textWidth(l) > max)) break;
+    lines = t;
+  }
+  return { lines, w: Math.max(...lines.map(textWidth)) + 32, h: lines.length * 19 + 15 };
+}
+
 export default function TopGarden({ books, genreOf, choices, picked, focus, onPick, label, scrub = true, right = null, goal = null, onGoal = null }) {
   const monthOf = (b) => (b.dateRead ? b.dateRead.getMonth() + 1 : 12);
   const items = useMemo(
@@ -214,8 +242,10 @@ export default function TopGarden({ books, genreOf, choices, picked, focus, onPi
     if (month >= 12) setMonth(1);
     setPlaying(true);
   };
-  const tagW = pickedItem ? Math.min(26, pickedItem.book.title.length) * 6.6 + 24 : 0;
-  const tagText = pickedItem ? (pickedItem.book.title.length > 26 ? `${pickedItem.book.title.slice(0, 25)}…` : pickedItem.book.title) : '';
+  // The whole title, on as many lines as it needs.
+  const tag = pickedItem ? titleTag(pickedItem.book.title) : null;
+  const clear = pickedItem ? Math.max(36, pickedItem.R * 1.6 + 6) : 0; // room for the enlarged flower
+  const tagY = pickedItem ? (pickedItem.y - clear - tag.h < 6 ? pickedItem.y + clear : pickedItem.y - clear - tag.h) : 0;
 
   return (
     <div className="tg-wrap">
@@ -300,9 +330,8 @@ export default function TopGarden({ books, genreOf, choices, picked, focus, onPi
             ))}
           </g>
           <g id="tg-plants">
-            {[...plants]
-              .sort((a, b) => (a === pickedItem) - (b === pickedItem))
-              .map((p) => {
+            {/* Always in the same order: moving a flower in the page would make it, and others, grow all over again. */}
+            {plants.map((p) => {
                 const sel = focus && p.genre === focus;
                 const dim = focus && p.genre !== focus;
                 const isPick = pickedItem === p;
@@ -343,13 +372,26 @@ export default function TopGarden({ books, genreOf, choices, picked, focus, onPi
                 );
               })}
           </g>
+          {pickedItem?.flower && (
+            // the picked flower once more, so it sits in front of its neighbours
+            <g transform={`translate(${pickedItem.x.toFixed(1)} ${pickedItem.y.toFixed(1)})`} pointerEvents="none" aria-hidden="true">
+              <g key={pickedItem.key} className="tg-lift">
+                <g transform={`rotate(${pickedItem.rot.toFixed(0)}) scale(${(pickedItem.sz * (HEAD_SCALE[pickedItem.flower] || 1)).toFixed(2)})`}>
+                  <use href={`#hd-${pickedItem.flower}`} />
+                </g>
+              </g>
+            </g>
+          )}
           {pickedItem && (
             <g
-              transform={`translate(${Math.max(8, Math.min(W - 8 - tagW, pickedItem.x - tagW / 2)).toFixed(1)} ${(pickedItem.y - 58 < 8 ? pickedItem.y + 38 : pickedItem.y - 58).toFixed(1)})`}
+              data-tag="1"
+              transform={`translate(${Math.max(8, Math.min(W - 8 - tag.w, pickedItem.x - tag.w / 2)).toFixed(1)} ${tagY.toFixed(1)})`}
               pointerEvents="none"
             >
-              <rect rx="8" width={tagW} height="22" fill="#fff" stroke="rgba(37,56,47,.18)" />
-              <text x={tagW / 2} y="15" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#25382F">{tagText}</text>
+              <rect rx="11" width={tag.w} height={tag.h} fill="#fff" stroke="rgba(37,56,47,.18)" />
+              {tag.lines.map((l, i) => (
+                <text key={l + i} x={tag.w / 2} y={21.5 + i * 19} textAnchor="middle" fontSize="15" fontWeight="800" fill="#25382F">{l}</text>
+              ))}
             </g>
           )}
         </svg>

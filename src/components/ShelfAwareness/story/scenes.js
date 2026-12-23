@@ -493,21 +493,24 @@ export function worldScene(rows) {
 
   const land = Object.values(COUNTRIES).filter((c) => c[2] > 60 && c[0] < r).map((c) => c[3]).join('');
   let g = `<path d="${land}" fill="#8CC68F" stroke="#8CC68F" stroke-width="${f1(0.9 * u)}" stroke-linejoin="round"/>`;
-  let pins = '';
   lit.forEach((c, i) => {
     const [x, y, area, d] = COUNTRIES[c.name];
     const fill = plotShade(c.n, max);
     const at = 350 + Math.min(i, 9) * 170;
-    if (d) g += mo('fade', at, 450, `<path d="${d}" fill="${fill}" stroke="#FFF6E4" stroke-width="${f1(0.6 * u)}" stroke-linejoin="round"/>`);
-    // too small to see at this size, so a pin marks the spot
-    if (area / (u * u) < 26) {
-      const [px, py] = [X(x), Y(y)];
-      pins += mo('fade', at, 160, mo('drop', at, 450, P(`M${f1(px)},${f1(py)} C${f1(px - 2)},${f1(py - 4)} ${f1(px - 5)},${f1(py - 6)} ${f1(px - 5)},${f1(py - 9.5)} a5,5 0 0 1 10,0 C${f1(px + 5)},${f1(py - 6)} ${f1(px + 2)},${f1(py - 4)} ${f1(px)},${f1(py)}z`, fill, 'stroke="#FFF6E4" stroke-width="1.2" stroke-linejoin="round"'), '--y:-26px;'));
-    }
+    // On a small country a cream outline would hide most of the colour, so there it goes round the outside instead,
+    // under a slightly plumper shape. Islands too small to have a shape at all get a little patch of colour.
+    const px = area / (u * u);
+    const line = (c2, w) => `fill="${c2}" stroke="${c2}" stroke-width="${f1(w * u)}" stroke-linejoin="round"`;
+    const patch = `x="${f1(x - 2 * u)}" y="${f1(y - 2 * u)}" width="${f1(4 * u)}" height="${f1(4 * u)}" rx="${f1(1.4 * u)}"`;
+    let shape;
+    if (!d || px < 3) shape = `<rect ${patch} ${line('#FFF6E4', 1.2)}/><rect ${patch} fill="${fill}"/>`;
+    else if (px < 90) shape = `<path d="${d}" ${line('#FFF6E4', 1.9)}/><path d="${d}" ${line(fill, 0.8)}/>`;
+    else shape = `<path d="${d}" fill="${fill}" stroke="#FFF6E4" stroke-width="${f1(0.6 * u)}" stroke-linejoin="round"/>`;
+    g += mo('fade', at, 450, shape);
   });
   // One small boat, sailing up the open Atlantic to rest between North America and Africa, clear of land the whole way.
   const boat = mo('slide', 0, 5600, `<g transform="translate(${f1(X(BOAT[0]))},${f1(Y(BOAT[1]))}) scale(.34)">${L('M-34,17 q8,-6 16,0 q8,6 16,0 q8,-6 16,0 q8,6 16,0', '#E4F6F8', 2.8)}${mo('rock', 0, 1400, `${P('M-25,2 H27 C24,13 17,18 8,18 H-10 C-18,18 -23,12 -25,2z', '#A9562F')}${P('M-25,2 H27 L26,7 H-24z', CR)}${L('M1,2 V-42', '#6B4A33', 3)}${P('M4,-38 C17,-29 23,-15 22,-3 H4z', CR)}${P('M4,-27 C8,-27 13,-27 16,-26 C19,-21 21,-16 21.6,-12 H4z', '#EF6A97')}${P('M-2,-34 C-7,-20 -13,-9 -21,-3 H-2z', '#F7C65B')}${P('M1,-42 l11,3.5 l-11,3.5z', PK)}`, `--n:4;${from(0, 16)}`)}</g>`, `${move(62, H - Y(BOAT[1]) + 26)}--e:cubic-bezier(.3,.5,.4,1);`);
-  const s = R(0, 0, 400, H, 0, '#6FB9C9') + `<g transform="translate(${PAD},${PAD}) scale(${(1 / u).toFixed(5)}) translate(${-l},${-t})">${g}</g>` + boat + pins;
+  const s = R(0, 0, 400, H, 0, '#6FB9C9') + `<g transform="translate(${PAD},${PAD}) scale(${(1 / u).toFixed(5)}) translate(${-l},${-t})">${g}</g>` + boat;
   return frame(s, `A map of the world with your authors' countries in pink. ${rows.map((x) => `${x.label}: ${x.count}`).join(', ')}`, H);
 }
 

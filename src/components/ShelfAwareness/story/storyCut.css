@@ -4,7 +4,7 @@
 .sc ul,.sc ol{list-style:none;margin:0;padding:0}
 .sc h1,.sc h2,.sc h3,.sc p{margin:0}
 .sc-still *,.sc-still *::before,.sc-still *::after{animation:none!important;transition:none!important}
-.sc{--ink:#25382F;--mute:#68806F;--line:#E2EBDC;--leaf:#4FA35F;--leafd:#2F7D4F;--pink:#EF6A97;--pinkd:#D6477A;--sun:#FFE27A;--paper:#fff;--bg:#F3F9EC;--lawn1:#D4ECB4;--lawn2:#CBE7A8;color-scheme:light}
+.sc{--ink:#25382F;--mute:#68806F;--line:#E2EBDC;--leaf:#4FA35F;--leafd:#2F7D4F;--pink:#EF6A97;--pinkd:#D6477A;--sun:#F9B4CB;--paper:#fff;--bg:#F3F9EC;--lawn1:#D4ECB4;--lawn2:#CBE7A8;color-scheme:light}
 .sc *{box-sizing:border-box}
 .sc [hidden]{display:none!important}
 .sc button,.sc select,.sc input{font:inherit;color:inherit}
@@ -265,14 +265,14 @@
 .sc .cold .cs div{background:rgba(255,255,255,.1);border-radius:14px;padding:9px 4px}
 .sc .cold .cs b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:25px;line-height:1;color:#fff}
 .sc .cold .cs span{font-weight:700;font-size:12px;color:rgba(255,255,255,.75)}
-.sc .cold .go{margin:12px 0 2px;font-weight:800;font-size:14px;color:#FFE27A;animation:sc-efade 1s 1.2s both}
+.sc .cold .go{margin:12px 0 2px;font-weight:800;font-size:14px;color:#F9B4CB;animation:sc-efade 1s 1.2s both}
 .sc .cold.pers h1{font-size:44px;margin-top:6px}
 .sc .cold.pers .pf{margin-top:12px;animation:sc-epop .9s cubic-bezier(.3,1.4,.5,1) both}
 .sc .cold.pers .pf svg{display:block}
 .sc .cold .tg{font-size:16px;line-height:1.35;color:rgba(255,255,255,.85);margin:10px 8px 0}
 .sc .tr3{list-style:none;margin:auto 0 0;padding:0;display:grid;gap:8px;width:100%;text-align:left}
 .sc .tr3 li{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.1);border-radius:14px;padding:9px 14px}
-.sc .tr3 b{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:30px;line-height:1;color:#FFE27A;min-width:42px}
+.sc .tr3 b{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:30px;line-height:1;color:#F9B4CB;min-width:42px}
 .sc .tr3 span{font-weight:700;font-size:14px;line-height:1.2;color:#fff}
 .sc .f5{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .sc .f5 li{display:flex;align-items:center;gap:12px;background:rgba(255,253,244,.85);border-radius:16px;padding:8px 10px 8px 14px;min-height:60px}
@@ -822,3 +822,32 @@
 .sc .m-land{animation-name:m-land;animation-timing-function:cubic-bezier(.25,.6,.35,1)}
 @keyframes m-land{0%{transform:translate(var(--x),var(--y))}78%{transform:translate(0,2px)}90%{transform:translateY(-4px)}100%{transform:none}}
 .sc .cold.pers .tg{text-wrap:balance}
+/* ---- summary poster: one title, one three-column grid, one bright panel ---- */
+.sc .rc.rcn .sm-in{padding:6.4cqw 6cqw 5.4cqw;gap:0;justify-content:space-between}
+.sc .sm-top{align-items:center}
+.sc .rc.rcn .sm-top b{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:8.6cqw;line-height:1;letter-spacing:-.02em;color:#fff}
+.sc .rc.rcn .sm-top span{font-weight:800;font-size:3.5cqw;line-height:1;color:#25382F;background:#F9B4CB;border-radius:99px;padding:1.7cqw 3.2cqw 1.8cqw;white-space:nowrap}
+.sc .rc.rcn .sm-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:3cqw;padding:0;margin:1.6cqw 0 0;text-align:left}
+.sc .sm-stats div{border:0;padding:0}
+.sc .sm-stats b{font-size:7cqw;letter-spacing:-.02em}
+.sc .sm-stats.sm-wide b{font-size:5.4cqw}
+.sc .rc.rcn .sm-stats span{display:block;margin-top:.7cqw;font-size:3.2cqw;white-space:nowrap;color:rgba(255,255,255,.72)}
+.sc .rc.rcn .sm-hero{margin:0;gap:5cqw}
+.sc .rc.rcn .sm-bq{width:50%;margin:-3.4cqw -4cqw -1cqw -5cqw}
+.sc .sm-key{gap:2.7cqw}
+.sc .rc.rcn .sm-type{border-radius:4cqw}
+.sc .rc.rcn .sm-tiles{gap:3cqw}
+.sc .rc.rcn .sm-tiles div{background:rgba(255,255,255,.1);border-radius:3.4cqw;padding:2.9cqw 2.6cqw 3cqw 3cqw}
+.sc .rc.rcn .sm-tiles b{color:#F9B4CB;font-size:5.8cqw;line-height:1.05}
+.sc .rc.rcn .sm-tiles em{color:#fff;font-size:3.1cqw;line-height:1.26;margin-top:1.4cqw;text-wrap:balance}
+.sc .rc.rcn .sm-foot{padding-top:0;font-size:3.1cqw}
+.sc .rc.rcn .sm-foot span{font-weight:800}
+.sc .rc.rcn .sm-list{flex:1;min-width:0}
+.sc .rc.rcn .sm-list h4{margin:0 0 2.4cqw;font-family:'Nunito Sans',sans-serif;font-weight:800;font-size:3.2cqw;line-height:1;color:rgba(255,255,255,.72)}
+.sc .rc.rcn .sm-key{gap:2.2cqw}
+.sc .rc.rcn .sm-foot i{font-weight:700;color:rgba(255,255,255,.85)}
+/* on short screens the close button sits level with the progress bar, so the bar stops before it */
+@media (max-height:700px){.sc .card.out .prog{margin-right:26px}}
+/* close: light on the dark backdrop; on short screens it sits over the card, so it takes the card's own ink */
+.sc>button[aria-label="Close"]{color:rgba(255,255,255,.9)!important}
+@media (max-height:700px) and (max-width:640px){.sc>button[aria-label="Close"]{color:#25382F!important}.sc:has(.card.dk)>button[aria-label="Close"]{color:#fff!important}}

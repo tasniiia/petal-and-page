@@ -202,6 +202,8 @@
 #tg-plants .tg-pop.sel { filter: drop-shadow(0 0 1.2px #fff) drop-shadow(0 0 1.2px #fff) drop-shadow(0 3px 4px rgba(40, 50, 20, 0.4)); }
 .tg-pop.pick { transform: scale(1.32); }
 #tg-plants .tg-pop.pick { transform: scale(1.6); }
+.tg-lift { transform-origin: 0 0; transform: scale(1.6); animation: tg-lift 0.42s cubic-bezier(0.3, 1.5, 0.5, 1); }
+@keyframes tg-lift { from { transform: scale(1); } to { transform: scale(1.6); } }
 .tg-btn {
   display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 14px; padding: 9px 14px;
   font-weight: 800; font-size: 15px; background: #fff; color: rgb(var(--c-ink));
@@ -223,7 +225,7 @@
 .tg-range:focus-visible { outline: 3px solid var(--tg-pink); outline-offset: 2px; border-radius: 8px; }
 .tg-ticks { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: rgb(var(--c-moss) / 0.75); padding: 0 12px; margin-top: -4px; }
 .tg-ticks span { width: 0; display: flex; justify-content: center; }
-@media (prefers-reduced-motion: reduce) { .tg-bloom { animation: none; } .tg-mo, .tg-pop { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .tg-bloom, .tg-lift { animation: none; } .tg-mo, .tg-pop { transition: none; } }
 
 .tg-pl:focus { outline: none; }
 .tg-pl:focus-visible > .tg-mo { filter: drop-shadow(0 0 3px #ef6a97); }

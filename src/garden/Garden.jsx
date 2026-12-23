@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { isBookCached, prefetchLibraryMetadata } from '../lib/bookMetadata';
 import { Sprout, Flower2 } from '../components/ui/icons';
 import { classifyAll, sortBook, manualGenre, clearManualGenre, GENRES, GENRE_BY_ID } from '../lib/genres';
@@ -172,6 +172,14 @@ export default function Garden({ library, choices, onChoicesChange, onEditBook }
   const gaps = useMemo(() => library.read.filter((b) => missingDetails(b).length), [library.read]);
   const undated = gaps.filter((b) => !b.dateRead).length;
   const selectedGenre = selected ? genreOf(selected) : null;
+  // Bring the book's details into view if any part is off screen, so a pick never looks like nothing happened.
+  const cardRef = useRef(null);
+  const pickedKey = selected ? bookEditKey(selected) : null;
+  useEffect(() => {
+    if (!pickedKey || !cardRef.current) return;
+    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    cardRef.current.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+  }, [pickedKey]);
   const toggle = <ViewToggle view={view} onChange={(v) => { setView(v); setPicked(null); }} />;
   const onPick = (b) => setPicked((p) => (p === b ? null : b));
 
@@ -258,6 +266,88 @@ export default function Garden({ library, choices, onChoicesChange, onEditBook }
             ? 'Every flower is a book you have finished, with the kinds mixed together. Bigger blooms are higher ratings, out of 5. Tap a flower to see its book.'
             : 'Every flower is a book you finished, with the kinds mixed together. Bigger blooms are higher ratings, out of 5. Slide the watering can to watch the year grow, and tap a flower to see its book.'}
       </p>
+
+      {selected && (
+        <div ref={cardRef} className="mt-4 rounded-xl border border-line bg-surface p-4 flex gap-4 items-start" style={{ scrollMarginTop: 132, scrollMarginBottom: 16 }} role="region" aria-label="The book you picked">
+          <PickedMark book={selected} flower={selectedGenre ? choices[selectedGenre] : null} />
+          <div className="min-w-0 flex-1">
+            <div className="flex items-start justify-between gap-3">
+              <p className="font-display font-bold text-[17px] leading-snug break-words min-w-0" aria-live="polite">{selected.title}</p>
+              <button onClick={() => setPicked(null)} className="text-[13px] font-display font-semibold text-moss underline underline-offset-4 shrink-0 mt-0.5">
+                Close
+              </button>
+            </div>
+            <p className="text-[15px] text-ink/75 break-words">{selected.author}</p>
+            <p className="text-[13px] text-ink/65 mt-1.5 leading-snug">
+              {selectedGenre ? (
+                <>
+                  {GENRE_BY_ID[selectedGenre].label} · grows as {/^[aeiou]/.test(speciesName(choices[selectedGenre])) ? 'an' : 'a'} {speciesName(choices[selectedGenre])}
+                </>
+              ) : (
+                'Still a seed. Choose its genre below and it blooms.'
+              )}
+              <br />
+              {selected.dateRead ? `Finished ${fmtDate(selected.dateRead)}` : 'No finish date'}
+              {selected.pages ? <> · <span className="whitespace-nowrap">{selected.pages} pages</span></> : null}
+              {selected.myRating ? <><br />You rated it {selected.myRating} out of 5</> : null}
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <label className="flex items-center gap-2 text-[13px] font-display font-semibold">
+                Genre
+                <select
+                  value={selectedGenre || ''}
+                  onChange={(e) => {
+                    if (!e.target.value) return;
+                    sortBook(selected, e.target.value, { authorToo: false });
+                    setTick((n) => n + 1);
+                  }}
+                  className="rounded-lg border border-line bg-paper px-2 py-1 text-[14px] font-normal max-w-[11rem]"
+                >
+                  {!selectedGenre && <option value="">Choose a genre</option>}
+                  {GENRES.map((g) => (
+                    <option key={g.id} value={g.id}>{g.label}</option>
+                  ))}
+                </select>
+              </label>
+              {onEditBook && (
+                <button
+                  onClick={() => setEditKey(editKey === bookEditKey(selected) ? null : bookEditKey(selected))}
+                  aria-expanded={editKey === bookEditKey(selected)}
+                  className="text-[13px] font-display font-semibold text-moss underline underline-offset-4"
+                >
+                  Edit details
+                </button>
+              )}
+              {manualGenre(selected) && (
+                <button
+                  onClick={() => {
+                    clearManualGenre(selected);
+                    setTick((n) => n + 1);
+                  }}
+                  className="text-[13px] font-display font-semibold text-moss underline underline-offset-4"
+                >
+                  Back to automatic
+                </button>
+              )}
+            </div>
+            {onEditBook && editKey === bookEditKey(selected) && (
+              <BookEditor
+                key={editKey}
+                book={selected}
+                onCancel={() => setEditKey(null)}
+                onSave={(patch) => {
+                  onEditBook(selected, patch);
+                  setEditKey(null);
+                }}
+                onReset={() => {
+                  onEditBook(selected, null);
+                  setEditKey(null);
+                }}
+              />
+            )}
+          </div>
+        </div>
+      )}
 
       <section className="mt-5 min-w-0" aria-labelledby="key-h">
         <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 mb-3">
@@ -368,83 +458,6 @@ export default function Garden({ library, choices, onChoicesChange, onEditBook }
           </div>
         )}
       </section>
-
-      {selected && (
-        <div className="mt-4 rounded-xl border border-line bg-surface p-4 flex gap-4 items-start" role="status">
-          <PickedMark book={selected} flower={selectedGenre ? choices[selectedGenre] : null} />
-          <div className="min-w-0">
-            <p className="font-display font-bold text-[17px] leading-snug break-words">{selected.title}</p>
-            <p className="text-[15px] text-ink/75 break-words">{selected.author}</p>
-            <p className="text-[13px] text-ink/65 mt-1.5 leading-snug">
-              {selectedGenre ? (
-                <>
-                  {GENRE_BY_ID[selectedGenre].label} · grows as a {speciesName(choices[selectedGenre])}
-                </>
-              ) : (
-                'Still a seed. Choose its genre below and it blooms.'
-              )}
-              <br />
-              {selected.dateRead ? `Finished ${fmtDate(selected.dateRead)}` : 'No finish date'}
-              {selected.pages ? ` · ${selected.pages} pages` : ''}
-              {selected.myRating ? ` · ${selected.myRating} of 5` : ''}
-            </p>
-            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-              <label className="flex items-center gap-2 text-[13px] font-display font-semibold">
-                Genre
-                <select
-                  value={selectedGenre || ''}
-                  onChange={(e) => {
-                    if (!e.target.value) return;
-                    sortBook(selected, e.target.value, { authorToo: false });
-                    setTick((n) => n + 1);
-                  }}
-                  className="rounded-lg border border-line bg-paper px-2 py-1 text-[14px] font-normal max-w-[11rem]"
-                >
-                  {!selectedGenre && <option value="">Choose a genre</option>}
-                  {GENRES.map((g) => (
-                    <option key={g.id} value={g.id}>{g.label}</option>
-                  ))}
-                </select>
-              </label>
-              {onEditBook && (
-                <button
-                  onClick={() => setEditKey(editKey === bookEditKey(selected) ? null : bookEditKey(selected))}
-                  aria-expanded={editKey === bookEditKey(selected)}
-                  className="text-[13px] font-display font-semibold text-moss underline underline-offset-4"
-                >
-                  Edit details
-                </button>
-              )}
-              {manualGenre(selected) && (
-                <button
-                  onClick={() => {
-                    clearManualGenre(selected);
-                    setTick((n) => n + 1);
-                  }}
-                  className="text-[13px] font-display font-semibold text-moss underline underline-offset-4"
-                >
-                  Back to automatic
-                </button>
-              )}
-            </div>
-            {onEditBook && editKey === bookEditKey(selected) && (
-              <BookEditor
-                key={editKey}
-                book={selected}
-                onCancel={() => setEditKey(null)}
-                onSave={(patch) => {
-                  onEditBook(selected, patch);
-                  setEditKey(null);
-                }}
-                onReset={() => {
-                  onEditBook(selected, null);
-                  setEditKey(null);
-                }}
-              />
-            )}
-          </div>
-        </div>
-      )}
 
       {onEditBook && gaps.length > 0 && (
         <section className="mt-8" aria-labelledby="gaps-h">
