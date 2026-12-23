@@ -72,6 +72,7 @@ function PickedMark({ book, flower }) {
         src={src}
         alt=""
         onError={() => setBad(true)}
+        onLoad={(e) => e.currentTarget.naturalWidth < 40 && setBad(true)}
         className="rounded-md bg-tint ring-1 ring-line"
         style={{ width: 64, height: 96, objectFit: 'cover', display: 'block', boxShadow: '0 2px 6px rgba(37,56,47,.25)' }}
       />
