@@ -88,6 +88,8 @@ const butterfly = (x, y, s, r, c, c2) =>
 const cloud = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})">${P('M-34,10 q-14,-2 -10,-14 q5,-9 15,-6 q6,-16 24,-13 q12,2 14,13 q16,-6 22,6 q3,12 -10,14z', '#fff', 'opacity=".85"')}</g>`;
 const grass = (x, y, s = 1, c = G2) => L(`M${x},${y} q${-1 * s},${-9 * s} ${-6 * s},${-13 * s} M${x},${y} v${-15 * s} M${x},${y} q${1 * s},${-9 * s} ${6 * s},${-12 * s}`, c, 2.6 * s);
 
+const songbird = (x, y, k = 1) => `<g transform="translate(${x},${y}) scale(${k})">${L('M-5,-6 V-1 M4,-6 V-1 M-9,-1 H-3 M0,-1 H6', '#B9772F', 2.4)}${P('M-20,-41 C-26,-41 -30,-39 -32,-36 C-28,-35 -24,-35 -20,-35z', '#F5BE3E')}${P('M-20,-36 C-25,-35 -27,-34 -28,-31 C-25,-30 -22,-30 -19,-32z', '#E5A42B')}${P('M-23,-35 C-23,-45 -15,-50 -7,-49 C2,-48 6,-41 12,-35 C20,-28 27,-21 33,-17 L52,-11 C55,-9 54,-5 50,-5 L30,-6 C22,-3 12,-2 2,-3 C-12,-4 -22,-12 -23,-23 C-23.6,-28 -23,-31 -23,-35z', '#5B8FC7')}${P('M-23.2,-26 C-16,-30 -9,-26 -5,-18 C-2,-11 4,-6 12,-3.2 C8,-2.6 5,-2.7 2,-3 C-12,-4 -22.6,-12 -23.2,-26z', '#FBE3C0')}${P('M-1,-27 C8,-29 16,-22 24,-15 C29,-11 34,-10 38,-9 C25,-5 9,-7 2,-14 C-3,-18 -4,-24 -1,-27z', '#3F6EA3')}<circle cx="-12.5" cy="-39" r="2.9" fill="${INK}"/><circle cx="-13.5" cy="-40" r="1" fill="#fff"/><ellipse cx="-9" cy="-32.5" rx="3" ry="2" fill="#F28CA9"/></g>`;
+
 const frame = (inner, label, h = 340) => `<svg viewBox="0 0 400 ${h}" width="100%" style="display:block" role="img" aria-label="${e(label)}">${inner}</svg>`;
 
 // ---------------------------------------------------------------- the binge: one flower per book, in a fenced bed
@@ -428,7 +430,7 @@ export function radioScene(d) {
   for (let i = 0; i < 5; i++) s += P(`M${f1(22 + i * 79)},282 h40 L${f1(45 + i * 88)},340 h-45z`, '#F28CA9');
   // The needle sweeps the whole band before it settles, then the bird on top joins in.
   const TUNED = 2450;
-  const bird = `<g transform="translate(326,97)">${L('M-5,-6 V-1 M4,-6 V-1 M-9,-1 H-3 M0,-1 H6', '#B9772F', 2.4)}${P('M-20,-41 C-26,-41 -30,-39 -32,-36 C-28,-35 -24,-35 -20,-35z', '#F5BE3E')}${P('M-20,-36 C-25,-35 -27,-34 -28,-31 C-25,-30 -22,-30 -19,-32z', '#E5A42B')}${P('M-23,-35 C-23,-45 -15,-50 -7,-49 C2,-48 6,-41 12,-35 C20,-28 27,-21 33,-17 L52,-11 C55,-9 54,-5 50,-5 L30,-6 C22,-3 12,-2 2,-3 C-12,-4 -22,-12 -23,-23 C-23.6,-28 -23,-31 -23,-35z', '#5B8FC7')}${P('M-23.2,-26 C-16,-30 -9,-26 -5,-18 C-2,-11 4,-6 12,-3.2 C8,-2.6 5,-2.7 2,-3 C-12,-4 -22.6,-12 -23.2,-26z', '#FBE3C0')}${P('M-1,-27 C8,-29 16,-22 24,-15 C29,-11 34,-10 38,-9 C25,-5 9,-7 2,-14 C-3,-18 -4,-24 -1,-27z', '#3F6EA3')}<circle cx="-12.5" cy="-39" r="2.9" fill="${INK}"/><circle cx="-13.5" cy="-40" r="1" fill="#fff"/><ellipse cx="-9" cy="-32.5" rx="3" ry="2" fill="#F28CA9"/></g>`;
+  const bird = songbird(326, 97);
   // notes, floating up out of its beak
   const note = (x, y, c, k, r) => `<g transform="translate(${x},${y}) scale(${k}) rotate(${r})">${L('M7,0 V-26 q11,3 12,13', c, 3.6)}<ellipse cx="1" cy="1" rx="7.5" ry="5.6" transform="rotate(-18 1 1)" fill="${c}"/></g>`;
   s += mo('drift', TUNED + 100, 900, note(226, 84, INK, 0.75, 8), move(62, -22)) + mo('drift', TUNED + 300, 900, note(252, 62, PK, 1, -8), move(36, 0)) + mo('drift', TUNED + 500, 900, note(280, 36, INK, 0.7, 4), move(8, 24));
@@ -660,32 +662,188 @@ export function pothosScene(p) {
   return frame(s, `A ${alive ? 'thriving' : 'dried out'} pothos with a leaf for each word of your review of ${p.long.title}, beside a pot with one ${shortAlive ? 'healthy' : 'dried out'} leaf for ${p.short.title}.`);
 }
 
-// ---------------------------------------------------------------- reader type: seven pots on a windowsill, one per weekday
-export function sillScene(hist) {
-  const H = 262;
-  const bk = hist.buckets;
-  const mx = Math.max(...bk.map((b) => b.count), 1);
-  const top = bk.reduce((m, b, i) => (b.count > bk[m].count ? i : m), 0);
-  const pots = ['#D9794F', '#7FC4B8', '#E3A93C', '#8E77C2', '#5B8FC7', '#D98AA3', '#C98F5E'];
-  let s = R(0, 0, 360, H, 0, '#F6E6C8') + R(14, 12, 332, 196, 10, '#fff') + R(22, 20, 154, 180, 5, '#CBE6F2') + R(184, 20, 154, 180, 5, '#CBE6F2');
-  s += P('M22,160 q80,-26 154,-10 v45 q0,5 -5,5 h-144 q-5,0 -5,-5z M184,148 q80,-14 154,8 v39 q0,5 -5,5 h-144 q-5,0 -5,-5z', G4) + `<g transform="translate(66,54) scale(.7)">${cloud(0, 0, 1)}</g>`;
-  s += R(0, 206, 360, 12, 0, '#C98F5E') + R(0, 218, 360, 44, 0, '#A9703F');
-  bk.forEach((b, i) => {
-    const x = 32 + i * 49.3;
-    const on = i === top;
-    const h = b.count ? 10 + (b.count / mx) * 98 : 0;
-    const y = 172 - h;
-    let g = '';
-    // Every plant grows at the same pace, so the busiest day is still climbing after the rest have stopped.
-    const t = 250 + (h / 108) * 2000;
-    if (h) {
-      g += L(`M${f1(x)},176 V${f1(y)}`, G1, 4, drawn(250, t - 250, '--e:linear;'));
-      if (h > 26) for (let k = 0; k * 24 < h - 26; k++) g += mo('sprout', 250 + ((k * 24 + 22) / 108) * 2000, 380, leaf(x, 164 - k * 24, 19, 7, k % 2 ? -28 : -152), from(x, 164 - k * 24));
-      g += on ? mo('bloom', t - 50, 650, head('sunflower', x, y - 6, 54)) : mo('slide', 250, t - 250, leaf(x, y + 3, 16, 6.5, -52) + leaf(x, y + 3, 16, 6.5, -128), `${move(0, 172 - y)}--e:linear;`);
+// ---------------------------------------------------------------- reader types: one small garden scene each
+// Same sky, hills, planks, pots, book spines and faces as the cards before them. The subject always sits in the middle
+// 190 units, so the summary poster can crop the same drawing.
+const FIR = '#235C40';
+const face = (x, y, k = 1) => `<g transform="translate(${x},${y}) scale(${k})"><circle cx="-7.5" cy="0" r="3.4" fill="${INK}"/><circle cx="7.5" cy="0" r="3.4" fill="${INK}"/><circle cx="-8.6" cy="-1.2" r="1.2" fill="#fff"/><circle cx="6.4" cy="-1.2" r="1.2" fill="#fff"/><ellipse cx="-13.5" cy="6.5" rx="3.6" ry="2.4" fill="#F28CA9"/><ellipse cx="13.5" cy="6.5" rx="3.6" ry="2.4" fill="#F28CA9"/>${L('M-4,6 q4,4 8,0', INK, 2)}</g>`;
+const spine = (x, y, w, h, c) => R(x, y, w, h, 4, c) + R(x + 9, y, 5, h, 0, 'rgba(37,56,47,.18)') + R(x + w - 14, y, 5, h, 0, 'rgba(37,56,47,.18)');
+const shade = (cx, cy, rx) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="7" fill="rgba(37,56,47,.16)"/>`;
+const hills = (sky) => R(0, 0, 400, 250, 0, sky) + P('M0,150 q110,-36 220,-12 q100,20 180,-10 V250 H0z', G4) + P('M0,196 q200,-24 400,0 V250 H0z', G3);
+const planks = (y) => R(0, y, 400, 250 - y, 0, '#C98F5E') + R(0, y, 400, 7, 0, '#DBA673') + L(`M40,${y + 24} q60,-5 130,0 M250,${y + 32} q50,-5 110,0`, '#B97F4E', 2.2);
+
+// A conifer standing at (x, y): layered boughs that sweep out, droop and lift at the tip, lit from the left.
+const fir = (x, y, h, w, n, [lit, dark, deep, glint]) => {
+  const foot = -h * 0.1;
+  const span = h * 0.9;
+  const Y = (i, side) => foot - span + span * ((i + (side < 0 ? 0.32 * (1 - i / n) : 0)) / n) ** 0.94;
+  const W = (i) => w * (i / n) ** 0.8 * (i === n ? 0.95 : i % 2 ? 1.04 : 0.96);
+  const half = (side) => {
+    let d = `M0,${f1(-h)}`;
+    let inner = 0;
+    for (let i = 1; i <= n; i++) {
+      const [yy, ww, gap] = [Y(i, side), W(i), span / n];
+      d += ` C${f1(side * (inner + ww * 0.08))},${f1(yy - gap * 0.62)} ${f1(side * ww * 0.72)},${f1(yy - gap * 0.12)} ${f1(side * ww)},${f1(yy - gap * 0.1)}`;
+      inner = i === n ? 0 : ww * 0.52;
+      d += ` C${f1(side * ww * 0.88)},${f1(yy + gap * 0.16)} ${f1(side * ww * 0.7)},${f1(yy + gap * 0.16)} ${f1(side * inner)},${f1(yy + gap * (i === n ? 0.2 : 0.04))}`;
     }
-    g += P(`M${f1(x - 15)},178 h30 l-4,25 q-1,4 -5,4 h-12 q-4,0 -5,-4z`, pots[i]) + R(x - 18, 172, 36, 9, 3.5, pots[i]) + R(x - 18, 172, 36, 9, 3.5, 'rgba(255,255,255,.22)');
-    s += g;
-    s += T(x, 236, b.letter, 14, 800, '#fff', 'middle', 'd') + T(x, 253, b.count, 13, 700, on ? '#FFE08A' : 'rgba(255,255,255,.82)', 'middle', 'n', b.count ? count(250, t - 250, 1) : '');
-  });
-  return `<svg viewBox="0 0 360 ${H}" width="100%" style="display:block" role="img" aria-label="Seven pots on a windowsill, one for each weekday. ${bk.map((b) => `${b.letter} ${b.count}`).join(', ')}">${s}</svg>`;
-}
+    return `${d}z`;
+  };
+  // the shadow each bough drops on the one below it, and a little light along the sunny side
+  const sweep = (i, side, from0, to, lift, fill) => {
+    const [yy, ww, gap] = [Y(i, side), W(i), span / n];
+    return P(`M${f1(side * from0 * ww)},${f1(yy - gap * (0.42 + lift))} C${f1(side * ww * 0.3)},${f1(yy - gap * (0.2 + lift))} ${f1(side * ww * 0.5)},${f1(yy - gap * (0.02 + lift))} ${f1(side * to * ww)},${f1(yy - gap * (0.04 + lift))} C${f1(side * ww * 0.44)},${f1(yy + gap * (0.12 - lift))} ${f1(side * ww * 0.2)},${f1(yy + gap * (0.04 - lift))} ${f1(side * from0 * ww)},${f1(yy - gap * (0.42 + lift))}z`, fill);
+  };
+  let t = P(`M${f1(-w * 0.09)},${f1(foot - 4)} H${f1(w * 0.09)} L${f1(w * 0.11)},0 q${f1(-w * 0.11)},${f1(h * 0.012)} ${f1(-w * 0.22)},0z`, '#7A5236') + P(half(1), dark) + P(half(-1), lit);
+  for (let i = 2; i <= n; i++) t += sweep(i, 1, 0.04, 0.66, 0, deep) + sweep(i, -1, 0.04, 0.6, 0, dark) + (i > 2 ? sweep(i, -1, 0.4, 0.8, 0.28, glint) : '');
+  return `<g transform="translate(${x},${y})">${t}</g>`;
+};
+
+// something that isn't there until it falls into place
+const fall = (at, dur, y, inner) => mo('fade', at, 90, mo('drop', at, dur, inner, `--y:${y}px;`));
+
+// The bookworm's body curve, up out of its hole and over to where the head rests, sampled so the head can ride it.
+const WORM = (() => {
+  const segs = [[[228, 186], [228, 168], [228, 150], [228, 129]], [[228, 129], [232, 92], [262, 112], [256, 82]], [[256, 82], [252, 64], [230, 62], [195, 64]]];
+  const pts = [];
+  segs.forEach((p) => { for (let i = 0; i < 60; i++) { const t = i / 60; const u = 1 - t; pts.push([0, 1].map((k) => u ** 3 * p[0][k] + 3 * u * u * t * p[1][k] + 3 * u * t * t * p[2][k] + t ** 3 * p[3][k])); } });
+  pts.push([195, 64]);
+  const len = [0];
+  for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const all = len[len.length - 1];
+  let head = '';
+  let body = '';
+  const N = 48;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const k = t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2; // one unbroken push, easing in and out
+    const at = Math.max(0, len.findIndex((v) => v >= k * all - 0.001));
+    const pc = `${((t * 100)).toFixed(2)}%`;
+    head += `${pc}{transform:translate(${f1(pts[at][0] - 195)}px,${f1(pts[at][1] - 64)}px)}`;
+    body += `${pc}{stroke-dasharray:1 2;stroke-dashoffset:${(1 - k).toFixed(4)}}`;
+  }
+  return { d: segs.map((p, i) => `${i ? '' : `M${p[0]}`} C${p[1]} ${p[2]} ${p[3]}`).join(''), css: `@keyframes m-wormhead{${head}}@keyframes m-wormbody{${body}}` };
+})();
+
+const TYPE_ART = {
+  // a door in the hedge, left ajar, with books waiting on the other side
+  secret() {
+    let s = R(0, 0, 400, 250, 0, '#CDE9F3') + cloud(70, 30, 0.8) + cloud(338, 24, 0.6);
+    s += P('M0,62 q24,-16 50,-4 q28,-18 56,-2 q22,-30 94,-34 q72,4 94,34 q28,-16 56,2 q26,-12 50,4 V220 H0z', G2) + P('M0,128 q26,-20 56,-6 q30,-10 50,14 q26,10 24,44 V220 H0z M400,128 q-26,-20 -56,-6 q-30,-10 -50,14 q-26,10 -24,44 V220 H400z', G1, 'opacity=".5"');
+    [[34, 84, -30], [82, 108, 24], [28, 150, 12], [96, 74, -50], [108, 160, -20], [318, 78, -40], [366, 100, 20], [302, 116, 30], [350, 152, -24], [124, 48, -20], [262, 44, 24]].forEach(([x, y, a], i) => { s += leaf(x, y, 24, 8, a, i % 2 ? G1 : G2, i % 2 ? G2 : G3); });
+    s += P('M0,206 q200,-18 400,0 V250 H0z', G3) + P('M168,206 H232 L262,250 H138z', '#F1DDB8');
+    s += P('M146,212 V108 C146,70 168,50 200,50 C232,50 254,70 254,108 V212z', CR) + P('M156,212 V110 C156,78 174,61 200,61 C226,61 244,78 244,110 V212z', '#FDE7B4') + P('M156,176 q44,-22 88,-6 V212 H156z', G4);
+    s += spine(203, 198, 40, 13, PK) + spine(207, 185, 33, 13, '#8CC7E8') + spine(204, 172, 37, 13, '#F7C65B');
+    s += `<clipPath id="ty-door"><path d="M150,230 V110 C150,76 174,61 200,61 C226,61 244,78 244,110 V230z"/></clipPath><g clip-path="url(#ty-door)">` + mo('door', 500, 1300, P('M156,212 V110 C156,84 168,68 186,63 L198,72 V222z', '#B97F4E') + P('M156,212 V110 C156,84 168,68 186,63 V218z', '#C98F5E') + L('M171,76 V214', '#B97F4E', 2.4) + P('M156,112 l42,-3 v9 l-42,2z M156,184 l42,6 v9 l-42,-7z', '#8A5F3E') + `<circle cx="190" cy="152" r="4" fill="#F7C65B"/>`, from(156, 150)) + '</g>';
+    return s + grass(60, 236, 1, G1) + grass(334, 240, 1, G1) + grass(300, 224, 0.8, G2);
+  },
+  // a cactus in reading glasses, on the potting bench beside the books it was not sure about
+  prickly() {
+    let s = R(0, 0, 400, 250, 0, '#F9E4D4') + P('M236,0 H330 L240,250 H120z', '#FFF3E6', 'opacity=".75"') + planks(206) + shade(200, 214, 58);
+    const c = ['#38825A', '#5DA57A'];
+    let g = L('M168,118 H150 Q138,118 138,104 V92', c[0], 21) + L('M232,104 H248 Q260,104 260,90 V74', c[0], 21) + L('M145,92 V104', c[1], 5) + L('M255,76 V90', c[1], 5);
+    g += P('M164,168 V70 C164,42 180,28 200,28 C220,28 236,42 236,70 V168z', c[0]) + P('M164,168 V70 C164,42 180,28 200,28 C186,40 182,54 182,74 V168z', c[1]);
+    g += L('M200,28 v-9 M178,38 l-6,-7 M222,38 l6,-7 M164,128 l-8,3 M236,132 l8,3 M190,148 l3,8 M216,144 l-3,8 M138,82 v-8 M260,64 v-8 M128,96 l-7,-2 M270,80 l7,-2', '#CFE6B8', 2.6);
+    s += mo('sprout', 250, 700, g, from(200, 168));
+    // glasses, eyes and one raised eyebrow
+    s += fall(1050, 480, -44, `<rect x="171" y="70" width="26" height="23" rx="9" fill="#FFFDF4" stroke="#B9245F" stroke-width="3.6"/><rect x="204" y="70" width="26" height="23" rx="9" fill="#FFFDF4" stroke="#B9245F" stroke-width="3.6"/>` + L('M197,79 q3.5,-3 7,0', '#B9245F', 3.6));
+    s += mo('fade', 820, 160, `<circle cx="186" cy="83" r="4" fill="${INK}"/><circle cx="219" cy="83" r="4" fill="${INK}"/><circle cx="184.8" cy="81.6" r="1.3" fill="#fff"/><circle cx="217.8" cy="81.6" r="1.3" fill="#fff"/><ellipse cx="176" cy="102" rx="4.4" ry="2.8" fill="#F28CA9"/><ellipse cx="225" cy="102" rx="4.4" ry="2.8" fill="#F28CA9"/>` + L('M175,62 l17,3', FIR, 3.6) + L('M195,107 q6,-4 11,1', INK, 2.6) + mo('slide', 1750, 320, L('M208,58 q9,-8 18,-2', FIR, 3.6), move(0, 6)));
+    s += P('M158,164 H242 L232,206 q-1,6 -7,6 H175 q-6,0 -7,-6z', '#E8825A') + P('M158,164 H176 L186,212 H175 q-6,0 -7,-6z', '#F29B74') + R(152, 156, 96, 16, 6, '#F29B74') + P('M158,172 H242 L240.6,178 q-20,8 -40,0 t-40.6,0z', 'rgba(37,56,47,.12)');
+    return s + spine(304, 190, 80, 18, '#8CC7E8') + spine(310, 173, 68, 17, '#F6EAD2') + spine(306, 155, 74, 18, '#C3AFE6') + spine(14, 189, 80, 19, '#F28CA9');
+  },
+  // a caterpillar that has eaten its way through the reading pile
+  worm() {
+    const [a, b] = ['#A5CF6B', '#86B552'];
+    let s = hills('#CDE9F3') + `<circle cx="336" cy="44" r="22" fill="#FFC557"/>` + cloud(74, 42, 0.8) + shade(200, 226, 92);
+    s += L('M134,176 C108,178 104,152 116,142', b, 22) + L('M133,173 C113,174 109,154 118,143', a, 13);
+    s += spine(122, 192, 160, 32, '#8E77C2') + spine(130, 160, 146, 32, '#F7C65B') + spine(124, 128, 152, 32, PK) + `<ellipse cx="228" cy="129" rx="31" ry="7.5" fill="#8F1D49"/>`;
+    // It comes out head first and the body follows the same curve, so head and body share one set of keyframes.
+    const line = (cls, c, w) => `<path class="m ${cls}" pathLength="1" style="--t:500ms;--d:2300ms" d="${WORM.d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+    const headUp = mo('swing', 2500, 1100, L('M184,42 q-2,-12 -10,-15 M206,40 q3,-11 11,-13', b, 3.4), from(195, 44)) + `<circle cx="195" cy="64" r="27" fill="${b}"/><circle cx="193" cy="62" r="25" fill="${a}"/>${face(191, 62, 1.25)}`;
+    s += `<style>${WORM.css}</style><clipPath id="ty-hole"><path d="M60,-40 H340 V129 H259 C255,139 201,139 197,129 H60z"/></clipPath><g clip-path="url(#ty-hole)">${line('m-wormbody', b, 30)}${line('m-wormbody', a, 18)}${mo('fade', 2500, 500, L('M218,113 q10,-3 21,3 M245,99 q10,-1 16,6 M243,72 q4,-7 3,-14', '#6F9C40', 2.4))}<g class="m m-wormhead" style="--t:500ms;--d:2300ms">${headUp}</g></g>`;
+    return s + leaf(150, 124, 30, 10, -28) + grass(46, 236, 1, G1) + grass(350, 232, 1.1, G1) + grass(318, 242, 0.8, G2);
+  },
+  // a rabbit in a burrow, with the next book in the series always waiting
+  rabbit() {
+    let s = R(0, 0, 400, 250, 0, '#CFEBE3') + cloud(66, 36, 0.8) + `<circle cx="340" cy="46" r="22" fill="#FFC557"/>` + P('M0,150 q110,-36 220,-12 q100,20 180,-10 V250 H0z', G4);
+    s += P('M20,250 C40,150 110,92 196,92 C284,92 356,152 380,250z', G2) + P('M20,250 C40,150 110,92 196,92 C130,110 84,160 76,250z', G3) + P('M0,226 q200,-14 400,0 V250 H0z', G3);
+    s += P('M128,228 V176 C128,134 158,112 194,112 C230,112 260,134 260,176 V228z', '#A2754F') + P('M138,228 V178 C138,142 164,122 194,122 C224,122 250,142 250,178 V228z', '#4E3526');
+    const [f, d, pink] = ['#F3E3CB', '#DFC7A4', '#F5B3C4'];
+    let g = P('M172,140 C158,112 154,74 166,66 C180,62 188,98 188,138z', d) + P('M174,136 C164,112 161,82 168,76 C176,76 181,104 182,134z', pink) + P('M216,140 C230,112 234,74 222,66 C208,62 200,98 200,138z', f) + P('M214,136 C224,112 227,82 220,76 C212,76 207,104 206,134z', pink);
+    g += P('M150,232 C150,206 164,190 194,190 C224,190 238,206 238,232z', d) + `<ellipse cx="194" cy="164" rx="37" ry="33" fill="${f}"/><ellipse cx="194" cy="177" rx="17" ry="12" fill="#FFFDF4"/>` + face(194, 160, 1.5).replace(/<path[^>]*>/, '') + P('M189,170 h10 q0,6 -5,7 q-5,-1 -5,-7z', '#E4798F') + L('M194,177 v4 M194,181 q-4,4 -8,1 M194,181 q4,4 8,1', INK, 1.9);
+    s += `<clipPath id="ty-den"><path d="M138,226 V178 C138,150 150,134 160,128 V20 H228 V128 C238,134 250,150 250,178 V226z"/></clipPath><g clip-path="url(#ty-den)">${mo('peek', 500, 1300, g, move(0, 170))}</g>`;
+    s += P('M120,228 q74,-12 148,0 v10 H120z', G3) + `<g>${P('M158,226 q-2,-13 10,-13 q12,0 11,13z', f)}${P('M209,226 q-1,-13 11,-13 q12,0 10,13z', f)}</g>`;
+    // the rest of the series
+    [['1', 24, '#8CC7E8', 56], ['2', 24, '#F7C65B', 50], ['3', 24, PK, 54]].forEach(([t, h, c, w], i) => { const y = 208 - i * 24; s += fall(1700 + i * 260, 420, -60, spine(275 - w / 2 + (i % 2 ? 2 : 0), y, w, h, c) + T(276, y + 17.5, t, 15, 800, i === 1 ? INK : '#fff', 'middle', 'd')); });
+    return s + grass(60, 240, 1, G1) + grass(350, 242, 1, G1) + grass(108, 244, 0.8, G1);
+  },
+  // a basket after a good day out: a little of everything, books included
+  forager() {
+    let s = hills('#FBE6C6') + `<circle cx="70" cy="50" r="24" fill="#FFC557"/>` + cloud(332, 40, 0.8) + shade(200, 226, 80);
+    s += L('M134,158 C134,54 266,54 266,158', '#8A5F3E', 11) + L('M134,158 C134,54 266,54 266,158', '#B97F4E', 5);
+    const cap = (x, y, k, c, c2) => `<g transform="translate(${x},${y}) scale(${k})">${P('M-9,0 C-8,-16 8,-16 9,0 L11,34 H-11z', '#FBEBD2')}${P('M-9,0 C-8,-10 -3,-12 -1,-12 L0,34 H-11z', '#EAD5B2')}${P('M-32,-6 C-30,-36 30,-36 32,-6 C22,3 -22,3 -32,-6z', c)}${P('M-32,-6 C-30,-32 6,-38 12,-27 C-8,-26 -20,-16 -20,-1 C-26,-2 -30,-4 -32,-6z', c2)}</g>`;
+    const stood = (x, y, w, h, rot, c) => `<g transform="translate(${x},${y}) rotate(${rot})">${R(-w / 2, -h, w, h, 4, c)}${R(-w / 2, -h + 9, w, 5, 0, 'rgba(37,56,47,.18)')}${R(-w / 2, -h + 22, w, 5, 0, 'rgba(37,56,47,.18)')}</g>`;
+    s += fall(300, 480, -120, stood(158, 188, 24, 90, -11, '#8CC7E8')) + fall(520, 480, -120, stood(186, 186, 22, 100, -2, PK)) + fall(740, 480, -120, leaf(212, 160, 66, 18, -72) + leaf(218, 164, 58, 16, -46));
+    s += fall(960, 480, -120, cap(236, 136, 1, '#D9794F', '#E8956B')) + fall(1180, 480, -120, `<g transform="translate(172,146)">${P('M0,-16 C-22,-26 -34,-4 -26,14 C-20,30 -8,30 0,26 C8,30 20,30 26,14 C34,-4 22,-26 0,-16z', '#D6477A')}${P('M0,-16 C-22,-26 -34,-4 -26,14 C-22,25 -16,28 -10,28 C-20,12 -18,-8 0,-16z', '#EF6A97')}${L('M0,-15 q1,-9 7,-13', '#8A5F3E', 3.4)}</g>` + leaf(176, 124, 20, 7, -8)) + fall(1400, 480, -120, cap(212, 152, 0.72, '#E3A93C', '#F7C65B'));
+    s += P('M118,160 H282 L266,218 q-2,8 -11,8 H145 q-9,0 -11,-8z', '#C98F5E') + P('M118,160 H146 L158,226 H145 q-9,0 -11,-8z', '#DBA673');
+    s += L('M126,182 H274 M131,202 H269', '#A9703F', 3) + L('M164,166 L170,224 M200,166 V224 M236,166 L230,224', '#A9703F', 3) + R(110, 152, 180, 15, 7, '#DBA673') + R(110, 160, 180, 7, 3.5, '#C98F5E');
+    return s + grass(84, 236, 1.1, G1) + grass(322, 238, 1, G1) + grass(352, 230, 0.8, G2);
+  },
+  // first light, first post: the new book has only just arrived
+  early() {
+    let s = R(0, 0, 400, 250, 0, '#FFD9C7') + P('M0,96 q200,-40 400,0 V250 H0z', '#FFE6CF') + mo('slide', 200, 2600, '<circle cx="96" cy="126" r="34" fill="#FFC557"/><circle cx="96" cy="126" r="50" fill="#FFC557" opacity=".25"/>', `${move(0, 74)}--e:cubic-bezier(.2,.6,.3,1);`) + cloud(322, 46, 0.9);
+    s += P('M0,150 q110,-36 220,-12 q100,20 180,-10 V250 H0z', G4) + P('M0,196 q200,-24 400,0 V250 H0z', G3) + shade(212, 230, 40);
+    s += P('M203,178 H223 V230 q-10,4 -20,0z', '#8A5F3E') + P('M203,178 H210 V232 q-4,0 -7,-2z', '#A2754F');
+    // the postbox, door down, with a parcelled book poking out
+    s += P('M160,184 V146 q0,-26 26,-26 H258 q26,0 26,26 V184z', '#4A86B5') + P('M136,184 V146 q0,-26 26,-26 q26,0 26,26 V184z', '#2F5F88') + P('M142,180 V147 q0,-20 20,-20 q20,0 20,20 V180z', '#25465F');
+    s += '<clipPath id="ty-box"><path d="M60,100 H162 Q182,127 182,147 V200 H60z"/></clipPath><g clip-path="url(#ty-box)">' + mo('slide', 1500, 700, `${R(112, 152, 66, 26, 4, PK)}${R(112, 172, 66, 6, 2, '#FFF6E4')}${R(136, 152, 7, 26, 0, '#F7C65B')}`, move(72)) + '</g>' + P('M136,180 H188 V186 H136z', '#4A86B5') + P('M136,184 h52 l-7,13 h-38z', '#5B98C6');
+    s += mo('swing', 2100, 700, R(252, 128, 5, 30, 2, '#FFF6E4') + R(252, 126, 20, 13, 2.5, '#F7C65B'), from(254, 158)) + `<circle cx="254" cy="158" r="3.6" fill="${INK}"/>`;
+    s += mo('land', 500, 1100, songbird(222, 121, 1.5), move(150, -90));
+    return s + grass(70, 238, 1, G1) + grass(300, 240, 1, G1) + grass(350, 230, 0.8, G2) + grass(156, 240, 0.9, G1);
+  },
+  // a leaf for a quill, on a table in the garden
+  soul(small) {
+    let s = hills('#E9E1F5') + cloud(340, 40, 0.8) + `<circle cx="66" cy="50" r="22" fill="#FFD98A"/>` + planks(186);
+    s += shade(170, 210, 48);
+    s += fall(350, 700, -70, `<g transform="translate(166,148) rotate(-58)">${P('M10,0 C38,-34 96,-34 146,-4 C100,30 40,30 10,0z', G1)}${P('M10,0 C38,-34 96,-34 146,-4z', G2)}${L('M-26,2 C30,2 90,0 138,-3', '#FFF6E4', 3.6)}${L('M48,0 l14,-16 M76,0 l14,-17 M104,-2 l12,-13 M42,1 l16,14 M70,0 l16,15 M98,-1 l14,12', 'rgba(255,255,255,.35)', 2)}</g>`);
+    s += P('M146,162 H184 V172 C206,176 214,190 212,208 H118 C116,190 124,176 146,172z', '#3F6EA3') + P('M146,172 C124,176 116,190 118,208 H140 C136,192 142,180 158,172z', '#5B8FC7') + R(139, 154, 52, 13, 5, '#8E5D3A') + R(139, 154, 52, 5, 2.5, '#A9703F') + R(146, 184, 46, 16, 4, CR) + L('M154,192 H184', '#C9B89A', 2.4);
+    // an open book, half written
+    if (!small) s += P('M228,206 C246,192 270,194 286,204 C302,194 326,192 344,206 V216 C326,204 302,206 286,215 C270,206 246,204 228,216z', PK) + P('M232,202 C248,188 270,190 286,201 V211 C270,202 248,200 232,210z M340,202 C324,188 302,190 286,201 V211 C302,202 324,200 340,210z', CR) + L('M286,201 V211', '#D9CDB4', 2) + L('M244,200 q16,-6 30,1', '#C9B89A', 2, drawn(1150, 500)) + L('M298,201 q16,-7 28,-1', '#C9B89A', 2, drawn(1650, 500));
+    return s;
+  },
+  // a pile of green books, widest at the bottom, standing in a row of firs like one of them
+  ever(small) {
+    let s = hills('#CDE9F3') + `<circle cx="74" cy="50" r="24" fill="#FFC557"/>` + (small ? '' : cloud(322, 48, 1.15) + L('M298,72 l-5,13 M318,74 l-5,13 M338,72 l-5,13 M308,96 l-5,13 M328,96 l-5,13', '#6FB1C9', 3));
+    const far = ['#8FC79C', '#79B78A', '#6AA87C', '#A5D4AE'];
+    s += small ? '' : fir(40, 184, 78, 21, 6, far) + fir(82, 180, 58, 16, 5, far) + fir(326, 180, 58, 16, 5, far) + fir(366, 184, 78, 21, 6, far);
+    s += shade(200, 228, 58) + P('M189,200 H211 V226 q-11,5 -22,0z', '#8A5F3E') + P('M189,200 H197 V228 q-5,0 -8,-2z', '#A2754F');
+    // [middle, width, height, cover, pages facing out?]
+    const pile = [[200, 146, 22, '#2B6E49'], [203, 128, 19, '#7DBE86', 1], [197, 113, 20, '#3F7D5A'], [202, 97, 18, '#235C40', 1], [199, 82, 19, '#5E9A74'], [202, 66, 17, '#A5CF6B'], [199, 52, 17, '#2B6E49', 1], [201, 38, 16, '#5E9A74']];
+    let y = 206;
+    pile.forEach(([c, w, h, col, open], i) => {
+      y -= h;
+      let g = '';
+      const x = c - w / 2;
+      if (open) {
+        // turned round, so the page edges show between the covers
+        g += R(x + 3, y + 2, w - 8, h - 4, 2, '#FFF6E4') + L(`M${f1(x + 8)},${f1(y + h * 0.4)} H${f1(x + w - 7)} M${f1(x + 8)},${f1(y + h * 0.62)} H${f1(x + w - 7)}`, '#DCCDAE', 1.4) + R(x, y, w, 4.4, 2, col) + R(x, y + h - 4.4, w, 4.4, 2, col) + P(`M${f1(x + 7)},${f1(y)} h-3 q-6,${f1(h / 2)} 0,${f1(h)} h3 q-4,${f1(-h / 2)} 0,${f1(-h)}z`, col);
+      } else g += spine(x, y, w, h, col) + (w > 60 ? L(`M${f1(c - w * 0.17)},${f1(y + h / 2)} H${f1(c + w * 0.17)}`, 'rgba(255,253,244,.8)', 2.8) : '');
+      s += fall(300 + i * 170, 400, -60 - i * 4, g);
+    });
+    // the tip: one last book, left open face down
+    s += fall(1720, 480, -70, P(`M200,${y - 30} L214,${y} H186z`, '#FFF6E4') + L(`M200,${y - 20} V${y - 3}`, '#DCCDAE', 1.4) + P(`M200,${y - 41} q3,0 4,3 L222,${y - 3} q1,4 -3,4 l-5,0 L200,${y - 29}z`, '#235C40') + P(`M200,${y - 41} q-3,0 -4,3 L178,${y - 3} q-1,4 3,4 l5,0 L200,${y - 29}z`, '#4E9268'));
+    // a ribbon bookmark
+    s += mo('unroll', 2250, 420, P('M230,169 h9 v26 l-4.500,-5 l-4.500,5z', PK), from(234, 169));
+    return s + grass(112, 238, 1, G1) + grass(290, 240, 1, G1) + grass(346, 228, 0.8, G2);
+  },
+  // a bud taking its time, with a snail for company
+  slow() {
+    let s = hills('#FBE6C6') + `<circle cx="326" cy="52" r="24" fill="#FFC557"/>` + cloud(70, 40, 0.8) + shade(200, 224, 46);
+    s += L('M200,222 C204,180 194,150 200,104', G1, 9, drawn(300, 1500)) + mo('sprout', 900, 600, leaf(200, 188, 62, 19, -28), from(200, 188)) + mo('sprout', 1200, 600, leaf(199, 168, 56, 17, -150), from(199, 168));
+    s += mo('sprout', 1700, 1100, P('M200,112 C176,104 172,70 200,34 C228,70 224,104 200,112z', '#EF6A97') + P('M200,112 C186,100 188,64 200,34 C172,70 176,104 200,112z', '#F791B2') + P('M200,116 C178,114 170,96 174,80 C184,90 192,98 200,112 C208,98 216,90 226,80 C230,96 222,114 200,116z', G2) + P('M200,116 C178,114 170,96 174,80 C184,90 192,98 200,112z', G3), from(200, 112));
+    return s + mo('slide', 0, 5200, mo('crawl', 0, 650, snail(262, 224, 0.95, 1), `--n:8;${from(236, 224)}`), `${move(170)}--e:linear;`) + grass(64, 234, 1.1, G1) + grass(342, 236, 1, G1) + grass(128, 240, 0.8, G2);
+  },
+};
+export const typeScene = (id, name) => frame(TYPE_ART[id](), `${name}, your reader type`, 250);
+/** The same scene, filling whatever box it is given. */
+export const typeCrop = (id) => `<svg viewBox="100 0 200 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${TYPE_ART[id](true).replace(/class="m m-[a-z]+"/g, '').replace(/<style>.*?<\/style>/, '').replace(/ty-(door|hole|den|box)/g, 'tc-$1')}</svg>`;

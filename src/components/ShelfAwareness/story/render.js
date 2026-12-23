@@ -1,7 +1,7 @@
 // Year in Bloom "Story Cut": turns story data (buildStory.js) into the cards you tap through.
 // Every card is a small string template so the same markup can be shown on screen and exported as an image.
 import BQ from './bouquet';
-import { LEAVES, bingeScene, snailScene, packetScene, shadowScene, pumpkinScene, benchScene, bulbScene, frogScene, movieScene, clocheScene, plotShade, worldScene, markerScene, radioScene, ringScene, sillScene, pothosScene } from './scenes';
+import { LEAVES, bingeScene, snailScene, packetScene, shadowScene, pumpkinScene, benchScene, bulbScene, frogScene, movieScene, clocheScene, plotShade, worldScene, markerScene, radioScene, ringScene, typeScene, typeCrop, pothosScene } from './scenes';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 export const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ESC[c]);
@@ -245,8 +245,8 @@ function readerType(D) {
   return {
     t: 'Your reader type',
     custom: () =>
-      `<div class="cold pers"><p class="k">Your reader type</p><h1>${esc(t.name)}</h1><p class="tg">${esc(t.tagline)}</p><div class="sill">${sillScene(t.hist)}</div><ul class="tr3">${t.facts
-        .map((f, i) => `<li class="pp-rise" style="animation-delay:${2300 + i * 160}ms"><b>${esc(f.big)}</b><span>${esc(f.text)}</span></li>`)
+      `<div class="cold pers"><h1>${esc(t.name)}</h1><p class="tg">${esc(t.tagline)}</p><div class="sill">${typeScene(t.id, t.name)}</div><ul class="tr3">${t.facts
+        .map((f, i) => `<li class="pp-rise" style="animation-delay:${1500 + i * 160}ms"><b>${esc(f.big)}</b><span>${esc(f.text)}</span></li>`)
         .join('')}</ul></div>`,
   };
 }
@@ -263,11 +263,7 @@ export function recapHtml(D) {
   const s = D.summary;
   return `<div class="rc rcn"><div class="sm-in"><div class="sm-top"><span>Year in Bloom</span><b>${esc(s.label)}</b></div><div class="sm-hero"><div class="sm-bq">${BQ(s.flowers, 4, { ov: 0.8, dx: 1, dy: 0.72, big: 1.12 })}</div><ul class="sm-key">${s.key.slice(0, 4)
     .map((g) => `<li>${hd(g.flower, 26)}<div><b>${esc(g.label)}</b><span>${g.count} ${g.count === 1 ? 'book' : 'books'}</span></div></li>`)
-    .join('')}</ul></div>${
-    s.type
-      ? `<div class="sm-type"><span>Your reader type</span><b style="font-size:${s.type.name.length <= 15 ? 7.4 : s.type.name.length <= 19 ? 6.3 : s.type.name.length <= 24 ? 5.3 : 4.6}cqw">${esc(s.type.name)}</b><p>${esc(bindEnd(s.type.tagline))}</p></div>`
-      : ''
-  }<div class="sm-stats">${s.stats.map((x) => `<div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('')}</div><div class="sm-tiles">${s.tiles
+    .join('')}</ul></div><div class="sm-type" style="--tb:${s.type.bg}">${typeCrop(s.type.id)}<div class="tx"><span>Your reader type</span><b>${esc(s.type.name)}</b><p>${esc(s.type.tagline)}</p></div></div><div class="sm-stats">${s.stats.map((x) => `<div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('')}</div><div class="sm-tiles">${s.tiles
     .map((t) => `<div style="background:${t.bg}"><b>${esc(t.big)}</b><em>${esc(t.text)}</em></div>`)
     .join('')}</div><div class="sm-foot"><span>Petal &amp; Page</span><i>Made from a Goodreads export</i></div></div></div>`;
 }

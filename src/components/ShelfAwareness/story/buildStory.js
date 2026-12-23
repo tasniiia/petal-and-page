@@ -2,6 +2,8 @@
 // Everything here is counted from the uploaded export. A card is simply left out when its data is missing.
 import { classifyAll, GENRE_BY_ID, loadFlowerChoices, authorKey } from '../../../lib/genres';
 import { coverKey } from '../../../lib/covers';
+import { parseSeriesInfo } from '../../../lib/metrics';
+import { readerType } from './readerType';
 import { bookHangover, comebackBook, olderThanYou, tuner, reviewPair } from './gardenStats';
 
 const DAY = 86400000;
@@ -268,29 +270,18 @@ export function buildStory({ library, metrics, insights: I = {}, slides = [], au
     if (pair) D.review = { ratio, kind, pair };
   }
 
-  // ---- reader type: the day you finish most, plus loyalty ----
+  // ---- reader type: the habit that stands out most, why they got it, and the day they finish most ----
+  const kind = readerType({ read, hype: I.hypeGems, yearOf: (b) => b.originalPublicationYear ?? b.yearPublished, inSeries: (b) => !!parseSeriesInfo(b.title), genreOf: (b) => genreMap.get(b) });
+  const facts = [kind.why];
   const wd = I.weekday;
   if (wd) {
     const peak = wd.buckets.reduce((m, b) => (b.count > m.count ? b : m), wd.buckets[0]);
-    const day = DAY_NAMES[peak.day];
-    const weekend = peak.day === 0 || peak.day === 6;
-    const name = weekend ? `The ${day} Devotee` : `The ${day} Finisher`;
-    const tagline = weekend ? 'You save your best reading for the weekend.' : `You finish more books on ${day}s than any other day.`;
-    const facts = [{ big: String(peak.count), text: `of ${wd.total} books finished on a ${day}` }];
-    if (D.fan && !(metrics.devotedFan?.isTie)) {
-      facts.push({
-        big: String(D.fan.count),
-        text: `books by ${D.fan.author}${D.fan.five ? `, ${D.fan.five} of them rated 5 out of 5` : ''}`,
-      });
-    }
-    D.type = {
-      name,
-      tagline,
-      day,
-      hist: { buckets: wd.buckets.map((b) => ({ letter: b.label.charAt(0), count: b.count })) },
-      facts,
-    };
+    facts.push({ big: String(peak.count), text: `of ${wd.total} books finished on a ${DAY_NAMES[peak.day]}` });
   }
+  if (D.fan && !metrics.devotedFan?.isTie) {
+    facts.push({ big: String(D.fan.count), text: `books by ${D.fan.author}${D.fan.five ? `, ${D.fan.five} of them rated 5 out of 5` : ''}` });
+  }
+  D.type = { ...kind, facts };
 
   // ---- the summary poster ----
   const tiles = [];
@@ -312,7 +303,7 @@ export function buildStory({ library, metrics, insights: I = {}, slides = [], au
     label,
     flowers: sample(bookFlowers, 16),
     key: topGenres,
-    type: D.type ? { name: D.type.name, tagline: D.type.tagline } : null,
+    type: { id: kind.id, name: kind.name, tagline: kind.tagline, bg: kind.bg },
     stats: headStats,
     tiles: tiles.slice(0, 3).map((t, i) => ({ ...t, bg: bgs[i] })),
   };
