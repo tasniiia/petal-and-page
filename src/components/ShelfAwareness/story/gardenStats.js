@@ -1,3 +1,4 @@
+import { reviewTone, wordTone, tellingWord } from '../../../lib/reviewTone';
 // The garden-scene cards' own numbers. Each function returns null when a shelf doesn't have enough to say.
 const DAY = 86400000;
 const BIRTH_KEY = 'pp-birth-year';
@@ -112,14 +113,20 @@ export function tuner(read) {
 }
 
 const strip = (t) => String(t || '').replace(/<[^>]*>/g, ' ').replace(/&\w+;/g, ' ').replace(/\s+/g, ' ').trim();
-/** Two real reviews to draw: a long one from the group that gets more words, a short one from the other. */
+/**
+ * Two real reviews to draw: a long one from the group that gets more words, a short one from the other.
+ * Length decides how many leaves a pot has. Tone decides whether they're alive.
+ */
 export function reviewPair(read, kind, clean) {
-  const all = read.filter((b) => b.myRating && b.review).map((b) => ({ title: clean(b.title), rating: b.myRating, words: strip(b.review).split(' ').filter(Boolean) })).filter((x) => x.words.length);
-  const loved = all.filter((x) => x.rating === 5);
-  const not = all.filter((x) => x.rating <= 3);
-  const [more, less] = kind === 'grumble' ? [not, loved] : [loved, not];
-  if (!more.length || !less.length) return null;
-  const long = [...more].sort((a, b) => b.words.length - a.words.length)[0];
-  const short = [...less].sort((a, b) => a.words.length - b.words.length)[0];
-  return long.words.length > short.words.length ? { long, short } : null;
+  const all = read
+    .filter((b) => b.review)
+    .map((b) => ({ title: clean(b.title), tone: reviewTone(b.myRating, b.review), says: wordTone(b.review), words: strip(b.review).split(' ').filter(Boolean) }))
+    .filter((x) => x.tone && x.words.length);
+  // A 2 star "terrific" may well be a joke, so it's only drawn when there's nothing clearer.
+  const clash = (x) => (x.tone === 'love' ? x.says < 0 : x.says > 0) ? 1 : 0;
+  const pick = (tone, dir) => all.filter((x) => x.tone === tone).sort((a, b) => clash(a) - clash(b) || dir * (a.words.length - b.words.length))[0];
+  const long = pick(kind === 'grumble' ? 'low' : 'love', -1);
+  const short = pick(kind === 'grumble' ? 'love' : 'low', 1);
+  if (!long || !short || long.words.length <= short.words.length) return null;
+  return { long, short: { ...short, word: tellingWord(short.words, short.tone) } };
 }

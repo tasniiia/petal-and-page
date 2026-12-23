@@ -66,18 +66,21 @@ async function cardToPng(source) {
   wrap.style.cssText = `position:relative;width:${rect.width}px;height:${rect.height}px;`;
   const clone = el.cloneNode(true);
   clone.style.animation = 'none';
+  clone.querySelectorAll('[data-final]').forEach((n) => { n.textContent = n.dataset.final; }); // shared mid-count, it still shows the real number
   clone.querySelectorAll('.shp,.dacts,.prog').forEach((n) => n.remove());
   inlineUses(clone);
   wrap.appendChild(clone);
   park.appendChild(wrap);
   document.body.appendChild(park);
-  // The image maker only packs fonts it finds on ordinary text, not on text inside drawings. Name the handwriting font once so it comes along.
-  if (wrap.innerHTML.includes('Caveat')) {
-    const hint = document.createElement('span');
-    hint.style.cssText = "font-family:'Caveat';position:absolute;left:0;top:0;opacity:0";
-    hint.textContent = '.';
-    wrap.appendChild(hint);
-  }
+  // A picture can't scroll: keep the rows that fit whole, and say how many more there are.
+  wrap.querySelectorAll('.scl').forEach((list) => {
+    const floor = list.getBoundingClientRect().bottom + 1;
+    const rows = [...list.children];
+    const extra = rows.filter((n) => n.getBoundingClientRect().bottom > floor);
+    extra.forEach((n) => n.remove());
+    const hint = list.parentElement.querySelector('.mo');
+    if (hint) hint.textContent = extra.length ? `and ${extra.length} more` : '';
+  });
   inlineSvgStyles(wrap);
   try {
     // Fonts and drawings can trip the first attempt (Safari especially), so retry, then retry without embedding fonts.
@@ -96,24 +99,44 @@ async function cardToPng(source) {
   }
 }
 
-function countUp(host) {
+// Numbers count along with what the scene is showing. The finished text is kept in data-final, for shared images.
+//   data-count: runs from 0 over data-ms, starting at data-at    data-steps: jumps to each value at its moment
+function playNumbers(host) {
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-  host.querySelectorAll('.bn .n,.stb b').forEach((e) => {
+  const pay = parseFloat(host.querySelector('.cb')?.style.getPropertyValue('--pay')) || 0;
+  const jobs = [];
+  host.querySelectorAll('[data-count],.stb b').forEach((e) => {
     const m = e.textContent.match(/^(\d[\d,]*)(.*)$/);
-    if (!m) return;
-    const to = Number(m[1].replace(/,/g, ''));
-    const suffix = m[2];
+    const to = m ? Number(m[1].replace(/,/g, '')) : 0;
     if (to < 2) return;
-    const big = m[1].includes(',');
-    const t0 = performance.now();
-    const tick = (t) => {
-      const p = Math.min(1, (t - t0) / 800);
-      const v = Math.round(to * (1 - (1 - p) ** 3));
-      e.textContent = (big ? v.toLocaleString('en-US') : v) + suffix;
-      if (p < 1 && e.isConnected) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
+    const at = Number(e.dataset.at ?? pay);
+    const ms = Number(e.dataset.ms ?? 700);
+    const show = (v) => (m[1].includes(',') ? v.toLocaleString('en-US') : v) + m[2];
+    jobs.push({ e, end: at + ms, first: show(0), text: (t) => { const p = Math.max(0, Math.min(1, (t - at) / ms)); return show(Math.round(to * (e.dataset.linear ? p : 1 - (1 - p) ** 3))); } });
   });
+  host.querySelectorAll('[data-steps]').forEach((e) => {
+    const list = e.dataset.steps.split(',').map((x) => x.split(':').map(Number));
+    if (!list.length) return;
+    jobs.push({ e, end: list[list.length - 1][0], first: '0', text: (t) => String(list.reduce((v, [at, n]) => (t >= at ? n : v), 0)) });
+  });
+  jobs.forEach((j) => {
+    j.e.dataset.final = j.e.textContent;
+    j.e.textContent = j.first;
+  });
+  const t0 = performance.now();
+  const tick = (now) => {
+    let busy = false;
+    jobs.forEach((j) => {
+      if (j.done || !j.e.isConnected) return;
+      const t = now - t0;
+      j.done = t >= j.end;
+      busy = busy || !j.done;
+      const v = j.done ? j.e.dataset.final : j.text(t);
+      if (j.e.textContent !== v) j.e.textContent = v;
+    });
+    if (busy) requestAnimationFrame(tick);
+  };
+  if (jobs.length) requestAnimationFrame(tick);
 }
 
 /** The tap-through "Year in Bloom" story. All of it is drawn from the data in `data`. */
@@ -145,8 +168,9 @@ export default function StoryCut({ data, startAtEnd = false, onClose, onBirthYea
   sheetRef.current = sheet;
 
   const html = useMemo(() => deck.render(cur), [deck, cur]);
-  const goNext = useCallback(() => setCur((c) => Math.min(c + 1, last)), [last]);
-  const goPrev = useCallback(() => setCur((c) => Math.max(c - 1, 0)), []);
+  const [dir, setDir] = useState(1); // which way the reader is heading, so words arrive from that side
+  const goNext = useCallback(() => { setDir(1); setCur((c) => Math.min(c + 1, last)); }, [last]);
+  const goPrev = useCallback(() => { setDir(-1); setCur((c) => Math.max(c - 1, 0)); }, []);
 
   // A card with more words than fits gets a little tighter, in steps, rather than being cut off.
   useLayoutEffect(() => {
@@ -159,8 +183,8 @@ export default function StoryCut({ data, startAtEnd = false, onClose, onBirthYea
     }
   }, [html]);
 
-  useEffect(() => {
-    if (host.current) countUp(host.current);
+  useLayoutEffect(() => {
+    if (host.current) playNumbers(host.current);
   }, [html]);
 
   useEffect(() => {
@@ -269,7 +293,7 @@ export default function StoryCut({ data, startAtEnd = false, onClose, onBirthYea
       </button>
 
       <div style={{ width: BASE_W * scale, height: BASE_H * scale, flex: 'none' }}>
-      <div className="deck" style={{ width: BASE_W, height: BASE_H, maxWidth: 'none', aspectRatio: 'auto', transform: `scale(${scale})`, transformOrigin: '0 0' }}>
+      <div className="deck" style={{ '--dir': dir, width: BASE_W, height: BASE_H, maxWidth: 'none', aspectRatio: 'auto', transform: `scale(${scale})`, transformOrigin: '0 0' }}>
         {/* Tap zones sit under the card; the card itself lets taps through except on its buttons. */}
         <button type="button" className="absolute left-0 top-0 h-full w-1/3" style={{ zIndex: 4 }} aria-label="Previous card" onClick={goPrev} />
         <button type="button" className="absolute right-0 top-0 h-full w-2/3" style={{ zIndex: 4 }} aria-label="Next card" onClick={goNext} />

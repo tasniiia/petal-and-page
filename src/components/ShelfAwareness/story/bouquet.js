@@ -58,7 +58,7 @@ function bunch(list,k,o){o=o||{};var DZ=o.dense||1,BG=o.big||1,OV=o.ov||1.04;
   order.forEach(function(h){s+='<path d="M'+(100+(h.x-100)*.12)+' 176 Q'+(100+(h.x-100)*.5)+' '+(h.y+176)/2+' '+f1(h.x)+' '+f1(h.y)+'" stroke="#4F8A5D" stroke-width="1.6" fill="none" stroke-linecap="round"/>'});
   if(P.style!==4){var tips=3+Math.floor(r('ts')*3);for(var t2=0;t2<tips;t2++){var dx2=(t2-(tips-1)/2)*(4+r('t'+t2)*3);s+='<path d="M'+(100+dx2*.5)+' '+P.tie+' L'+(100+dx2*1.2)+' '+(244+r('tl'+t2)*8)+'" stroke="#4A8A5C" stroke-width="2.6" stroke-linecap="round"/>'}}
   s+=wrap(P,'back');
-  order.forEach(function(h){s+='<g class="bh" data-i="'+h.i+'" transform="translate('+f1(h.x)+' '+f1(h.y)+')"><g transform="scale('+h.sc.toFixed(2)+') rotate('+Math.round(h.rot)+')"><use href="#hd-'+h.sp+'"/></g><circle r="12" fill="transparent"/></g>'});
+  order.forEach(function(h){s+='<g class="bh" data-i="'+h.i+'" style="--i:'+h.i+'" transform="translate('+f1(h.x)+' '+f1(h.y)+')"><g transform="scale('+h.sc.toFixed(2)+') rotate('+Math.round(h.rot)+')"><use href="#hd-'+h.sp+'"/></g><circle r="12" fill="transparent"/></g>'});
   s+=wrap(P,'front');
   return '<g transform="translate('+f1(shx)+' '+f1(shy)+') rotate('+f1(P.tilt)+' 100 240)">'+s+'</g>'}
 var VASES=[['#B7CDBB','#9DB8A3'],['#E0A58C','#CC8E74'],['#EADFC9','#D6C8AC'],['#AFC4D6','#93AEC4']];
@@ -66,7 +66,7 @@ function budVase(list,k){var seed=hash(k),vi=Math.floor(seed*4),c1=VASES[vi][0],
   spots=one?[{x:100,y:70,lean:0}]:[{x:85,y:84,lean:-1},{x:117,y:62,lean:1}],s='<ellipse cx="100" cy="229" rx="30" ry="5" fill="#1F3A2E" opacity=".1"/><g transform="translate(0 -22)">'+sprig('euc',-18,54,true)+sprig(seed>.5?'leaf':'baby',16,58,false)+'</g>';
   list.slice(0,2).forEach(function(b,i){s+='<path d="M'+(100+(i?2:-2))+' 158 Q'+(100+spots[i].x)/2+' '+(158+spots[i].y)/2+' '+spots[i].x+' '+spots[i].y+'" stroke="#4F8A5D" stroke-width="2.4" fill="none" stroke-linecap="round"/>'});
   s+='<defs><linearGradient id="bv'+vi+'" x1="0" x2="1"><stop offset="0" stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></linearGradient></defs><path d="M93 152 h14 v20 c0 6 7 9 7 22 v32 c0 6 -6 10 -14 10 s-14 -4 -14 -10 v-32 c0 -13 7 -16 7 -22z" fill="url(#bv'+vi+')"/><ellipse cx="100" cy="152" rx="7" ry="2.2" fill="'+c2+'"/><ellipse cx="100" cy="152" rx="5" ry="1.3" fill="#2F4A3F" opacity=".55"/><path d="M91 192 q-2 14 0 30" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".55"/>';
-  list.slice(0,2).forEach(function(sp,i){s+='<g class="bh" data-i="'+i+'" transform="translate('+spots[i].x+' '+spots[i].y+')"><g transform="scale('+((one?.82:.7)*1.45*(HSC[sp]||.9)).toFixed(2)+') rotate('+spots[i].lean*14+')"><use href="#hd-'+sp+'"/></g><circle r="14" fill="transparent"/></g>'});return s}
+  list.slice(0,2).forEach(function(sp,i){s+='<g class="bh" data-i="'+i+'" style="--i:'+i+'" transform="translate('+spots[i].x+' '+spots[i].y+')"><g transform="scale('+((one?.82:.7)*1.45*(HSC[sp]||.9)).toFixed(2)+') rotate('+spots[i].lean*14+')"><use href="#hd-'+sp+'"/></g><circle r="14" fill="transparent"/></g>'});return s}
 BQfn=function(list,seed,o){o=o||{};var k='b'+(seed||1),L=list.slice(0,24),body=(o.vase||L.length<3)?budVase(L,k):bunch(L,k,o);
   return '<svg viewBox="0 0 200 262" class="bq" role="img" aria-label="Bouquet of '+list.length+(list.length===1?' flower':' flowers')+'">'+body+'</svg>'};
 })();

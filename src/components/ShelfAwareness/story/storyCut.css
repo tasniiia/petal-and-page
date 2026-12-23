@@ -644,7 +644,10 @@
 .sc .bz-svg .bzd{font:800 12.5px 'Nunito Sans',sans-serif;fill:rgba(255,255,255,.78)}
 .sc .bz-svg .bzx{font:800 11px 'Nunito Sans',sans-serif;fill:#fff}
 .sc .rl.scl{align-content:start}
-.sc .rl b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc .rl{grid-template-columns:minmax(0,1fr)}
+.sc .rl li{min-width:0}
+.sc .rl b{min-width:0;line-height:1.25;text-wrap:balance}
+.sc .rl em{flex:none}
 .sc .rl em.mu{color:#D6477A}
 .sc .bz-top b{font-size:76px}
 .sc .hb.bz{padding:14px 16px 10px}
@@ -669,11 +672,11 @@
 /* the author map */
 .sc .hb.mpb{padding:0;background:#BFDDEB}
 .sc .wmap{display:block}
-.sc .mpl{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;row-gap:0;align-content:start}
+.sc .mpl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px;row-gap:0;align-content:start}
 .sc .mpl.scl{max-height:148px;overflow-y:auto}
 .sc .mpl div{display:flex;align-items:center;gap:9px;min-width:0;padding:8px 0;border-bottom:1px solid rgba(37,56,47,.14);font-size:14px}
 .sc .mpl i{flex:none;width:12px;height:12px;border-radius:3px}
-.sc .mpl span{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc .mpl span{flex:1;min-width:0;font-weight:700;line-height:1.2}
 .sc .mpl b{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:16px}
 
 /* garden scenes: the drawing fills the band edge to edge */
@@ -699,3 +702,96 @@
 .sc .hb.gbd .gb1{border-bottom:8px solid #C98F5E;margin-inline:-16px;padding-inline:16px;max-width:none!important}
 .sc .pers .sill{width:100%;margin:16px 0 0;flex:none}
 .sc .card .byr,.sc .card .lnk{pointer-events:auto}
+
+/* ---------- motion ----------
+   Each drawing is finished by default; these only describe how it gets there. Every one plays once and rests.
+   --t start, --d duration, --e easing, --x/--y where it comes from. */
+.sc .m{animation-duration:var(--d,.5s);animation-timing-function:var(--e,cubic-bezier(.22,.8,.3,1));animation-delay:var(--t,0s);animation-fill-mode:both}
+.sc .m-fade{animation-name:m-fade}
+.sc .m-slide{animation-name:m-slide}
+.sc .m-draw{animation-name:m-draw}
+.sc .m-grow{animation-name:m-grow}
+.sc .m-widen{animation-name:m-widen}
+.sc .m-sprout{animation-name:m-sprout}
+.sc .m-bloom{transform-box:fill-box;transform-origin:50% 50%;animation-name:m-bloom}
+.sc .m-bloom[style*='transform-origin']{transform-box:view-box}
+.sc .m-crawl{animation-name:m-crawl;animation-timing-function:ease-in-out;animation-iteration-count:var(--n,1)}
+.sc .m-flap{animation-name:m-flap;animation-timing-function:ease-in-out;animation-iteration-count:var(--n,1)}
+.sc .m-deal{transform-box:fill-box;transform-origin:50% 50%;animation-name:m-deal}
+.sc .m-droop{animation-name:m-droop}
+.sc .m-wilt{animation-name:m-wilt}
+.sc .m-swell{animation-name:m-swell;animation-timing-function:cubic-bezier(.45,.05,.4,1)}
+.sc .m-stamp{animation-name:m-stamp}
+.sc .m-hang{animation-name:m-hang}
+.sc .m-drop{animation-name:m-drop;animation-timing-function:linear}
+.sc .m-knock{animation-name:m-knock;animation-timing-function:linear}
+.sc .m-stake{transform-box:fill-box;transform-origin:50% 100%;animation-name:m-stake}
+.sc .m-curl{animation-name:m-curl}
+.sc .m-drift{animation-name:m-drift}
+.sc .m-swing{animation-name:m-swing;animation-timing-function:ease-in-out}
+.sc .m-nudge{animation-name:m-nudge;animation-timing-function:ease-in-out}
+.sc .m-snow{opacity:0;animation-name:m-snow;animation-timing-function:linear;animation-fill-mode:none}
+.sc .m-ripple{opacity:0;animation-name:m-ripple;animation-fill-mode:none}
+.sc .m-dip{animation-name:m-dip;animation-timing-function:ease-in-out}
+.sc .m-crouch{animation-name:m-crouch;animation-timing-function:ease-in-out}
+.sc .m-show{opacity:0;animation-name:m-on;animation-fill-mode:none}
+.sc .m-hide{animation-name:m-off;animation-fill-mode:none}
+.sc .m-arc{animation-name:m-arc}
+.sc .m-pitch{transform-box:fill-box;transform-origin:50% 50%;animation-name:m-pitch;animation-timing-function:linear}
+.sc .m-unroll{animation-name:m-unroll}
+.sc .m-flicker{animation-name:m-flicker;animation-timing-function:linear}
+.sc .m-hop{animation-name:m-hop;animation-timing-function:ease-in-out}
+.sc .m-tune{animation-name:m-tune;animation-timing-function:ease-in-out}
+.sc .m-dial{animation-name:m-dial;animation-timing-function:ease-in-out}
+.sc .m-ring{animation-name:m-ring}
+.sc .m-rock{animation-name:m-rock;animation-timing-function:ease-in-out;animation-iteration-count:var(--n,1)}
+@keyframes m-rock{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+@keyframes m-fade{from{opacity:0}to{opacity:1}}
+@keyframes m-slide{from{transform:translate(var(--x,0),var(--y,0))}to{transform:none}}
+@keyframes m-draw{0%{stroke-dasharray:1 2;stroke-dashoffset:1;opacity:0}2%{opacity:1}100%{stroke-dasharray:1 2;stroke-dashoffset:0;opacity:1}}
+@keyframes m-grow{from{transform:scaleY(0)}to{transform:none}}
+@keyframes m-widen{from{transform:scaleX(0);opacity:.2}to{transform:none;opacity:1}}
+@keyframes m-sprout{0%{transform:scale(0)}70%{transform:scale(1.08)}100%{transform:none}}
+@keyframes m-bloom{0%{transform:scale(0)}65%{transform:scale(1.1)}100%{transform:none}}
+@keyframes m-crawl{50%{transform:scaleX(.88)}}
+@keyframes m-flap{50%{transform:scaleX(.45)}}
+@keyframes m-deal{0%{transform:translate(var(--x),-460px) rotate(var(--r)) scale(1.18)}78%{transform:translate(0,3px) rotate(0) scale(1.03)}100%{transform:none}}
+@keyframes m-droop{0%{transform:rotate(var(--r))}70%{transform:rotate(4deg)}100%{transform:none}}
+@keyframes m-wilt{0%{transform:scale(0) rotate(-24deg)}38%{transform:scale(1) rotate(-20deg)}58%{transform:rotate(13deg)}78%{transform:rotate(-6deg)}100%{transform:none}}
+@keyframes m-swell{0%{transform:scale(var(--s))}86%{transform:scale(1.025,.985)}94%{transform:scale(.992,1.008)}100%{transform:none}}
+@keyframes m-stamp{0%{transform:scale(1.9);opacity:0}55%{transform:scale(.94);opacity:1}100%{transform:none}}
+@keyframes m-hang{0%{transform:scaleY(0)}60%{transform:scaleY(1.14)}100%{transform:none}}
+@keyframes m-drop{0%{transform:translateY(var(--y));animation-timing-function:cubic-bezier(.33,0,.67,.33)}68%{transform:none;animation-timing-function:ease-out}84%{transform:translateY(-4px);animation-timing-function:ease-in}100%{transform:none}}
+@keyframes m-knock{0%{transform:translateY(-120px);opacity:0;animation-timing-function:cubic-bezier(.33,0,.67,.33)}20%{opacity:1}60%{transform:translateY(5px)}100%{transform:none}}
+@keyframes m-stake{0%{transform:translateY(6px) scaleY(0)}70%{transform:scaleY(1.08)}100%{transform:none}}
+@keyframes m-curl{0%{transform:translate(34px,-60px) scale(.96,1.12);opacity:0}25%{opacity:1}50%{transform:translate(6px,0) scale(.98,1.1)}75%{transform:scale(1.03,.94)}100%{transform:none}}
+@keyframes m-drift{0%{transform:translate(var(--x),var(--y));opacity:0}35%{opacity:1}100%{transform:none}}
+@keyframes m-swing{0%{transform:rotate(9deg)}25%{transform:rotate(-6deg)}50%{transform:rotate(3.5deg)}75%{transform:rotate(-1.5deg)}100%{transform:none}}
+@keyframes m-nudge{25%{transform:translate(-9px,-3px)}60%{transform:translate(-5px,1px)}}
+@keyframes m-snow{0%{transform:translate(8px,-10px);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translate(-8px,108px);opacity:0}}
+@keyframes m-ripple{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.3);opacity:0}}
+@keyframes m-dip{30%{transform:translateY(var(--y))}65%{transform:translateY(-2px)}}
+@keyframes m-crouch{50%{transform:scale(1.08,.72)}}
+@keyframes m-on{from,to{opacity:1}}
+@keyframes m-off{from,to{opacity:0}}
+@keyframes m-arc{0%{transform:translateY(var(--ya));animation-timing-function:cubic-bezier(.333,.667,.667,1)}50%{transform:translateY(var(--yp));animation-timing-function:cubic-bezier(.333,0,.667,.333)}100%{transform:none}}
+@keyframes m-pitch{0%{transform:rotate(-34deg)}50%{transform:rotate(0)}100%{transform:rotate(34deg)}}
+@keyframes m-unroll{0%{transform:scaleY(0)}70%{transform:scaleY(1.05)}100%{transform:none}}
+@keyframes m-flicker{0%{opacity:0}15%{opacity:.8}28%{opacity:.15}45%{opacity:.9}58%{opacity:.4}75%,100%{opacity:1}}
+@keyframes m-hop{30%{transform:translateY(-9px)}55%{transform:translateY(0)}75%{transform:translateY(-4px)}}
+@keyframes m-tune{0%,6%{transform:translateX(var(--a))}48%,56%{transform:translateX(var(--b))}84%{transform:translateX(-9px)}100%{transform:none}}
+@keyframes m-dial{0%,6%{transform:rotate(var(--a))}48%,56%{transform:rotate(var(--b))}84%{transform:rotate(-7deg)}100%{transform:none}}
+@keyframes m-ring{from{transform:scale(.86);opacity:0}to{transform:none;opacity:1}}
+/* bouquets gather one flower at a time, at the same pace in every bunch */
+.sc .bh use{transform-box:fill-box;transform-origin:50% 50%;animation:m-bloom .5s cubic-bezier(.22,.8,.3,1) calc(350ms + var(--i,0)*70ms) both}
+.sc .cold .cbq{animation:none}
+/* a new card: the paper changes, then its words settle in from the direction you're heading */
+.sc .card{animation:m-fade .22s ease-out both}
+.sc .card .cl h2,.sc .card .cold h1{animation:sc-turn .42s cubic-bezier(.22,.8,.3,1) both}
+@keyframes sc-turn{from{transform:translateX(calc(var(--dir,1)*26px));opacity:0}to{transform:none;opacity:1}}
+/* the big number waits for the scene to earn it */
+.sc .pay .stb,.sc .pay .stb~p,.sc .late{animation:sc-pay .5s cubic-bezier(.22,.8,.3,1) var(--pay,0ms) both}
+@keyframes sc-pay{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+.sc .pp-rise{animation:sc-pay .45s cubic-bezier(.22,.8,.3,1) backwards}
+@media (prefers-reduced-motion:reduce){.sc .m-show,.sc .m-snow,.sc .m-ripple{display:none}}
+.sc.sc-still .scl{overflow:hidden!important;padding-right:0!important;-webkit-mask-image:none!important;mask-image:none!important}

@@ -5,6 +5,7 @@
 // data for the finding to mean something, so a card only appears when it has
 // something real to say.
 
+import { reviewTone } from './reviewTone';
 import { normalizeBinding, parseSeriesInfo } from './metrics';
 import { ADAPTATIONS, ADAPTED_SERIES } from './adaptations';
 import { titleKey, seriesKey, authorKey } from './genres';
@@ -299,10 +300,11 @@ function reviewTemper(read) {
   const low = [];
   const high = [];
   read.forEach((b) => {
-    if (!b.myRating || !b.review) return;
+    if (!b.review) return;
     const w = words(b.review);
-    if (b.myRating <= 3) low.push(w);
-    else if (b.myRating === 5) high.push(w);
+    const tone = reviewTone(b.myRating, b.review);
+    if (tone === 'low') low.push(w);
+    else if (tone === 'love') high.push(w);
   });
   if (low.length < 3 || high.length < 3) return null;
   const l = mean(low);

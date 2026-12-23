@@ -357,8 +357,8 @@ export function buildSlides({ metrics, insights = {}, library, year = 'all' }) {
       hero: {
         type: 'seesaw',
         tilt: (highWords > lowWords ? -1 : 1) * Math.min(16, 6 + 4 * Math.log2(Math.max(1, ratio))),
-        left: { flower: 'rose', size: 26 + 26 * (highWords / Math.max(highWords, lowWords)), value: `${highWords} words`, label: 'in reviews of 5★' },
-        right: { flower: 'daffodil', size: 26 + 26 * (lowWords / Math.max(highWords, lowWords)), value: `${lowWords} words`, label: 'in reviews of 3★ or less' },
+        left: { flower: 'rose', size: 26 + 26 * (highWords / Math.max(highWords, lowWords)), value: `${highWords} words`, label: 'when you loved it' },
+        right: { flower: 'daffodil', size: 26 + 26 * (lowWords / Math.max(highWords, lowWords)), value: `${lowWords} words`, label: 'when you didn’t' },
       },
       body: `An average ${kind === 'grumble' ? 'disappointed' : 'glowing'} review runs ${Math.max(lowWords, highWords)} words. The other kind: ${Math.min(lowWords, highWords)}.`,
     });

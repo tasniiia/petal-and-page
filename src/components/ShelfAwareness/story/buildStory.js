@@ -65,7 +65,7 @@ export function buildStory({ library, metrics, insights: I = {}, slides = [], au
       to: dateFmt(S.to, S.from.getFullYear() !== S.to.getFullYear()),
       year: S.to.getFullYear(),
       // One flower per book entry, in the order you finished them; a taller stem is a longer book.
-      plants: S.books.map((b, i) => ({ flower: flowerOf(S.genres[i]), pct: (b.pages || 0) / maxPages, vols: S.volumes?.[i] || 1 })),
+      plants: S.books.map((b, i) => ({ flower: flowerOf(S.genres[i]), pct: (b.pages || 0) / maxPages, vols: S.volumes?.[i] || 1, at: S.to > S.from ? (b.dateRead - S.from) / (S.to - S.from) : 0 })),
       // Every book in the stretch, grouped by series, so the list adds up to the number up top.
       rows: S.groups.map((g) => ({
         flower: flowerOf(g.genre),

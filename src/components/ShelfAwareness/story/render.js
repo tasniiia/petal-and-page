@@ -1,7 +1,7 @@
 // Year in Bloom "Story Cut": turns story data (buildStory.js) into the cards you tap through.
 // Every card is a small string template so the same markup can be shown on screen and exported as an image.
 import BQ from './bouquet';
-import { bingeScene, snailScene, packetScene, shadowScene, pumpkinScene, benchScene, bulbScene, frogScene, movieScene, clocheScene, plotShade, worldScene, markerScene, radioScene, ringScene, sillScene, pothosScene } from './scenes';
+import { LEAVES, bingeScene, snailScene, packetScene, shadowScene, pumpkinScene, benchScene, bulbScene, frogScene, movieScene, clocheScene, plotShade, worldScene, markerScene, radioScene, ringScene, sillScene, pothosScene } from './scenes';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 export const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ESC[c]);
@@ -30,7 +30,7 @@ function coldOpen(D) {
     cold: 1,
     custom: () =>
       `<div class="cold"><p class="k">${esc(c.kicker)}</p><h1>${esc(c.line1)}<br>${esc(c.line2)}</h1><div class="cbq">${BQ(c.flowers, 7, { ov: 0.9, dense: 0.92, big: 1.06 })}</div><div class="cs">${c.stats
-        .map((x) => `<div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`)
+        .map((x) => `<div><b data-count="1" data-at="400" data-ms="${Math.min(24, c.flowers.length) * 70 + 200}">${esc(x[0])}</b><span>${esc(x[1])}</span></div>`)
         .join('')}</div></div>`,
   };
 }
@@ -62,7 +62,7 @@ function fastest(D) {
 function hangover(D) {
   const h = D.hangover;
   return {
-    t: 'Book hangover',
+    t: 'Book hangover', pay: 1900,
     hero: () => scene(shadowScene(h)),
     h: 'Great books cast a long shadow',
     stat: `${h.drop} lower`,
@@ -74,7 +74,7 @@ function hangover(D) {
 function comeback(D) {
   const c = D.comeback;
   return {
-    t: 'The comeback book',
+    t: 'The comeback book', pay: 2500,
     hero: () => scene(bulbScene(c)),
     h: 'One book broke through the quiet',
     stat: c.date,
@@ -102,19 +102,20 @@ function older(D) {
     stat: o.stat,
     sl: o.statLabel,
     p: o.body,
+    pay: 2300,
     edit: 1,
   };
 }
 
 function bookends(D) {
   const b = D.bookends;
-  return { t: 'The bookends', hero: () => scene(pumpkinScene(b)), h: 'Your harvest came in every size', stat: `${b.ratio}\u00d7`, sl: 'as many pages in your longest book as your shortest', p: b.body };
+  return { t: 'The bookends', pay: 2000, hero: () => scene(pumpkinScene(b)), h: 'Your harvest came in every size', stat: `${b.ratio}\u00d7`, sl: 'as many pages in your longest book as your shortest', p: b.body };
 }
 
 function fan(D) {
   const f = D.fan;
   return {
-    t: 'The devoted fan',
+    t: 'The devoted fan', pay: 1900,
     hero: () => scene(benchScene(f)),
     h: f.headline,
     stat: `${f.count} books`,
@@ -145,7 +146,7 @@ function screen(D) {
 
 function hype(D) {
   const h = D.hype;
-  return { t: 'Hype and hidden gems', hero: () => scene(clocheScene(h)), h: h.headline, stat: h.ratio, sl: 'the readers, from one end of your shelf to the other', p: h.body };
+  return { t: 'Hype and hidden gems', pay: 2100, hero: () => scene(clocheScene(h)), h: h.headline, stat: h.ratio, sl: 'the readers, from one end of your shelf to the other', p: h.body };
 }
 
 function places(D) {
@@ -177,8 +178,9 @@ function voices(D) {
       const list = [];
       for (let k = 0; k < g.n; k++) list.push(g.flowers[k % g.flowers.length]);
       const w = Math.round(46 + 66 * Math.sqrt(g.n / maxN));
-      bq += `<div class="pp-rise" style="${dl(i, 160)}"><div class="gbq" style="width:${w}px">${BQ(list, i + 5, {})}</div></div>`;
-      tx += `<div class="pp-rise" style="${dl(i, 160)}"><b style="color:${g.color}">${g.pct}%</b><span>${esc(g.label)}</span><em>${g.n} ${g.n === 1 ? 'author' : 'authors'}</em></div>`;
+      const run = `data-count="1" data-at="350" data-ms="${Math.min(24, g.n) * 70 + 150}" data-linear="1"`; // counts along with its flowers
+      bq += `<div><div class="gbq" style="width:${w}px">${BQ(list, i + 5, {})}</div></div>`;
+      tx += `<div><b style="color:${g.color}" ${run}>${g.pct}%</b><span>${esc(g.label)}</span><em ${run}>${g.n} ${g.n === 1 ? 'author' : 'authors'}</em></div>`;
     });
     const cols = `style="grid-template-columns:repeat(${v.groups.length},minmax(0,1fr));${v.groups.length < 3 ? `max-width:${v.groups.length * 140}px;margin-inline:auto` : ''}"`;
     return `<div class="gb1" ${cols}>${bq}</div><div class="gb2" ${cols}>${tx}</div>`;
@@ -209,7 +211,7 @@ function scrabble(D) {
       s.words.length > 1
         ? `<p class="gl2">Next in the row</p><ul class="mk">${s.words
             .slice(1, 5)
-            .map((x, i) => `<li class="pp-rise" style="${dl(i, 90)}"><b>${esc(x.word)}</b><i>${x.score}</i></li>`)
+            .map((x, i) => `<li class="pp-rise" style="animation-delay:${2300 + i * 110}ms"><b>${esc(x.word)}</b><i>${x.score}</i></li>`)
             .join('')}</ul>`
         : '',
     p: `${s.total.toLocaleString('en-US')} points across ${s.count} saved ${plural(s.count, 'word')}. A little arbitrary, and a lot of fun.`,
@@ -218,7 +220,7 @@ function scrabble(D) {
 
 function era(D) {
   const e = D.era;
-  return { t: 'Your reading era', hero: () => scene(radioScene(e)), h: e.headline, stat: e.stat, sl: e.statLabel, p: e.body };
+  return { t: 'Your reading era', pay: 2300, hero: () => scene(radioScene(e)), h: e.headline, stat: e.stat, sl: e.statLabel, p: e.body };
 }
 
 function jump(D) {
@@ -229,12 +231,12 @@ function jump(D) {
 function review(D) {
   const r = D.review;
   return {
-    t: 'Review temper',
+    t: 'Review temper', pay: 2100,
     hero: () => scene(pothosScene(r.pair)),
     h: r.kind === 'grumble' ? 'Your reviews grow when a book lets you down' : 'Your reviews grow when you\u2019re in love',
     stat: `${r.ratio}\u00d7 more`,
     sl: r.kind === 'grumble' ? 'words for the books you didn\u2019t love' : 'words for the books you love',
-    p: 'Every leaf is a word you wrote.',
+    p: r.pair.long.words.length > LEAVES ? `The first ${LEAVES} words you wrote, one on each leaf.` : 'Every leaf is a word you wrote.',
   };
 }
 
@@ -244,7 +246,7 @@ function readerType(D) {
     t: 'Your reader type',
     custom: () =>
       `<div class="cold pers"><p class="k">Your reader type</p><h1>${esc(t.name)}</h1><p class="tg">${esc(t.tagline)}</p><div class="sill">${sillScene(t.hist)}</div><ul class="tr3">${t.facts
-        .map((f, i) => `<li class="pp-rise" style="${dl(i, 120)}"><b>${esc(f.big)}</b><span>${esc(f.text)}</span></li>`)
+        .map((f, i) => `<li class="pp-rise" style="animation-delay:${2300 + i * 160}ms"><b>${esc(f.big)}</b><span>${esc(f.text)}</span></li>`)
         .join('')}</ul></div>`,
   };
 }
@@ -342,7 +344,7 @@ export function buildDeck(D) {
     else {
       h += `<div class="cl"><h2>${esc(s.h)}</h2></div>`;
       if (s.hero) h += s.hero();
-      h += '<div class="cb"><div class="my">';
+      h += `<div class="cb${s.pay ? ' pay' : ''}"${s.pay ? ` style="--pay:${s.pay}ms"` : ''}><div class="my">`;
       if (s.pre) h += `<div class="pre">${s.pre()}</div>`;
       if (s.stat) h += `<div class="stb"><b>${esc(s.stat)}</b><span>${esc(s.sl)}</span></div>`;
       if (s.body) h += `<div class="ch">${s.body()}</div>`;
