@@ -578,3 +578,12 @@
 .sc .cold .cbq{width:62%}
 .sc .cold .cs div{padding:11px 4px 10px}
 .sc .tabs{align-self:flex-start}
+
+/* Summary poster: one-line type name, balanced tagline, and room for the tiles and footer */
+.sc .rc.rcn .sm-type b{white-space:nowrap}
+.sc .rc.rcn .sm-type p{text-wrap:balance}
+.sc .sm-in{gap:2.4cqw;padding-bottom:4cqw}
+.sc .sm-bq{width:50%}
+.sc .sm-key{gap:1.8cqw}
+.sc .sm-tiles{flex:none}
+.sc .sm-foot{flex:none}

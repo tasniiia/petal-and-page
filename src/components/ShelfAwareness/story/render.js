@@ -203,6 +203,9 @@ function places(D) {
   };
 }
 
+// Keep the last three words of a line together, so text never wraps to a lone word or two.
+const bindEnd = (t) => String(t).replace(/ (\S+) (\S+) (\S+)$/, ' $1\u00A0$2\u00A0$3');
+
 function voices(D) {
   const v = D.voices;
   const maxN = Math.max(...v.groups.map((g) => g.n));
@@ -381,7 +384,7 @@ export function recapHtml(D) {
     .map((g) => `<li>${hd(g.flower, 26)}<div><b>${esc(g.label)}</b><span>${g.count} ${g.count === 1 ? 'book' : 'books'}</span></div></li>`)
     .join('')}</ul></div>${
     s.type
-      ? `<div class="sm-type"><span>Your reader type</span><b>${esc(s.type.name)}</b><p>${esc(s.type.tagline)}</p></div>`
+      ? `<div class="sm-type"><span>Your reader type</span><b style="font-size:${s.type.name.length <= 15 ? 7.4 : s.type.name.length <= 19 ? 6.3 : s.type.name.length <= 24 ? 5.3 : 4.6}cqw">${esc(s.type.name)}</b><p>${esc(bindEnd(s.type.tagline))}</p></div>`
       : ''
   }<div class="sm-stats">${s.stats.map((x) => `<div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('')}</div><div class="sm-tiles">${s.tiles
     .map((t) => `<div style="background:${t.bg}"><b>${esc(t.big)}</b><em>${esc(t.text)}</em></div>`)

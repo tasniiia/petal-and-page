@@ -159,6 +159,19 @@ function sprint(seq, genreOf, labelOf) {
     if (m && Number(m[1]) > 1) return Number(m[1]);
     return 1;
   };
+  // Titles without a "(Series, #n)" tag still group when one author's books open with the same two words
+  // ("Harry Potter and the ...", "Harry Potter and the ..."), as long as at least three of them are in the stretch.
+  const stemOf = (b) => {
+    const w = String(b.title || '').replace(/\s*\(.*$/, '').replace(/[:,\u2013\u2014-].*$/, '').trim().split(/\s+/);
+    while (w.length > 2 && /^(the|a|an)$/i.test(w[0])) w.shift();
+    return w.length >= 2 ? w.slice(0, 2).join(' ') : '';
+  };
+  const stemCount = new Map();
+  books.forEach((b) => {
+    if (/\([^()]*#\s*\d/.test(String(b.title || ''))) return;
+    const k = `${b.author}|${stemOf(b).toLowerCase()}`;
+    stemCount.set(k, (stemCount.get(k) || 0) + 1);
+  });
   const groups = [];
   const bySeries = new Map();
   let total = 0;
@@ -168,6 +181,7 @@ function sprint(seq, genreOf, labelOf) {
     total += vols;
     const m = /\(([^()]*?),?\s*#\s*\d+[^()]*\)/.exec(title);
     let name = m ? m[1].trim() : '';
+    if (!name && stemOf(b) && stemCount.get(`${b.author}|${stemOf(b).toLowerCase()}`) >= 3) name = stemOf(b);
     if (!name && vols > 1) name = title.replace(/\s*[(:,].*$/, '').replace(/\s*\b(box(ed)?\s*set|collection|complete.*)$/i, '').trim();
     if (name) {
       let g = bySeries.get(name);
