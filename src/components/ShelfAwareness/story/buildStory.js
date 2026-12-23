@@ -62,8 +62,8 @@ export function buildStory({ library, metrics, insights: I = {}, slides = [], au
       rows: sp.runList.rows.slice(0, 3).map((r) => ({
         flower: r.flower,
         // A run of several books by one title is a series: say so, so it is clear every one was finished in the stretch.
-        label: r.count > 1 && !/series$/i.test(r.label) ? `${r.label} Series` : r.label,
-        when: r.count > 1 ? `${r.count} books` : r.when,
+        label: (r.count > 1 || r.whole) && !/series$/i.test(r.label) ? `${r.label} Series` : r.label,
+        when: r.count > 1 ? `${r.count} books` : r.whole ? 'whole series' : r.when,
       })),
     };
   }

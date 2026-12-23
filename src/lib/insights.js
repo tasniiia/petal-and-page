@@ -182,7 +182,8 @@ function sprint(seq, genreOf, labelOf) {
     const m = /\(([^()]*?),?\s*#\s*\d+[^()]*\)/.exec(title);
     let name = m ? m[1].trim() : '';
     if (!name && stemOf(b) && stemCount.get(`${b.author}|${stemOf(b).toLowerCase()}`) >= 3) name = stemOf(b);
-    if (!name && vols > 1) name = title.replace(/\s*[(:,].*$/, '').replace(/\s*\b(box(ed)?\s*set|collection|complete.*)$/i, '').trim();
+    const whole = vols === 1 && /\b(complete|collection|box(ed)?\s*set|omnibus|saga|trilogy|series)\b/i.test(title.replace(/\([^()]*#\s*\d+\s*\)/, ''));
+    if (!name && (vols > 1 || whole)) name = title.replace(/\s*[(:,].*$/, '').replace(/\s*\b(box(ed)?\s*set|collection|complete.*)$/i, '').trim();
     if (name) {
       let g = bySeries.get(name);
       if (!g) {
@@ -191,6 +192,7 @@ function sprint(seq, genreOf, labelOf) {
         groups.push(g);
       }
       g.n += vols;
+      if (whole) g.whole = true;
     } else {
       groups.push({ label: title.replace(/\s*\(.*$/, '').trim(), series: false, n: 1, genre: genreOf(b), from: b.dateRead });
     }

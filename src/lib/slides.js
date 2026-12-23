@@ -89,7 +89,7 @@ export function buildSlides({ metrics, insights = {}, library, year = 'all' }) {
       },
       chartWithHero: true,
       runList: {
-        rows: S.groups.slice(0, 6).map((g) => ({ label: g.label, count: g.n, series: g.series, flower: flowerOf(g.genre), when: fmtDay(g.from) })),
+        rows: S.groups.slice(0, 6).map((g) => ({ label: g.label, count: g.n, whole: !!g.whole, series: g.series, flower: flowerOf(g.genre), when: fmtDay(g.from) })),
         more: Math.max(0, S.groups.length - 6),
       },
       body: `It ran ${span}: ${pages.toLocaleString()} pages${perDay ? `, about ${perDay} a day` : ''}.${runText || themeText}`,

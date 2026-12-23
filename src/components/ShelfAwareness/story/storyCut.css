@@ -587,3 +587,15 @@
 .sc .sm-key{gap:1.8cqw}
 .sc .sm-tiles{flex:none}
 .sc .sm-foot{flex:none}
+
+/* Summary poster: let spare height become breathing room between the blocks */
+.sc .sm-in{justify-content:space-between;gap:3.4cqw;padding:5.5cqw 6cqw 5cqw}
+.sc .sm-type{padding:4cqw 5cqw 4.2cqw}
+.sc .sm-stats{padding:1.2cqw 0}
+.sc .sm-tiles{gap:3cqw}
+.sc .sm-tiles div{padding:4cqw 3.4cqw 4.2cqw}
+.sc .sm-foot{margin-top:0;padding-top:1cqw}
+.sc .sm-in{gap:2.6cqw}
+.sc .sm-bq{width:46%}
+.sc .sm-tiles div{padding:3.6cqw 3.2cqw 3.8cqw}
+.sc .sm-type{padding:3.4cqw 5cqw 3.6cqw}

@@ -380,7 +380,7 @@ function outro(D) {
 
 export function recapHtml(D) {
   const s = D.summary;
-  return `<div class="rc rcn"><div class="sm-in"><div class="sm-top"><span>Year in Bloom</span><b>${esc(s.label)}</b></div><div class="sm-hero"><div class="sm-bq">${BQ(s.flowers, 4, { ov: 0.8, dx: 1, dy: 0.72, big: 1.12 })}</div><ul class="sm-key">${s.key
+  return `<div class="rc rcn"><div class="sm-in"><div class="sm-top"><span>Year in Bloom</span><b>${esc(s.label)}</b></div><div class="sm-hero"><div class="sm-bq">${BQ(s.flowers, 4, { ov: 0.8, dx: 1, dy: 0.72, big: 1.12 })}</div><ul class="sm-key">${s.key.slice(0, 4)
     .map((g) => `<li>${hd(g.flower, 26)}<div><b>${esc(g.label)}</b><span>${g.count} ${g.count === 1 ? 'book' : 'books'}</span></div></li>`)
     .join('')}</ul></div>${
     s.type
