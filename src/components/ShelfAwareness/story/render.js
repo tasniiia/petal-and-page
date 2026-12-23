@@ -44,7 +44,7 @@ function binge(D) {
     body: () =>
       `<ul class="rl scl" tabindex="0" aria-label="All ${b.n} books in this stretch">${b.rows
         .map((r) => `<li>${hd(r.flower, 24)}<b>${esc(r.label)}</b><em${r.multi ? ' class="mu"' : ''}>${esc(r.when)}</em></li>`)
-        .join('')}</ul>${b.rows.length > 4 ? `<p class="mo">Scroll for all ${b.rows.length}</p>` : ''}`,
+        .join('')}</ul>${b.rows.length > 4 ? `<p class="mo" hidden></p>` : ''}`,
     p: `${b.pages.toLocaleString()} pages, ${b.pace ? `a book every ${b.pace} ${b.pace === 1 ? 'day' : 'days'}` : 'all in a row'}.`,
   };
 }
@@ -131,7 +131,7 @@ function screen(D) {
     const n = tab === 'film' ? s.filmCount : s.tvCount;
     return `<div class="tabs"><button type="button" data-t="film" class="${tab === 'film' ? 'on' : ''}">Film <i>${s.filmCount}</i></button><button type="button" data-t="tv" class="${tab === 'tv' ? 'on' : ''}">TV <i>${s.tvCount}</i></button></div><ul class="sl2 scl" tabindex="0" aria-label="All ${n} titles">${cur
       .map((x) => `<li><span>${esc(x.label)}</span><em>${x.year || ''}</em></li>`)
-      .join('')}</ul>${cur.length > 5 ? `<p class="mo">Scroll for all ${cur.length}</p>` : ''}`;
+      .join('')}</ul>${cur.length > 5 ? `<p class="mo" hidden></p>` : ''}`;
   };
   return {
     t: 'Page to screen',
@@ -160,7 +160,7 @@ function places(D) {
     body: () =>
       `<div class="mpl${many ? ' scl' : ''}"${many ? ' tabindex="0"' : ''} aria-label="Authors from each country">${pl.rows
         .map((r) => `<div><i style="background:${plotShade(r.count, max)}"></i><span>${esc(r.label)}</span><b>${r.count}</b></div>`)
-        .join('')}</div>${many ? `<p class="mo">Scroll for all ${pl.rows.length} countries</p>` : ''}`,
+        .join('')}</div>${many ? `<p class="mo" hidden></p>` : ''}`,
     p: 'Counted by author citizenship, from Wikidata.',
   };
 }

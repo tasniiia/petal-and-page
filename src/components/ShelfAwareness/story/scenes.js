@@ -467,7 +467,7 @@ export function radioScene(d) {
 export const PLOTS = ['#F591B5', '#E4598D', '#B9245F'];
 export const plotShade = (n, max) => (n >= max * 0.6 ? PLOTS[2] : n > 1 ? PLOTS[1] : PLOTS[0]);
 export function worldScene(rows) {
-  const H = 272;
+  let H = 272;
   const merged = new Map();
   rows.forEach((r) => {
     const m = mapName(r.label);
@@ -487,10 +487,14 @@ export function worldScene(rows) {
     b = Math.max(...bb.map((q) => q[3])) + 26;
   }
   const vw = Math.min(940, Math.max(r - l, (b - t) * AR, 420));
-  const vh = vw / AR;
   const vx = vw >= 940 ? 58 : Math.max(30, Math.min(985 - vw, (l + r) / 2 - vw / 2));
-  const vy = (t + b) / 2 - vh / 2;
   const u = vw / 400; // one card pixel, in map units
+  // Keep the land filling the picture: a strip of water above for the signs, a strip below, and no more than that.
+  // A view of the whole world is wider than it is tall, so its picture is shorter and the list gets the space.
+  const [above, below] = [26, 20];
+  H = Math.min(H, Math.round((MAP_BOTTOM - MAP_TOP) / u + above + below));
+  const vh = H * u;
+  const vy = Math.max(MAP_TOP - above * u, Math.min(MAP_BOTTOM + below * u - vh, (t + b) / 2 - vh / 2));
   const X = (x) => (x - vx) / u;
   const Y = (y) => (y - vy) / u;
 
@@ -546,6 +550,8 @@ export function worldScene(rows) {
   [[372, 175, 0.2, 1], [112, 250, -1, 0], [418, 318, 0, 1], [672, 318, 0, 1], [230, 345, -0.3, 1], [820, 160, 1, 0]].forEach(([mx, my, ox, oy]) => {
     const [x, y] = [X(mx), Y(my)];
     if (x < 34 || x > 366 || y < 30 || y > H - 22 || !clear(x, y, 22)) return;
+    // never moored on top of a country that counts
+    if (spots.some(([p, q]) => Math.abs(p - x) < 40 && q > y - 50 && q < y + 24)) return;
     if (!boat) {
       sea += mo('slide', 0, 2800, `<g transform="translate(${f1(x)},${f1(y)})">${L('M-34,17 q8,-6 16,0 q8,6 16,0 q8,-6 16,0 q8,6 16,0', '#E4F6F8', 2.8)}${mo('rock', 0, 700, `${P('M-25,2 H27 C24,13 17,18 8,18 H-10 C-18,18 -23,12 -25,2z', '#A9562F')}${P('M-25,2 H27 L26,7 H-24z', CR)}${L('M1,2 V-42', '#6B4A33', 3)}${P('M4,-38 C17,-29 23,-15 22,-3 H4z', CR)}${P('M4,-27 C8,-27 13,-27 16,-26 C19,-21 21,-16 21.6,-12 H4z', '#EF6A97')}${P('M-2,-34 C-7,-20 -13,-9 -21,-3 H-2z', '#F7C65B')}${P('M1,-42 l11,3.5 l-11,3.5z', PK)}`, `--n:4;${from(0, 16)}`)}</g>`, `${move(ox * (oy ? H - y : ox < 0 ? x + 40 : 440 - x), oy * (H - y + 40))}--e:cubic-bezier(.3,.5,.4,1);`);
       boat = true;

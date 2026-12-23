@@ -673,7 +673,7 @@
 .sc .hb.mpb{padding:0;background:#BFDDEB}
 .sc .wmap{display:block}
 .sc .mpl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px;row-gap:0;align-content:start}
-.sc .mpl.scl{max-height:148px;overflow-y:auto}
+.sc .mpl.scl{overflow-y:auto}
 .sc .mpl div{display:flex;align-items:center;gap:9px;min-width:0;padding:8px 0;border-bottom:1px solid rgba(37,56,47,.14);font-size:14px}
 .sc .mpl i{flex:none;width:12px;height:12px;border-radius:3px}
 .sc .mpl span{flex:1;min-width:0;font-weight:700;line-height:1.2}
@@ -795,3 +795,6 @@
 .sc .pp-rise{animation:sc-pay .45s cubic-bezier(.22,.8,.3,1) backwards}
 @media (prefers-reduced-motion:reduce){.sc .m-show,.sc .m-snow,.sc .m-ripple{display:none}}
 .sc.sc-still .scl{overflow:hidden!important;padding-right:0!important;-webkit-mask-image:none!important;mask-image:none!important}
+
+/* the scroll bar and the fading last row say there's more; only a shared picture needs it in words */
+.sc .mo[hidden]{display:none!important}

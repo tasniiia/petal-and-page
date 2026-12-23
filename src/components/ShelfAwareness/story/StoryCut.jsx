@@ -74,11 +74,15 @@ async function cardToPng(source) {
   document.body.appendChild(park);
   // A picture can't scroll: keep the rows that fit whole, and say how many more there are.
   wrap.querySelectorAll('.scl').forEach((list) => {
+    const hint = list.parentElement.querySelector('.mo');
+    if (hint && list.scrollHeight > list.clientHeight + 2) {
+      hint.hidden = false;
+      hint.textContent = 'and more'; // holds its line while the rows are measured
+    }
     const floor = list.getBoundingClientRect().bottom + 1;
     const rows = [...list.children];
     const extra = rows.filter((n) => n.getBoundingClientRect().bottom > floor);
     extra.forEach((n) => n.remove());
-    const hint = list.parentElement.querySelector('.mo');
     if (hint) hint.textContent = extra.length ? `and ${extra.length} more` : '';
   });
   inlineSvgStyles(wrap);
