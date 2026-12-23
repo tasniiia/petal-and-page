@@ -42,17 +42,35 @@ function plant(f, h, w, i) {
 
 function binge(D) {
   const b = D.binge;
+  const n = b.plants.length;
+  const W = 360;
+  const H = 160;
+  const L = 28;
+  const R = 332;
+  const B = 126;
+  const step = n > 1 ? (R - L) / (n - 1) : 0;
+  const sz = n > 1 ? Math.max(24, Math.min(42, step * 1.55)) : 52;
+  const stagger = n > 1 && step < sz * 0.78;
+  let g = '';
+  b.plants.forEach((p, i) => {
+    const x = n > 1 ? L + i * step : (L + R) / 2;
+    const h = 34 + p.pct * 70 - (stagger && i % 2 ? 14 : 0);
+    const hy = B - h;
+    const d = i * 90;
+    g += `<g class="pp-rise" style="${dl(i, 90)}"><path d="M${x.toFixed(1)},${B} L${x.toFixed(1)},${(hy + sz * 0.3).toFixed(1)}" stroke="#6DB383" stroke-width="3.2" stroke-linecap="round" fill="none"/><path d="M${x.toFixed(1)},${(B - h * 0.38).toFixed(1)} q${(sz * 0.3).toFixed(1)},-2 ${(sz * 0.36).toFixed(1)},-${(sz * 0.3).toFixed(1)} q-${(sz * 0.3).toFixed(1)},0 -${(sz * 0.36).toFixed(1)},${(sz * 0.3).toFixed(1)}z" fill="#7FBE91"/><svg x="${(x - sz / 2).toFixed(1)}" y="${(hy - sz / 2).toFixed(1)}" width="${sz}" height="${sz}" viewBox="-30 -30 60 60" aria-hidden="true"><use href="#hd-${p.flower}"/></svg>${p.vols > 1 ? `<g transform="translate(${(x + sz * 0.22).toFixed(1)} ${(hy - sz * 0.62).toFixed(1)})"><rect x="-13" y="-9" width="26" height="16" rx="8" fill="#EF6A97"/><text x="0" y="3" text-anchor="middle" class="bzx">&#215;${p.vols}</text></g>` : ''}</g>`;
+  });
+  const svg = `<svg class="bz-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${n} books finished between ${esc(b.from)} and ${esc(b.to)}; a taller stem is a longer book" width="100%"><line x1="${L - 16}" x2="${R + 16}" y1="${B}" y2="${B}" stroke="#7A604A" stroke-width="5" stroke-linecap="round"/>${g}<text x="${L - 10}" y="${B + 24}" class="bzd">${esc(b.from)}</text><text x="${R + 10}" y="${B + 24}" text-anchor="end" class="bzd">${esc(b.to)}</text><line x1="${L + 46}" x2="${R - 46}" y1="${B + 19}" y2="${B + 19}" stroke="rgba(255,255,255,.28)" stroke-width="2" stroke-linecap="round"/></svg>`;
+  const top = `<div class="bz-top"><b>${b.n}</b><span><i>${b.n === 1 ? 'book' : 'books'}</i>in ${b.days} ${b.days === 1 ? 'day' : 'days'}</span></div>`;
   return {
     f: 'sunflower',
     t: 'The binge',
-    hero: () =>
-      band(`${bigtxt(b.days, b.unit)}<div class="gd">${b.plants.map((p, i) => plant(p.flower, 64 + p.pct * 0.7, 54, i)).join('')}</div><div class="soil"></div>`, 1, 'pt'),
-    h: b.headline,
+    hero: () => band(`${top}${svg}`, 1, 'bz'),
+    h: 'Your busiest stretch',
     body: () =>
-      `<ul class="rl">${b.rows
-        .map((r) => `<li>${hd(r.flower, 24)}<b>${esc(r.label)}</b><em>${esc(r.when)}</em></li>`)
-        .join('')}</ul>`,
-    p: b.body,
+      `<ul class="rl scl" tabindex="0" aria-label="All ${b.n} books in this stretch">${b.rows
+        .map((r) => `<li>${hd(r.flower, 24)}<b>${esc(r.label)}</b><em${r.multi ? ' class="mu"' : ''}>${esc(r.when)}</em></li>`)
+        .join('')}</ul>${b.rows.length > 4 ? `<p class="mo">Scroll for all ${b.rows.length}</p>` : ''}`,
+    p: `${b.pages.toLocaleString()} pages, ${b.pace ? `a book every ${b.pace} ${b.pace === 1 ? 'day' : 'days'}` : 'all in a row'}.`,
   };
 }
 

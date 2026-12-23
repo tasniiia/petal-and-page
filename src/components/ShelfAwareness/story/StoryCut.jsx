@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { toPng } from 'html-to-image';
 import { X, ChevronLeft, ChevronRight } from '../../ui/icons';
-import { shareImage } from '../../../lib/share';
+import { appLinks, canShareFiles, copyImage, downloadImage, shareImage } from '../../../lib/share';
 import { buildDeck } from './render';
 import './storyCut.css';
 
@@ -53,7 +53,17 @@ async function cardToPng(el) {
   wrap.appendChild(clone);
   document.body.appendChild(wrap);
   try {
-    return await toPng(wrap, { pixelRatio: 3, cacheBust: false });
+    // Fonts and drawings can trip the first attempt (Safari especially), so retry, then retry without embedding fonts.
+    const opts = { pixelRatio: 3, cacheBust: false };
+    try {
+      return await toPng(wrap, opts);
+    } catch {
+      try {
+        return await toPng(wrap, opts);
+      } catch {
+        return await toPng(wrap, { ...opts, skipFonts: true });
+      }
+    }
   } finally {
     wrap.remove();
   }
@@ -86,9 +96,12 @@ export default function StoryCut({ data, startAtEnd = false, onClose }) {
   const [cur, setCur] = useState(startAtEnd ? last : 0);
   const [, force] = useState(0);
   const [note, setNote] = useState('');
+  const [sheet, setSheet] = useState(null); // { url, name } while the share sheet is open
   const host = useRef(null);
   const scale = useFitScale();
   const noteTimer = useRef(null);
+  const sheetRef = useRef(null);
+  sheetRef.current = sheet;
 
   const html = useMemo(() => deck.render(cur), [deck, cur]);
   const goNext = useCallback(() => setCur((c) => Math.min(c + 1, last)), [last]);
@@ -113,7 +126,7 @@ export default function StoryCut({ data, startAtEnd = false, onClose }) {
     function onKey(e) {
       if (e.key === 'ArrowRight') goNext();
       if (e.key === 'ArrowLeft') goPrev();
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') (sheetRef.current ? setSheet(null) : onClose());
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -131,19 +144,34 @@ export default function StoryCut({ data, startAtEnd = false, onClose }) {
     try {
       const url = await cardToPng(el);
       if (mode === 'save') {
-        const a = document.createElement('a');
-        a.download = `${name}.png`;
-        a.href = url;
-        a.click();
+        downloadImage(url, `${name}.png`);
         say('Saved to your device.');
       } else {
         const r = await shareImage(url, `${name}.png`, 'My year in books');
-        if (r === 'saved') say('Saved to your device.');
+        // No file sharing here, or the browser wanted a fresh tap: offer the app's own share sheet.
+        if (r === 'unsupported' || r === 'blocked') setSheet({ url, name });
       }
     } catch (err) {
       console.warn('[Petal & Page] Could not make that image:', err?.message || err);
-      say('Could not make an image of that card.');
+      if (mode === 'share') setSheet({ url: null, name }); // the links still work without the picture
+      else say('Could not make an image of that card.');
     }
+  }
+
+  async function sheetShare() {
+    const r = await shareImage(sheet.url, `${sheet.name}.png`, 'My year in books');
+    if (r === 'shared') setSheet(null);
+    else if (r === 'blocked') say('Your browser could not open the share menu. Save the image instead.');
+  }
+  function sheetInstagram() {
+    downloadImage(sheet.url, `${sheet.name}.png`);
+    say('Saved. Open Instagram, start a story and pick this image.');
+    // On a phone this opens Instagram's story camera; elsewhere it quietly does nothing.
+    if (/iPhone|iPad|Android/i.test(navigator.userAgent)) setTimeout(() => { window.location.href = 'instagram://story-camera'; }, 700);
+    setSheet(null);
+  }
+  async function sheetCopy() {
+    say((await copyImage(sheet.url)) ? 'Image copied. Paste it into a chat or post.' : 'Could not copy here. Try Save image.');
   }
 
   function onHostClick(e) {
@@ -199,6 +227,40 @@ export default function StoryCut({ data, startAtEnd = false, onClose }) {
       >
         <ChevronRight className="w-8 h-8" />
       </button>
+
+
+      {sheet && (
+        <div className="shs-back" onClick={() => setSheet(null)}>
+          <div className="shs" role="dialog" aria-modal="true" aria-label="Share this card" onClick={(e) => e.stopPropagation()}>
+            <div className="shs-top">
+              {sheet.url && <img src={sheet.url} alt="" className="shs-thumb" />}
+              <div>
+                <b>Share this card</b>
+                <span>{sheet.url ? 'Pick where it goes.' : 'The picture could not be made this time, but you can still share a link.'}</span>
+              </div>
+              <button type="button" className="shs-x" onClick={() => setSheet(null)} aria-label="Close share options">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            {sheet.url && canShareFiles() && (
+              <button type="button" className="shs-main" onClick={sheetShare}>
+                Share to Instagram, Messages and more
+              </button>
+            )}
+            <div className="shs-grid">
+              {sheet.url && <button type="button" onClick={sheetInstagram}>Instagram</button>}
+              {appLinks().map((l) => (
+                <a key={l.id} href={l.href} target="_blank" rel="noopener noreferrer">
+                  {l.label}
+                </a>
+              ))}
+              {sheet.url && <button type="button" onClick={sheetCopy}>Copy image</button>}
+              {sheet.url && <button type="button" onClick={() => { downloadImage(sheet.url, `${sheet.name}.png`); say('Saved to your device.'); }}>Save image</button>}
+            </div>
+            <p className="shs-note">App links share the words and a link. To post the picture itself, save or copy it first.</p>
+          </div>
+        </div>
+      )}
 
       {note && (
         <div id="toast" role="status">

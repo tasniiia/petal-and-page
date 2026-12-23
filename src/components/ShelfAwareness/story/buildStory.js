@@ -52,19 +52,28 @@ export function buildStory({ library, metrics, insights: I = {}, slides = [], au
 
   // ---- the binge ----
   const sp = slide('sprint');
-  if (sp) {
+  if (sp && I.sprint) {
+    const S = I.sprint;
+    const maxPages = Math.max(...S.books.map((b) => b.pages || 0), 1);
+    const dateFmt = (d, withYear) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(withYear ? { year: 'numeric' } : {}) });
     D.binge = {
-      days: sp.hero.big,
-      unit: sp.hero.unit,
-      plants: sp.hero.plants,
-      headline: sp.headline,
-      body: sp.body,
-      rows: sp.runList.rows.slice(0, 3).map((r) => ({
-        flower: r.flower,
-        // A run of several books by one title is a series: say so, so it is clear every one was finished in the stretch.
-        label: (r.count > 1 || r.whole) && !/series$/i.test(r.label) ? `${r.label} Series` : r.label,
-        when: r.count > 1 ? `${r.count} books` : r.whole ? 'whole series' : r.when,
+      n: S.n,
+      days: S.days,
+      from: dateFmt(S.from, false),
+      to: dateFmt(S.to, S.from.getFullYear() !== S.to.getFullYear()),
+      year: S.to.getFullYear(),
+      // One flower per book entry, in the order you finished them; a taller stem is a longer book.
+      plants: S.books.map((b, i) => ({ flower: flowerOf(S.genres[i]), pct: (b.pages || 0) / maxPages, vols: S.volumes?.[i] || 1 })),
+      // Every book in the stretch, grouped by series, so the list adds up to the number up top.
+      rows: S.groups.map((g) => ({
+        flower: flowerOf(g.genre),
+        label: (g.n > 1 || g.whole) && g.series && !/series$/i.test(g.label) ? `${g.label} Series` : cleanTitle(g.label),
+        when: g.n > 1 ? `${g.n} books` : g.whole ? 'whole series' : dateFmt(g.from, false),
+        multi: g.n > 1 || !!g.whole,
       })),
+      pace: S.n && S.days ? Math.round((S.days / S.n) * 10) / 10 : null,
+      pages: S.pages,
+      perDay: S.perDay,
     };
   }
 

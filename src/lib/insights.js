@@ -209,6 +209,7 @@ function sprint(seq, genreOf, labelOf) {
     theme,
     perDay: days ? Math.round(pages / days) : null,
     books,
+    volumes: books.map((b) => volumesOf(b.title)),
     genres: books.map((b) => genreOf(b)),
   };
 }
