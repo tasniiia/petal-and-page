@@ -24,26 +24,26 @@ export function readerType({ read, hype, yearOf, inSeries = () => false, genreOf
 
   if (n >= MIN) {
     // Little-known books: usually about one in six.
-    if (hype?.n >= 12) add('secret', (hype.gems / 100 - 0.28) / 0.14, `${hype.gems}%`, 'of your books are ones few people have read');
+    if (hype?.n >= 12) add('secret', (hype.gems / 100 - 0.28) / 0.14, `${hype.gems}%`, 'of your books are hidden gems');
 
     // Hard to please: Goodreads readers tend to average close to 4.
     const rated = read.map((b) => b.myRating).filter((r) => r > 0);
     if (rated.length >= MIN) {
       const avg = rated.reduce((s, r) => s + r, 0) / rated.length;
       const fives = rated.filter((r) => r === 5).length;
-      if (fives / rated.length <= 0.2) add('prickly', (3.6 - avg) / 0.25, fives, `of ${rated.length} books you rated earned a full 5 out of 5`);
+      if (fives / rated.length <= 0.2) add('prickly', (3.6 - avg) / 0.25, fives, `of ${rated.length} ratings were a 5 out of 5`);
     }
 
     // Older books: published more than 50 years ago.
     const years = read.map(yearOf).filter((y) => Number.isFinite(y) && y <= now.getFullYear());
     if (years.length >= MIN) {
       const old = years.filter((y) => now.getFullYear() - y > 50).length;
-      add('soul', (old / years.length - 0.3) / 0.15, old, `of your ${years.length} books are more than 50 years old`);
+      add('soul', (old / years.length - 0.3) / 0.15, old, `of ${years.length} books are over 50 years old`);
     }
 
     // Series: a typical shelf is about a third series books.
     const inS = read.filter(inSeries).length;
-    add('rabbit', (inS / n - 0.5) / 0.15, inS, `of your ${n} books belong to a series`);
+    add('rabbit', (inS / n - 0.5) / 0.15, inS, `of ${n} books belong to a series`);
 
     // Range: how many genres get a real share, so one stray book in a genre doesn't count for much.
     const tally = {};
@@ -56,7 +56,7 @@ export function readerType({ read, hype, yearOf, inSeries = () => false, genreOf
     const dated = read.filter((b) => b.dateRead && Number.isFinite(b.originalPublicationYear));
     if (dated.length >= MIN) {
       const fresh = dated.filter((b) => new Date(b.dateRead).getFullYear() <= b.originalPublicationYear).length;
-      add('early', (fresh / dated.length - 0.25) / 0.12, fresh, `of ${dated.length} books read the same year they came out`);
+      add('early', (fresh / dated.length - 0.25) / 0.12, fresh, `of ${dated.length} read the year they came out`);
     }
 
     // Pace and steadiness come from finish dates. Several books on one day is often a bulk import, so a day counts once.
@@ -66,20 +66,20 @@ export function readerType({ read, hype, yearOf, inSeries = () => false, genreOf
       const every = span / (days.length - 1);
       if (span >= 28) {
         const d = Math.max(1, Math.round(every));
-        add('worm', (9 - every) / 2.5, d, `${d === 1 ? 'day' : 'days'} between one finished book and the next, on average`);
+        add('worm', (9 - every) / 2.5, d, `${d === 1 ? 'day' : 'days'} between books, on average`);
       }
 
       const at = (t) => new Date(t).getFullYear() * 12 + new Date(t).getMonth();
       const months = at(days[days.length - 1]) - at(days[0]) + 1;
       const active = new Set(days.map(at)).size;
       // A steady month is easier to come by than a fast week, so this one tops out lower.
-      if (months >= 6) add('ever', Math.min(1.5, (active / months - 0.75) / 0.12), active, active === months ? 'months in a row with a book finished' : `of ${months} months had a book finished in them`);
+      if (months >= 6) add('ever', Math.min(1.5, (active / months - 0.75) / 0.12), active, active === months ? 'months in a row with a book finished' : `of ${months} months had a finished book`);
     }
   }
 
   found.sort((a, b) => b.score - a.score);
   // With plenty of books, a habit that's only nearly past typical still says more than none. Being picky has to be earned.
   const clear = found.find((f) => f.score > 0) || (n >= 20 && found.find((f) => f.score > -0.6 && f.id !== 'prickly'));
-  const top = clear || { id: 'slow', why: n === 1 ? { big: '1', text: 'book, given all the time it deserved' } : { big: String(n), text: 'books, each one read at its own pace' } };
+  const top = clear || { id: 'slow', why: n === 1 ? { big: '1', text: 'book, given all the time it needed' } : { big: String(n), text: 'books, each read at its own pace' } };
   return { id: top.id, ...TYPES[top.id], why: top.why };
 }
