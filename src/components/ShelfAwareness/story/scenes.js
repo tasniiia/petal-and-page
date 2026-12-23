@@ -1,6 +1,6 @@
 // The garden scenes behind the Year in Bloom cards. Each one is a drawing made from the reader's own numbers.
 // A flower appears only where it stands for a book. No dotted textures and no tight groups of small circles.
-import { COUNTRIES, MAP_TOP, MAP_BOTTOM, mapName } from '../../../lib/worldMap';
+import { COUNTRIES, MAP_BOX, mapName } from '../../../lib/worldMap';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 const e = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ESC[c]);
@@ -463,11 +463,11 @@ export function radioScene(d) {
   return frame(s, `A garden radio with a tuner marked in decades, set to ${d.bins[d.peak].label}. ${d.bins.map((b) => `${b.label}: ${b.n}`).join('. ')}`);
 }
 
-// ---------------------------------------------------------------- where authors are from: the world as a garden pond with lawns
+// ---------------------------------------------------------------- where authors are from: the whole world, planted where your authors are
 export const PLOTS = ['#F591B5', '#E4598D', '#B9245F'];
 export const plotShade = (n, max) => (n >= max * 0.6 ? PLOTS[2] : n > 1 ? PLOTS[1] : PLOTS[0]);
+const BOAT = [712, 382]; // map units
 export function worldScene(rows) {
-  let H = 272;
   const merged = new Map();
   rows.forEach((r) => {
     const m = mapName(r.label);
@@ -476,89 +476,37 @@ export function worldScene(rows) {
   const lit = [...merged].map(([name, n]) => ({ name, n })).sort((p, q) => q.n - p.n);
   const max = Math.max(1, ...rows.map((r) => r.count));
 
-  // Frame the countries that matter, with room above for their signs.
-  const AR = 400 / H;
-  let [l, t, r, b] = [40, MAP_TOP, 980, MAP_BOTTOM];
-  if (lit.length) {
-    const bb = lit.map((c) => COUNTRIES[c.name][4]);
-    l = Math.min(...bb.map((q) => q[0])) - 30;
-    t = Math.min(...bb.map((q) => q[1])) - 44;
-    r = Math.max(...bb.map((q) => q[2])) + 30;
-    b = Math.max(...bb.map((q) => q[3])) + 26;
-  }
-  const vw = Math.min(940, Math.max(r - l, (b - t) * AR, 420));
-  const vx = vw >= 940 ? 58 : Math.max(30, Math.min(985 - vw, (l + r) / 2 - vw / 2));
-  const u = vw / 400; // one card pixel, in map units
-  // Keep the land filling the picture: a strip of water above for the signs, a strip below, and no more than that.
-  // A view of the whole world is wider than it is tall, so its picture is shorter and the list gets the space.
-  const [above, below] = [26, 20];
-  H = Math.min(H, Math.round((MAP_BOTTOM - MAP_TOP) / u + above + below));
-  const vh = H * u;
-  const vy = Math.max(MAP_TOP - above * u, Math.min(MAP_BOTTOM + below * u - vh, (t + b) / 2 - vh / 2));
-  const X = (x) => (x - vx) / u;
-  const Y = (y) => (y - vy) / u;
+  // Always the whole world, with the same strip of water on every side. An island nation out past the edge of the
+  // frame widens it, so nobody's country is left off.
+  const PAD = 20;
+  let [l, t, r, b] = MAP_BOX;
+  lit.forEach(({ name }) => {
+    const [x, y] = COUNTRIES[name];
+    [l, t, r, b] = [Math.min(l, x - 8), Math.min(t, y - 8), Math.max(r, x + 8), Math.max(b, y + 8)];
+  });
+  const u = (r - l) / (400 - PAD * 2); // one card pixel, in map units
+  const H = Math.round((b - t) / u + PAD * 2);
+  const X = (x) => PAD + (x - l) / u;
+  const Y = (y) => PAD + (y - t) / u;
 
-  const isLit = new Set(lit.map((c) => c.name));
-  const all = Object.entries(COUNTRIES).filter(([, c]) => c[3]);
-  const land = all.map(([, c]) => c[3]).join('');
-  const lift = 5 * u;
-  const pathAt = (d, dy, fill, stroke, w) => `<path transform="translate(0,${f1(dy)})" d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${f1(w)}" stroke-linejoin="round"/>`;
-  let g = pathAt(land, lift, '#A9DCE3', '#A9DCE3', 13 * u) + pathAt(land, lift, '#8A5F3E', '#8A5F3E', 2.6 * u) + pathAt(land, 0, '#8CC68F', '#8CC68F', 2.6 * u);
+  const land = Object.values(COUNTRIES).filter((c) => c[2] > 60 && c[0] < r).map((c) => c[3]).join('');
+  let g = `<path d="${land}" fill="#8CC68F" stroke="#8CC68F" stroke-width="${f1(0.9 * u)}" stroke-linejoin="round"/>`;
+  let pins = '';
   lit.forEach((c, i) => {
     const [x, y, area, d] = COUNTRIES[c.name];
     const fill = plotShade(c.n, max);
-    g += mo('fade', 350 + Math.min(i, 9) * 190, 450, d ? pathAt(d, 0, fill, area < 90 ? fill : '#FFF6E4', (area < 90 ? 3 : area < 600 ? 0.6 : 1.3) * u) : `<path d="M${x},${f1(y - 6 * u)} l${f1(6 * u)},${f1(6 * u)} l${f1(-6 * u)},${f1(6 * u)} l${f1(-6 * u)},${f1(-6 * u)}z" fill="${fill}" stroke="#FFF6E4" stroke-width="${f1(1.3 * u)}"/>`);
-  });
-
-  // Signs for the biggest few: each stands on its own country and never covers another one's.
-  const boxes = [];
-  const spots = lit.map((c) => [X(COUNTRIES[c.name][0]), Y(COUNTRIES[c.name][1])]);
-  let signs = '';
-  lit.slice(0, 7).forEach((c, i) => {
-    if (boxes.length >= 5) return;
-    const name = { 'United Kingdom': 'UK', 'United States': 'USA', 'United Arab Emirates': 'UAE' }[c.name] || c.name;
-    if (name.length > 13) return;
-    const text = `${name} ${c.n}`;
-    const w = wide(text, 13) + 24;
-    const [px, py] = spots[i];
-    for (const [dx, up] of [[0, 15], [w * 0.3, 15], [-w * 0.3, 15], [0, 27], [w * 0.36, 27], [-w * 0.36, 27]]) {
-      const box = [px + dx - w / 2, py - up - 24, w, 24];
-      if (box[0] < 6 || box[0] + w > 394 || box[1] < 6) continue;
-      if (boxes.some((o) => box[0] < o[0] + o[2] + 4 && o[0] < box[0] + w + 4 && box[1] < o[1] + o[3] + 4 && o[1] < box[1] + 28)) continue;
-      if (spots.some(([a, z], j) => j !== i && a > box[0] - 3 && a < box[0] + w + 3 && z > box[1] - 4 && z < box[1] + 29)) continue;
-      boxes.push(box);
-      signs += mo('stake', 480 + i * 190, 400, `${L(`M${f1(px)},${f1(py + 3)} V${f1(box[1] + 18)}`, '#8A5F3E', 4)}${R(box[0], box[1] + 3, w, 24, 6, '#D9A871')}${R(box[0], box[1], w, 24, 6, '#F3CF9E')}${T(box[0] + w / 2, box[1] + 16.6, text, 13, 800, INK, 'middle', 'd')}`);
-      return;
+    const at = 350 + Math.min(i, 9) * 170;
+    if (d) g += mo('fade', at, 450, `<path d="${d}" fill="${fill}" stroke="#FFF6E4" stroke-width="${f1(0.6 * u)}" stroke-linejoin="round"/>`);
+    // too small to see at this size, so a pin marks the spot
+    if (area / (u * u) < 26) {
+      const [px, py] = [X(x), Y(y)];
+      pins += mo('fade', at, 160, mo('drop', at, 450, P(`M${f1(px)},${f1(py)} C${f1(px - 2)},${f1(py - 4)} ${f1(px - 5)},${f1(py - 6)} ${f1(px - 5)},${f1(py - 9.5)} a5,5 0 0 1 10,0 C${f1(px + 5)},${f1(py - 6)} ${f1(px + 2)},${f1(py - 4)} ${f1(px)},${f1(py)}z`, fill, 'stroke="#FFF6E4" stroke-width="1.2" stroke-linejoin="round"'), '--y:-26px;'));
     }
   });
-  const clear = (x, y, rad) => !boxes.some((o) => x > o[0] - rad && x < o[0] + o[2] + rad && y > o[1] - rad && y < o[1] + o[3] + rad + 14);
-
-  // Trees on the lawns nobody is from yet
-  let trees = '';
-  let nT = 0;
-  all.filter(([nme, c]) => !isLit.has(nme) && c[2] > 1500).sort((p, q) => q[1][2] - p[1][2]).forEach(([, c]) => {
-    const [x, y] = [X(c[0]), Y(c[1])];
-    if (nT > 8 || x < 14 || x > 386 || y < 24 || y > H - 8 || !clear(x, y, 10)) return;
-    const k = nT % 2;
-    trees += L(`M${f1(x)},${f1(y + 4)} v-8`, '#7A4E34', 3) + (k ? P(`M${f1(x - 8)},${f1(y - 3)} L${f1(x)},${f1(y - 23)} L${f1(x + 8)},${f1(y - 3)}z`, G1) : `<ellipse cx="${f1(x)}" cy="${f1(y - 12)}" rx="8.5" ry="10" fill="${G2}"/>`);
-    nT++;
-  });
-  // A paper boat and ripples, wherever there is open water in view
-  let sea = '';
-  let boat = false;
-  // each spot comes with the open water it is reached from, so the boat never crosses land
-  [[372, 175, 0.2, 1], [112, 250, -1, 0], [418, 318, 0, 1], [672, 318, 0, 1], [230, 345, -0.3, 1], [820, 160, 1, 0]].forEach(([mx, my, ox, oy]) => {
-    const [x, y] = [X(mx), Y(my)];
-    if (x < 34 || x > 366 || y < 30 || y > H - 22 || !clear(x, y, 22)) return;
-    // never moored on top of a country that counts
-    if (spots.some(([p, q]) => Math.abs(p - x) < 40 && q > y - 50 && q < y + 24)) return;
-    if (!boat) {
-      sea += mo('slide', 0, 2800, `<g transform="translate(${f1(x)},${f1(y)})">${L('M-34,17 q8,-6 16,0 q8,6 16,0 q8,-6 16,0 q8,6 16,0', '#E4F6F8', 2.8)}${mo('rock', 0, 700, `${P('M-25,2 H27 C24,13 17,18 8,18 H-10 C-18,18 -23,12 -25,2z', '#A9562F')}${P('M-25,2 H27 L26,7 H-24z', CR)}${L('M1,2 V-42', '#6B4A33', 3)}${P('M4,-38 C17,-29 23,-15 22,-3 H4z', CR)}${P('M4,-27 C8,-27 13,-27 16,-26 C19,-21 21,-16 21.6,-12 H4z', '#EF6A97')}${P('M-2,-34 C-7,-20 -13,-9 -21,-3 H-2z', '#F7C65B')}${P('M1,-42 l11,3.5 l-11,3.5z', PK)}`, `--n:4;${from(0, 16)}`)}</g>`, `${move(ox * (oy ? H - y : ox < 0 ? x + 40 : 440 - x), oy * (H - y + 40))}--e:cubic-bezier(.3,.5,.4,1);`);
-      boat = true;
-    } else sea += L(`M${f1(x - 13)},${f1(y)} q6.5,-5 13,0 q6.5,5 13,0`, '#A9DCE3', 3);
-  });
-  const s = R(0, 0, 400, H, 0, '#6FB9C9') + `<g transform="scale(${(1 / u).toFixed(5)}) translate(${f1(-vx)},${f1(-vy)})">${g}</g>` + sea + trees + signs;
-  return frame(s, `The world as a garden: lawns for land, a pond for the sea. ${rows.map((x) => `${x.label}: ${x.count}`).join(', ')}`, H);
+  // One small boat, sailing up the open Atlantic to rest between North America and Africa, clear of land the whole way.
+  const boat = mo('slide', 0, 5600, `<g transform="translate(${f1(X(BOAT[0]))},${f1(Y(BOAT[1]))}) scale(.34)">${L('M-34,17 q8,-6 16,0 q8,6 16,0 q8,-6 16,0 q8,6 16,0', '#E4F6F8', 2.8)}${mo('rock', 0, 1400, `${P('M-25,2 H27 C24,13 17,18 8,18 H-10 C-18,18 -23,12 -25,2z', '#A9562F')}${P('M-25,2 H27 L26,7 H-24z', CR)}${L('M1,2 V-42', '#6B4A33', 3)}${P('M4,-38 C17,-29 23,-15 22,-3 H4z', CR)}${P('M4,-27 C8,-27 13,-27 16,-26 C19,-21 21,-16 21.6,-12 H4z', '#EF6A97')}${P('M-2,-34 C-7,-20 -13,-9 -21,-3 H-2z', '#F7C65B')}${P('M1,-42 l11,3.5 l-11,3.5z', PK)}`, `--n:4;${from(0, 16)}`)}</g>`, `${move(62, H - Y(BOAT[1]) + 26)}--e:cubic-bezier(.3,.5,.4,1);`);
+  const s = R(0, 0, 400, H, 0, '#6FB9C9') + `<g transform="translate(${PAD},${PAD}) scale(${(1 / u).toFixed(5)}) translate(${-l},${-t})">${g}</g>` + boat + pins;
+  return frame(s, `A map of the world with your authors' countries in pink. ${rows.map((x) => `${x.label}: ${x.count}`).join(', ')}`, H);
 }
 
 // ---------------------------------------------------------------- older than you: tree rings
