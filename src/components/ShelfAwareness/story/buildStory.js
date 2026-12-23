@@ -291,7 +291,7 @@ export function buildStory({ library, metrics, insights: I = {}, slides = [], au
   }
   if (D.places) tiles.push({ big: String(D.places.countries), text: `${D.places.countries === 1 ? 'country' : 'countries'} your authors call home` });
   // The reader-type banner already says which day you finish most, and the key list already ranks genres, so neither repeats as a tile.
-  if (D.fan) tiles.push({ big: String(D.fan.count), text: `books by ${D.fan.author}` });
+  if (D.fan) tiles.push({ big: String(D.fan.count), text: metrics.devotedFan?.isTie ? `books\u00a0each by ${metrics.devotedFan.tiedAuthors.length} favorite authors` : `books by ${D.fan.author}` });
   if (D.screen) tiles.push({ big: `${D.screen.pct}%`, text: 'of your books have been adapted' });
   // Distinct fallbacks, so the poster always has three tiles that say three different things.
   const five = read.filter((b) => b.myRating === 5).length;

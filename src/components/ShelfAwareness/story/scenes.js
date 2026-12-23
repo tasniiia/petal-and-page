@@ -782,7 +782,7 @@ const TYPE_ART = {
   },
   // a basket after a good day out: a little of everything, books included
   forager() {
-    let s = hills('#FBE6C6') + `<circle cx="70" cy="50" r="24" fill="#FFC557"/>` + cloud(332, 40, 0.8) + shade(200, 226, 80);
+    let s = hills('#FBE6C6') + `<circle cx="70" cy="50" r="24" fill="#FFC557"/>` + cloud(340, 40, 0.8) + shade(200, 226, 80);
     s += L('M134,158 C134,54 266,54 266,158', '#8A5F3E', 11) + L('M134,158 C134,54 266,54 266,158', '#B97F4E', 5);
     const cap = (x, y, k, c, c2) => `<g transform="translate(${x},${y}) scale(${k})">${P('M-9,0 C-8,-16 8,-16 9,0 L11,34 H-11z', '#FBEBD2')}${P('M-9,0 C-8,-10 -3,-12 -1,-12 L0,34 H-11z', '#EAD5B2')}${P('M-32,-6 C-30,-36 30,-36 32,-6 C22,3 -22,3 -32,-6z', c)}${P('M-32,-6 C-30,-32 6,-38 12,-27 C-8,-26 -20,-16 -20,-1 C-26,-2 -30,-4 -32,-6z', c2)}</g>`;
     const stood = (x, y, w, h, rot, c) => `<g transform="translate(${x},${y}) rotate(${rot})">${R(-w / 2, -h, w, h, 4, c)}${R(-w / 2, -h + 9, w, 5, 0, 'rgba(37,56,47,.18)')}${R(-w / 2, -h + 22, w, 5, 0, 'rgba(37,56,47,.18)')}</g>`;

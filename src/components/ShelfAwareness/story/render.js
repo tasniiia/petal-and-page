@@ -1,6 +1,7 @@
 // Year in Bloom "Story Cut": turns story data (buildStory.js) into the cards you tap through.
 // Every card is a small string template so the same markup can be shown on screen and exported as an image.
 import BQ from './bouquet';
+import { siteUrl } from '../../../lib/share';
 import { LEAVES, bingeScene, snailScene, packetScene, shadowScene, pumpkinScene, benchScene, bulbScene, frogScene, movieScene, clocheScene, plotShade, worldScene, markerScene, radioScene, ringScene, typeScene, typeCrop, pothosScene } from './scenes';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
@@ -259,19 +260,13 @@ function outro(D) {
 // the summary poster
 // ---------------------------------------------------------------------------
 
-/** Where a friend who sees the picture can go. Off the web (or on a test address) it just says what this is. */
-function siteLine() {
-  const h = typeof location !== 'undefined' && /^https?:$/.test(location.protocol) ? location.host.replace(/^www\./, '') : '';
-  return h && !/^(localhost|127\.|\[)/.test(h) ? `Grow yours: ${h}` : 'Made from a Goodreads export';
-}
-
 export function recapHtml(D) {
   const s = D.summary;
   return `<div class="rc rcn"><div class="sm-in"><div class="sm-top"><b>${esc(s.title)}</b><span>${esc(s.label)}</span></div><div class="sm-stats${s.stats.reduce((n, x) => n + String(x[0]).length, 0) > 13 ? ' sm-wide' : ''}">${s.stats.map((x) => `<div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('')}</div><div class="sm-hero"><div class="sm-bq">${BQ(s.flowers, 4, { ov: 0.8, dx: 1, dy: 0.72, big: 1.12 })}</div><div class="sm-list"><h4>${s.key.length > 1 ? 'Most-read genres' : 'Most-read genre'}</h4><ul class="sm-key">${s.key.slice(0, 4)
     .map((g) => `<li>${hd(g.flower, 26)}<div><b>${esc(g.label)}</b><span>${g.count} ${g.count === 1 ? 'book' : 'books'}</span></div></li>`)
     .join('')}</ul></div></div><div class="sm-type" style="--tb:${s.type.bg}">${typeCrop(s.type.id)}<div class="tx"><span>Your reader type</span><b>${esc(s.type.name)}</b><p>${esc(s.type.tagline)}</p></div></div><div class="sm-tiles">${s.tiles
     .map((t) => `<div><b>${esc(t.big)}</b><em>${esc(t.text)}</em></div>`)
-    .join('')}</div><div class="sm-foot"><span>Petal &amp; Page</span><i>${esc(siteLine())}</i></div></div></div>`;
+    .join('')}</div><div class="sm-foot"><p>Grow yours with <a href="${esc(siteUrl() || '/')}" target="_blank" rel="noopener">Petal &amp; Page</a></p></div></div></div>`;
 }
 
 // ---------------------------------------------------------------------------

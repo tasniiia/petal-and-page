@@ -851,3 +851,25 @@
 /* close: light on the dark backdrop; on short screens it sits over the card, so it takes the card's own ink */
 .sc>button[aria-label="Close"]{color:rgba(255,255,255,.9)!important}
 @media (max-height:700px) and (max-width:640px){.sc>button[aria-label="Close"]{color:#25382F!important}.sc:has(.card.dk)>button[aria-label="Close"]{color:#fff!important}}
+.sc .rc.rcn .sm-foot{justify-content:center}
+.sc .rc.rcn .sm-foot p{margin:0;font-weight:700;font-size:3.5cqw;line-height:1.2;color:rgba(255,255,255,.85)}
+.sc .rc.rcn .sm-foot a{position:relative;color:#F9B4CB;font-weight:800;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.8cqw;pointer-events:auto}
+.sc .rc.rcn .sm-foot a::after{content:'';position:absolute;inset:-12px -10px}
+.sc .rc.rcn .sm-foot a:focus-visible{outline:2px solid #F9B4CB;outline-offset:3px;border-radius:4px}
+/* a picture can't be tapped, so there it doesn't look like a link */
+.sc.sc-still .sm-foot a{text-decoration:none!important}
+/* breathing room: slimmer blocks, so the space between them can be generous and even */
+.sc .rc.rcn .sm-in{padding:6.2cqw 6cqw 5.6cqw}
+.sc .rc.rcn .sm-stats{margin:0}
+.sc .rc.rcn .sm-bq{width:45%;margin:-3.6cqw -2.4cqw -2.4cqw -4.4cqw}
+.sc .rc.rcn .sm-list h4{margin-bottom:2cqw}
+.sc .rc.rcn .sm-key{gap:1.5cqw}
+.sc .rc.rcn .sm-key svg{width:6.6cqw;height:6.6cqw}
+.sc .rc.rcn .sm-type{min-height:28cqw}
+.sc .rc.rcn .sm-type .tx{padding:2.8cqw 4cqw 3cqw 4.4cqw}
+.sc .rc.rcn .sm-type b{font-size:6.4cqw;margin-top:.5cqw}
+.sc .rc.rcn .sm-type p{margin-top:1.1cqw;line-height:1.26}
+.sc .rc.rcn .sm-tiles div{padding:2.5cqw 2.4cqw 2.6cqw 2.8cqw}
+.sc .rc.rcn .sm-tiles b{font-size:5.4cqw}
+.sc .rc.rcn .sm-tiles em{margin-top:.9cqw;line-height:1.22;font-size:3cqw}
+.sc .rc.rcn .sm-type p{margin-top:1.6cqw}

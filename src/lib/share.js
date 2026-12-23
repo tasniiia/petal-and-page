@@ -27,7 +27,7 @@ export async function shareImage(dataUrl, filename, title = 'My reading year') {
   const file = toFile(dataUrl, filename);
   try {
     if (!canShareFiles() || !navigator.canShare({ files: [file] })) return 'unsupported';
-    await navigator.share({ files: [file], title, text: SHARE_TEXT });
+    await navigator.share({ files: [file], title, text: `${SHARE_TEXT}: ${siteUrl()}` }); // the picture can't hold a link, so it goes in the message
     return 'shared';
   } catch (e) {
     if (e && e.name === 'AbortError') return 'cancelled';
