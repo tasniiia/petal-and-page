@@ -19,12 +19,20 @@ export default function BookAutocomplete({ library, value, onChange }) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // On a phone the keyboard takes half the screen, so bring the field up under the header to leave room for the list.
+  useEffect(() => {
+    if (!open || value || !window.matchMedia?.('(max-width: 640px)').matches) return undefined;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const t = setTimeout(() => containerRef.current?.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }), 300);
+    return () => clearTimeout(t);
+  }, [open, value]);
+
   function handleKeyDown(e) {
     if (e.key === 'Escape') {
       setOpen(false);
     } else if (e.key === 'Enter' && open && query.trim() && results.length) {
       e.preventDefault(); // pick the top match instead of submitting the form
-      handleSelect(results[0]);
+      if (results[1]) handleSelect(results[1]); // the first row is always "Not from a tracked book"
     }
   }
 
@@ -35,7 +43,7 @@ export default function BookAutocomplete({ library, value, onChange }) {
   }
 
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef} style={{ scrollMarginTop: 124 }}>
       <label className="block font-display text-[14px] font-bold mb-1" htmlFor="vocab-source-book">
         Which book was it in? <span className="font-normal text-ink/65">(optional)</span>
       </label>
@@ -76,20 +84,28 @@ export default function BookAutocomplete({ library, value, onChange }) {
       )}
 
       {open && !value && (
-        <div id="vocab-book-list" role="listbox" className="absolute z-10 mt-1 w-full max-h-60 overflow-y-auto border border-ink/30 rounded-lg shadow-lg bg-surface">
-          {results.map((book) => (
+        // Part of the page, not floating over it: the card clips anything that hangs past its edge.
+        <div
+          id="vocab-book-list"
+          role="listbox"
+          aria-label="Your books"
+          className="mt-1 w-full max-h-60 overflow-y-auto border border-ink/30 rounded-lg bg-surface"
+          style={{ overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch' }}
+        >
+          {results.map((book, i) => (
             <button
-              key={book.isTrackedOption ? 'not-tracked' : book.isbn || book.title}
+              key={book.isTrackedOption ? 'not-tracked' : `${book.title}-${i}`}
               type="button"
               role="option"
               aria-selected="false"
               onClick={() => handleSelect(book)}
               className="w-full text-left px-3.5 py-2.5 hover:bg-tint transition-colors border-b border-line last:border-b-0"
             >
-              <p className={`text-[15px] leading-snug ${book.isTrackedOption ? 'text-ink/65 italic' : ''}`}>{book.title}</p>
+              <p className={`text-[15px] leading-snug break-words ${book.isTrackedOption ? 'text-ink/65 italic' : ''}`}>{book.title}</p>
               {book.author && <p className="text-[13px] text-ink/65 leading-snug">{book.author}</p>}
             </button>
           ))}
+          {query.trim() && results.length === 1 && <p className="px-3.5 py-2.5 text-[14px] text-ink/65">No books on your shelf match that.</p>}
         </div>
       )}
     </div>

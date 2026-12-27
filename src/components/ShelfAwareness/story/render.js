@@ -2,7 +2,7 @@
 // Every card is a small string template so the same markup can be shown on screen and exported as an image.
 import BQ from './bouquet';
 import { siteUrl } from '../../../lib/share';
-import { LEAVES, bingeScene, snailScene, packetScene, shadowScene, pumpkinScene, benchScene, bulbScene, frogScene, movieScene, clocheScene, plotShade, worldScene, markerScene, radioScene, ringScene, typeScene, typeCrop, pothosScene } from './scenes';
+import { LEAVES, bingeScene, snailScene, packetScene, shadowScene, pumpkinScene, benchScene, seedScene, frogScene, movieScene, clocheScene, plotShade, worldScene, markerScene, radioScene, ringScene, typeScene, typeCrop, pothosScene } from './scenes';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 export const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ESC[c]);
@@ -30,7 +30,7 @@ function coldOpen(D) {
     t: D.title,
     cold: 1,
     custom: () =>
-      `<div class="cold"><p class="k">${esc(c.kicker)}</p><h1>${esc(c.line1)}<br>${esc(c.line2)}</h1><div class="cbq">${BQ(c.flowers, 7, { ov: 0.9, dense: 0.92, big: 1.06 })}</div><div class="cs">${c.stats
+      `<div class="cold"><h1>${esc(c.line1)}<br>${esc(c.line2)}</h1><div class="cbq">${BQ(c.flowers, 7, { ov: 0.9, dense: 0.92, big: 1.06 })}</div><div class="cs">${c.stats
         .map((x) => `<div><b data-count="1" data-at="400" data-ms="${Math.min(24, c.flowers.length) * 70 + 200}">${esc(x[0])}</b><span>${esc(x[1])}</span></div>`)
         .join('')}</div></div>`,
   };
@@ -65,10 +65,10 @@ function hangover(D) {
   return {
     t: 'Book hangover', pay: 1900,
     hero: () => scene(shadowScene(h)),
-    h: 'Great books cast a long shadow',
+    h: 'The book after a favorite has it rough',
     stat: `${h.drop} lower`,
     sl: 'on average, for whatever you read after a 5 out of 5',
-    p: `${h.first} was the toughest act to follow.`,
+    p: `The biggest drop came right after ${h.first}.`,
   };
 }
 
@@ -76,11 +76,11 @@ function comeback(D) {
   const c = D.comeback;
   return {
     t: 'The comeback book', pay: 2500,
-    hero: () => scene(bulbScene(c)),
-    h: 'One book broke through the quiet',
+    hero: () => scene(seedScene(c)),
+    h: 'The book that ended your longest gap',
     stat: c.date,
-    sl: `${c.year}, when your longest gap ended`,
-    p: c.after ? `${c.after} more ${plural(c.after, 'book')} followed in the next three months.` : `${c.title} got you growing again.`,
+    sl: `${c.year}, the day you finished it`,
+    p: c.after ? `${c.after} more ${plural(c.after, 'book')} followed in the next three months.` : 'Nothing else followed for three months.',
   };
 }
 
@@ -110,7 +110,7 @@ function older(D) {
 
 function bookends(D) {
   const b = D.bookends;
-  return { t: 'The bookends', pay: 2000, hero: () => scene(pumpkinScene(b)), h: 'Your harvest came in every size', stat: `${b.ratio}\u00d7`, sl: 'as many pages in your longest book as your shortest', p: b.body };
+  return { t: 'The bookends', pay: 2000, hero: () => scene(pumpkinScene(b)), h: 'Your longest and shortest books', stat: `${b.ratio}\u00d7`, sl: 'as many pages in your longest book as your shortest', p: b.body };
 }
 
 function fan(D) {
@@ -120,7 +120,7 @@ function fan(D) {
     hero: () => scene(benchScene(f)),
     h: f.headline,
     stat: `${f.count} books`,
-    sl: 'and a permanent seat in your garden',
+    sl: 'by one author',
     p: f.five ? `Pink ${plural(f.five, 'spine')} earned a full 5 out of 5.` : 'Thicker spines are longer books.',
   };
 }
@@ -169,6 +169,9 @@ function places(D) {
 // Keep the last three words of a line together, so text never wraps to a lone word or two.
 const bindEnd = (t) => String(t).replace(/ (\S+) (\S+) (\S+)$/, ' $1\u00A0$2\u00A0$3');
 
+// The bunches need something to stand in.
+const JAR = '<svg class="jar" viewBox="0 0 60 62" aria-hidden="true"><path d="M12,8 H48 V14 Q56,18 56,28 V52 Q56,60 48,60 H12 Q4,60 4,52 V28 Q4,18 12,14z" fill="#A9D3DE" opacity=".72"/><path d="M4,32 H56 V52 Q56,60 48,60 H12 Q4,60 4,52z" fill="#6FB1C9" opacity=".45"/><path d="M12,28 V48" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".75"/><rect x="9" y="4" width="42" height="7" rx="3.500" fill="#D9EEF2"/></svg>';
+
 function voices(D) {
   const v = D.voices;
   const maxN = Math.max(...v.groups.map((g) => g.n));
@@ -180,7 +183,7 @@ function voices(D) {
       for (let k = 0; k < g.n; k++) list.push(g.flowers[k % g.flowers.length]);
       const w = Math.round(46 + 66 * Math.sqrt(g.n / maxN));
       const run = `data-count="1" data-at="350" data-ms="${Math.min(24, g.n) * 70 + 150}" data-linear="1"`; // counts along with its flowers
-      bq += `<div><div class="gbq" style="width:${w}px">${BQ(list, i + 5, {})}</div></div>`;
+      bq += `<div><div class="gbq" style="width:${w}px">${BQ(list, i + 5, {})}${g.n < 3 ? '' : JAR}</div></div>`;
       tx += `<div><b style="color:${g.color}" ${run}>${g.pct}%</b><span>${esc(g.label)}</span><em ${run}>${g.n} ${g.n === 1 ? 'author' : 'authors'}</em></div>`;
     });
     const cols = `style="grid-template-columns:repeat(${v.groups.length},minmax(0,1fr));${v.groups.length < 3 ? `max-width:${v.groups.length * 140}px;margin-inline:auto` : ''}"`;
@@ -205,9 +208,9 @@ function scrabble(D) {
   const s = D.scrabble;
   const top = s.words[0];
   return {
-    t: 'Vocabulary power score',
+    t: 'Your best Scrabble word',
     hero: () => scene(markerScene(top.word, top.score, SCRABBLE)),
-    h: top.word.length > 12 ? 'Meet your highest-scoring word' : `\u201c${top.word}\u201d is your highest-scoring word`,
+    h: top.word.length > 12 ? 'Your highest-scoring word' : `\u201c${top.word}\u201d is your highest-scoring word`,
     body: () =>
       s.words.length > 1
         ? `<p class="gl2">Next in the row</p><ul class="mk">${s.words
@@ -215,7 +218,7 @@ function scrabble(D) {
             .map((x, i) => `<li class="pp-rise" style="animation-delay:${2300 + i * 110}ms"><b>${esc(x.word)}</b><i>${x.score}</i></li>`)
             .join('')}</ul>`
         : '',
-    p: `${s.total.toLocaleString('en-US')} points across ${s.count} saved ${plural(s.count, 'word')}. A little arbitrary, and a lot of fun.`,
+    p: `${s.total.toLocaleString('en-US')} points across ${s.count} saved ${plural(s.count, 'word')}, using Scrabble tile values.`,
   };
 }
 
@@ -234,7 +237,7 @@ function review(D) {
   return {
     t: 'Review temper', pay: 2100,
     hero: () => scene(pothosScene(r.pair)),
-    h: r.kind === 'grumble' ? 'Your reviews grow when a book lets you down' : 'Your reviews grow when you\u2019re in love',
+    h: r.kind === 'grumble' ? 'You write more when a book lets you down' : 'You write more about books you love',
     stat: `${r.ratio}\u00d7 more`,
     sl: r.kind === 'grumble' ? 'words for the books you didn\u2019t love' : 'words for the books you love',
     p: r.pair.long.words.length > LEAVES ? `The first ${LEAVES} words you wrote, one on each leaf.` : 'Every leaf is a word you wrote.',
@@ -253,7 +256,7 @@ function readerType(D) {
 }
 
 function outro(D) {
-  return { f: 'sunflower', t: D.title, intro: 1, out: 1, h: 'That\u2019s your shelf.', p: 'Pick the cards you love most and save them to share.' };
+  return { f: 'sunflower', t: D.title, intro: 1, out: 1, h: 'That\u2019s all of it', p: 'You can save any card as an image to share.' };
 }
 
 // ---------------------------------------------------------------------------

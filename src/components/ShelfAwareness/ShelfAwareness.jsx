@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Sparkles, Share2 } from '../ui/icons';
 import Button from '../ui/Button';
 import { computeAllMetrics, getAvailableYears, filterLibraryByYear } from '../../lib/metrics';
 import { buildSlides } from '../../lib/slides';
@@ -8,6 +7,7 @@ import { lookupAuthors, lookupAdaptations } from '../../lib/wikidata';
 import { lookupPopularity } from '../../lib/openlibrary';
 import { classifyAll, GENRE_BY_ID } from '../../lib/genres';
 import { SceneBand } from '../ui/TabHeader';
+import { rowScene } from './story/scenes';
 import Packet from './Packet';
 import { getAllVocabEntries } from '../../lib/vocabularyDb';
 import { computeScrabbleWords } from '../../lib/vocabularyInsights';
@@ -131,7 +131,7 @@ export default function ShelfAwareness({ library }) {
       // nothing beyond the opening and closing cards, so there is not enough on the shelf to say anything interesting
       setError(
         scope === 'all'
-          ? "Finish and rate a few more books first. Right now there's not enough on your shelf to judge."
+          ? "There aren't enough finished books here for a recap yet. A few more and it'll work."
           : `Not enough finished books in ${scope} for a recap. Try "All time" or a different year.`
       );
       return;
@@ -143,13 +143,14 @@ export default function ShelfAwareness({ library }) {
     return (
       <div className="max-w-xl mx-auto px-4 py-10 sm:py-14">
         <Packet className="rounded-2xl">
-          <SceneBand scene="harvest" stat={`${scopedLibrary.read.length} finished books`} />
+          <SceneBand art={rowScene(story.summary.key)} />
           <div className="px-6 pt-6 pb-8 sm:px-8">
             <h1 className="font-serif text-[28px] sm:text-[34px] leading-[1.08] mb-4">Year in Bloom</h1>
             <div>
-              <p className="text-[15px] leading-[26px] mb-5">
-                A few things your {scopedLibrary.read.length} finished books say about you that you probably never noticed, like which
-                genre waits longest on your shelf or how many of your books have been on screen. All of it comes from your own CSV.
+              <p className="text-[15px] leading-[26px] mb-5" style={{ textWrap: 'pretty' }}>
+                {scopedLibrary.read.length} finished {scopedLibrary.read.length === 1 ? 'book' : 'books'}, turned into cards you can tap
+                through and share. You'll see your busiest stretch, which genre waits longest on your shelf, and which books
+                became films.
               </p>
 
           {availableYears.length > 0 && (
@@ -166,7 +167,7 @@ export default function ShelfAwareness({ library }) {
                 <option value="all">All time</option>
                 {availableYears.map((y) => (
                   <option key={y} value={y}>
-                    {y} annual recap
+                    {y}
                   </option>
                 ))}
               </select>
@@ -192,7 +193,7 @@ export default function ShelfAwareness({ library }) {
 
           <div className="flex flex-col gap-3">
             <Button onClick={() => handleGenerate(false)} size="lg" variant="dark">
-              <Sparkles className="w-4 h-4 shrink-0" /> Start my recap
+              Start my recap
             </Button>
             <Button
               onClick={() => handleGenerate(true)}
@@ -200,7 +201,7 @@ export default function ShelfAwareness({ library }) {
               variant="secondary"
               className=""
             >
-              <Share2 className="w-4 h-4 shrink-0" /> Jump to my summary
+              Go straight to the summary
             </Button>
           </div>
           {error && (

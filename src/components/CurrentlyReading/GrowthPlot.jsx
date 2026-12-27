@@ -46,18 +46,15 @@ export default function GrowthPlot({ progress = 0, flower = 'pansy', title = '' 
 
   return (
     <svg viewBox="0 0 360 190" className="block w-full h-auto rounded-xl" role="img" aria-label={`${title ? `${title}: ` : ''}${Math.round(p * 100)}% grown`}>
-      <defs>
-        <linearGradient id="gp-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#DCEBE6" />
-          <stop offset="1" stopColor="#F1F7F3" />
-        </linearGradient>
-      </defs>
-      <rect width="360" height="190" fill="url(#gp-sky)" />
-      <path d="M0 160 C60 152 120 158 180 156 C240 154 300 150 360 158 V190 H0Z" fill="#4A3F36" />
-      <path d="M0 160 C60 152 120 158 180 156 C240 154 300 150 360 158 V163 C300 155 240 159 180 161 C120 163 60 157 0 166Z" fill="#6B5B4E" opacity=".55" />
+      <rect width="360" height="190" fill="#CDE9F3" />
+      <path d="M0 160 C60 152 120 158 180 156 C240 154 300 150 360 158 V190 H0Z" fill="#8A5F3E" />
+      <path d="M0 160 C60 152 120 158 180 156 C240 154 300 150 360 158 V163 C300 155 240 159 180 161 C120 163 60 157 0 166Z" fill="#A2754F" />
 
       <g transform="translate(180 158)">
-        <path d="M0 0 C0 -20 -3 -45 1 -98" fill="none" stroke="#2D5A3F" strokeWidth="3" strokeLinecap="round" pathLength="1" strokeDasharray="1" style={{ strokeDashoffset: 1 - stem, transition: `stroke-dashoffset 2.6s ${EASE}` }} />
+        {/* before the first page there is only a seed, just under the surface */}
+        <path d="M0 9 C-9 10 -12 17 -8 21 C-4 24 4 24 8 21 C12 17 9 10 0 9Z" fill="#EDA868" />
+        <path d="M3 13 q4 3 3 7" fill="none" stroke="#B86C36" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M0 0 C0 -20 -3 -45 1 -98" fill="none" stroke="#2D5A3F" strokeWidth="3" strokeLinecap="round" pathLength="1" strokeDasharray="1" style={{ strokeDashoffset: 1 - stem, opacity: stem > 0 ? 1 : 0, transition: `stroke-dashoffset 2.6s ${EASE}` }} />
         <g style={{ transform: `scale(${leafL})`, transformOrigin: '-1px -24px', opacity: leafL > 0 ? 1 : 0, transition: grow }}>
           <path d="M-1 -24 C-17 -24 -30 -34 -34 -46 C-20 -46 -7 -38 -1 -24Z" fill="#5FA06F" />
         </g>

@@ -1,9 +1,9 @@
 import { useCallback, useRef, useState } from 'react';
-import { UploadCloud, Loader2 } from '../ui/icons';
+import { Loader2 } from '../ui/icons';
 import { parseGoodreadsCsv } from '../../lib/csv';
 import { sampleCsv } from '../../lib/sampleLibrary';
 import Button from '../ui/Button';
-import { FlowerIcon } from '../../garden/FlowerDefs';
+import BedPeek from '../../garden/BedPeek';
 
 export default function CsvUpload({ onLibraryParsed }) {
   const [isDragging, setIsDragging] = useState(false);
@@ -20,7 +20,7 @@ export default function CsvUpload({ onLibraryParsed }) {
         const text = await file.text();
         const library = parseGoodreadsCsv(text);
         if (!library.all.length) {
-          throw new Error('That CSV parsed but had no rows we could read. Is it a Goodreads export?');
+          throw new Error('There were no books in that file. Is it the one Goodreads gave you?');
         }
         onLibraryParsed(library);
       } catch (e) {
@@ -38,23 +38,17 @@ export default function CsvUpload({ onLibraryParsed }) {
 
   return (
     <div className="max-w-xl mx-auto px-4 pt-10 pb-16 sm:pt-16">
-      <div className="flex items-end justify-center gap-1 mb-0" aria-hidden="true">
-        {['poppy', 'sunflower', 'daffodil', 'peony', 'daisy', 'dahlia'].map((id) => (
-          <FlowerIcon key={id} id={id} size={72} />
-        ))}
-      </div>
-      <div className="h-3 rounded-sm bg-soil mb-8" aria-hidden="true" />
+      <BedPeek />
       <h1 className="text-[32px] sm:text-[40px] leading-[1.08] mb-4">Every book you finish becomes a flower.</h1>
       <p className="text-[16px] text-ink/80 mb-8 leading-[1.65]">
-        Drop in your Goodreads export and Petal &amp; Page plants your reading life: a garden for each year,
-        a flower for each genre. Your file stays in this browser. Only book titles and authors are sent out,
-        to look up genres.
+        Upload your Goodreads export to see each year of reading as a garden, with a different flower for each
+        genre. Your file stays in this browser. Only book titles and authors are sent out, to look up genres.
       </p>
 
       <div className="mb-8 rounded-2xl bg-tint p-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="font-display font-semibold text-[15px] leading-snug min-w-0">No export handy? Take a look around first.</p>
+        <p className="font-display font-semibold text-[15px] leading-snug min-w-0">Don't have the file yet?</p>
         <Button variant="secondary" size="md" type="button" onClick={loadSample}>
-          Try a sample garden
+          See a sample garden
         </Button>
       </div>
 
@@ -62,7 +56,7 @@ export default function CsvUpload({ onLibraryParsed }) {
         role="button"
         tabIndex={0}
         aria-label="Choose your Goodreads CSV file"
-        className={`rounded-2xl border-2 border-dashed px-6 py-10 text-center cursor-pointer transition-colors ${
+        className={`rounded-2xl border-2 border-dashed px-6 py-8 text-center cursor-pointer transition-colors ${
           isDragging ? 'border-moss bg-tint' : 'border-ink/30 bg-card hover:border-moss'
         }`}
         onDragOver={(e) => {
@@ -90,13 +84,9 @@ export default function CsvUpload({ onLibraryParsed }) {
           className="hidden"
           onChange={(e) => handleFile(e.target.files?.[0])}
         />
-        {isLoading ? (
-          <Loader2 className="w-9 h-9 mx-auto mb-3 animate-spin text-moss" />
-        ) : (
-          <UploadCloud className="w-9 h-9 mx-auto mb-3 text-moss" />
-        )}
+        {isLoading && <Loader2 className="w-7 h-7 mx-auto mb-3 animate-spin text-moss" />}
         <p className="font-display text-lg font-bold mb-1 break-words">
-          {isLoading ? 'Planting your shelf…' : 'Drop your CSV here'}
+          {isLoading ? 'Reading your file…' : 'Drop your Goodreads file here'}
         </p>
         <p className="text-[15px] text-ink/65 mb-5">or choose it from your files</p>
         <Button variant="primary" size="md" type="button" tabIndex={-1}>

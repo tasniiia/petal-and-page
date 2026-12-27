@@ -49,22 +49,28 @@ export function parseDictionaryResponse(data) {
 }
 
 /**
- * Searches the parsed Goodreads library (read + to-read + currently
- * reading) by title/author for the source-book autocomplete. Always
- * returns the "Not from a tracked book" option first, per spec, regardless
- * of query.
+ * Searches the whole library by title/author for the source-book picker. "Not from a tracked book" always comes
+ * first. With nothing typed it lists every book, current reads first. With a search, books where a word starts with
+ * what was typed come before books that only contain it, so "ego" finds "Ego Is the Enemy" before "Negotiating".
  */
 export function searchBooksForAutocomplete(library, query) {
   const notTracked = { id: null, title: 'Not from a tracked book', author: '', isTrackedOption: true };
-  const pool = [...(library.read || []), ...(library.toRead || []), ...(library.currentlyReading || [])];
+  const pool = [...(library.currentlyReading || []), ...(library.read || []), ...(library.toRead || [])];
 
-  const trimmed = query.trim().toLowerCase();
-  if (!trimmed) return [notTracked, ...pool.slice(0, 20)];
+  const q = query.trim().toLowerCase();
+  if (!q) return [notTracked, ...pool];
 
-  const matches = pool.filter(
-    (b) => b.title.toLowerCase().includes(trimmed) || b.author.toLowerCase().includes(trimmed)
-  );
-  return [notTracked, ...matches.slice(0, 20)];
+  const startsWord = (t) => t.split(/[^\p{L}\p{N}']+/u).some((_, i, w) => w.slice(i).join(' ').startsWith(q)) || t.includes(` ${q}`);
+  const rank = (b) => {
+    const title = (b.title || '').toLowerCase();
+    const author = (b.author || '').toLowerCase();
+    if (title.startsWith(q)) return 0;
+    if (startsWord(title)) return 1;
+    if (startsWord(author)) return 2;
+    return title.includes(q) || author.includes(q) ? 3 : -1;
+  };
+  const matches = pool.map((b) => [rank(b), b]).filter(([r]) => r >= 0).sort((x, y) => x[0] - y[0]);
+  return [notTracked, ...matches.map(([, b]) => b)];
 }
 
 /**

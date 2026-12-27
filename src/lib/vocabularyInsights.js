@@ -192,7 +192,7 @@ export function buildVocabInsightSlides({ scrabblePower, linguisticEra, scopeLab
       headline: persona,
       stat: `${pct}%`,
       statLabel: `of ${totalWithYear} traceable words came from books published in the ${eraPhrase}`,
-      body: `Every word in your vault is tied to the book you learned it from, so this isn't about the words' own age. ${dominantCount} of ${totalWithYear} traceable words came from books published in the ${eraPhrase}.${
+      body: `Every word you save is tied to the book you learned it from, so this isn't about the words' own age. ${dominantCount} of ${totalWithYear} traceable words came from books published in the ${eraPhrase}.${
         modernCount ? ` Only ${modernCount} came from a book published in the modern era.` : ''
       }`,
     });
@@ -251,7 +251,7 @@ function wordShape(entries) {
     eyebrow: 'The longest word',
     headline: `${letters(longest)} letters long`,
     stat: longest,
-    statLabel: 'the longest word in your vault',
+    statLabel: 'the longest word you saved',
     body: `Your words average ${avg.toFixed(1)} letters. The shortest is "${shortest}" at ${letters(shortest)}.`,
     notability: 0.5,
   };
@@ -278,7 +278,7 @@ function partsOfSpeech(entries) {
     eyebrow: 'What you collect',
     headline: `You collect ${PLURAL[top] || `${top}s`}`,
     rankedBars: rows.map(([p, c]) => ({ label: p.charAt(0).toUpperCase() + p.slice(1), count: `${c} (${Math.round((c / n) * 100)}%)`, pct: Math.round((c / topN) * 100) })),
-    body: `${Math.round((topN / n) * 100)}% of the ${n} words in your vault with a part of speech are ${PLURAL[top] || `${top}s`}.`,
+    body: `${Math.round((topN / n) * 100)}% of the ${n} words you saved with a part of speech are ${PLURAL[top] || `${top}s`}.`,
     notability: 0.45,
   };
 }

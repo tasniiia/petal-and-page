@@ -47,9 +47,8 @@ export function buildStory({ library, metrics, insights: I = {}, slides = [], au
     .map(([g, n]) => ({ flower: flowerOf(g), label: GENRE_BY_ID[g]?.label || g, count: n }));
 
   D.cold = {
-    kicker: isAll ? 'Your reading life' : 'Your reading year',
-    line1: isAll ? 'Your shelf,' : `${scope},`,
-    line2: 'in bloom.',
+    line1: isAll ? 'Your shelf' : `Your ${scope}`,
+    line2: isAll ? 'so far' : 'in books',
     flowers: sample(bookFlowers, 24),
     stats: headStats,
   };
@@ -101,7 +100,7 @@ export function buildStory({ library, metrics, insights: I = {}, slides = [], au
     D.fastest = {
       headline: `${['', '', '', 'Three', 'Four', 'Five'][quick.length]} books you couldn\u2019t wait to read`,
       items: quick.map(({ b, days }) => ({ title: cleanTitle(b.title), author: b.author, days, flower: flowerOfBook(b), book: b, ck: coverKey(b) })),
-      body: 'From added to finished, faster than most seeds sprout.',
+      body: 'Counted from the day you added each book to the day you finished it.',
     };
   }
 
@@ -166,7 +165,7 @@ export function buildStory({ library, metrics, insights: I = {}, slides = [], au
       shortest: sideB(pe.shortest),
       longest: sideB(pe.longest),
       headline: `One book was ${pe.ratio}\u00d7 longer`,
-      body: `First prize goes to ${cleanTitle(pe.longest.title)}.`,
+      body: 'Page counts are for the editions on your Goodreads shelf.',
     };
   }
 
@@ -222,8 +221,8 @@ export function buildStory({ library, metrics, insights: I = {}, slides = [], au
   // ---- who wrote your books (counted by author) ----
   if (authors?.size && I.voices) {
     const groups = {
-      Women: { label: 'Women', color: '#D6477A', flowers: ['peony', 'rose', 'cherry', 'cosmos'], names: new Map() },
-      Men: { label: 'Men', color: '#4A6FD0', flowers: ['cornflower', 'pansy', 'cornflower', 'pansy'], names: new Map() },
+      Women: { label: 'Women', color: '#7A5FB8', flowers: ['pansy', 'orchid', 'pansy', 'orchid'], names: new Map() },
+      Men: { label: 'Men', color: '#C9542F', flowers: ['poppy', 'lily', 'poppy', 'lily'], names: new Map() },
       Other: { label: 'Another gender', color: '#D9A514', flowers: ['daffodil', 'marigold'], names: new Map() },
     };
     const seen = new Map();

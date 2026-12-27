@@ -78,7 +78,7 @@ export function bedRect(cap) {
   const h = (H - 20) * k;
   return { x: (W - w) / 2, y: (H - h) / 2, w, h, k };
 }
-const bedPaths = (bed) => {
+export const bedPaths = (bed) => {
   const r1 = Math.min(40, bed.w / 5);
   const r2 = Math.min(30, bed.w / 6.5);
   return {

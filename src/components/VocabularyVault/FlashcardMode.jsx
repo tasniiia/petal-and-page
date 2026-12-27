@@ -52,7 +52,7 @@ export default function FlashcardMode({ entries, onClose }) {
             <X className="w-5 h-5" />
           </button>
           <p className="text-[16px] text-ink/80 leading-relaxed">
-            Flashcards need at least one word with a definition. Add one to the vault first.
+            Flashcards need at least one word with a definition. Save one first.
           </p>
         </div>
       </div>

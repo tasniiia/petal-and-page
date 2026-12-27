@@ -1,6 +1,7 @@
 import TabHeader from '../ui/TabHeader';
+import { wordsScene } from '../ShelfAwareness/story/scenes';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, Plus, Download, Layers, Search } from '../ui/icons';
+import { Loader2, Download, Layers, Search } from '../ui/icons';
 import Button from '../ui/Button';
 import BookAutocomplete from './BookAutocomplete';
 import VocabEntryCard from './VocabEntryCard';
@@ -89,7 +90,7 @@ export default function VocabularyVault({ library }) {
         setSourceBook(null);
         setSuccessMessage(
           alreadyHasThisBook
-            ? `"${duplicate.word}" is already in your vault, so nothing was added.`
+            ? `"${duplicate.word}" is already on your list.`
             : `Added ${sourceBook.title} to your existing "${duplicate.word}" card.`
         );
       } catch (err) {
@@ -112,8 +113,8 @@ export default function VocabularyVault({ library }) {
       setFreshId(entry.id);
       setSuccessMessage(
         entry.definition
-          ? `Kept "${entry.word}" and found its definition.`
-          : `Kept "${entry.word}". No dictionary entry found, so you can write your own below.`
+          ? `Saved "${entry.word}" with its definition.`
+          : `Saved "${entry.word}". The dictionary didn't have it, so add your own definition below.`
       );
       wordInput.current?.focus();
     } catch (err) {
@@ -181,17 +182,11 @@ export default function VocabularyVault({ library }) {
     <>
     <div className="max-w-4xl mx-auto px-4 py-10 sm:py-14">
       <TabHeader
-        scene="pressed"
-        stat={entries.length ? `${entries.length} ${entries.length === 1 ? 'word' : 'words'} kept` : 'Start your vault'}
-        words={entries.slice(0, 3).map((e) => e.word)}
-        title="Words worth keeping."
+        art={wordsScene([...entries].sort((a, b) => String(b.dateLearned).localeCompare(String(a.dateLearned)))[0]?.word)}
+        title="Your words"
+        intro="Save the words you had to look up. The definition gets filled in for you."
         className="mb-10"
       >
-        <p className="text-[15px] leading-[28px] mb-6 text-center">
-          Met a word that stopped you mid-sentence? Log it here. We fetch the definition, you pick the book
-          it ambushed you in.
-        </p>
-
         <form onSubmit={handleAdd} className="space-y-5 text-left">
           <div>
             <label className="block font-display text-[14px] font-bold mb-1" htmlFor="vocab-word">
@@ -206,7 +201,7 @@ export default function VocabularyVault({ library }) {
               spellCheck="false"
               value={word}
               onChange={(e) => setWord(e.target.value)}
-              placeholder="petrichor"
+              placeholder="Type a word"
               className="field"
             />
           </div>
@@ -231,7 +226,7 @@ export default function VocabularyVault({ library }) {
               </>
             ) : (
               <>
-                <Plus className="w-4 h-4" /> Add to the vault
+                Save word
               </>
             )}
           </Button>
@@ -243,7 +238,7 @@ export default function VocabularyVault({ library }) {
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
             <h2 className="font-serif text-xl">
               {displayedEntries.length === entries.length
-                ? `${entries.length} ${entries.length === 1 ? 'word' : 'words'} kept`
+                ? `${entries.length} ${entries.length === 1 ? 'word' : 'words'} saved`
                 : `${displayedEntries.length} of ${entries.length} words`}
             </h2>
             <div className="flex flex-wrap gap-x-5 gap-y-2">
@@ -294,7 +289,7 @@ export default function VocabularyVault({ library }) {
       )}
 
       {isLoading ? (
-        <p className="text-[15px] text-ink/65">Opening the vault…</p>
+        <p className="text-[15px] text-ink/65">Loading your words…</p>
       ) : entries.length === 0 ? null : displayedEntries.length === 0 ? (
         <div className="panel p-8 text-center">
           <p className="text-[16px] text-ink/80">No words match. Clear the search or filter to see them all.</p>

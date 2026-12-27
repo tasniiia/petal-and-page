@@ -62,7 +62,7 @@ export default function CurrentlyReadingHero({ library, onMarkFinished }) {
       <h2 className="font-serif text-2xl mb-1">
         Currently reading
       </h2>
-      <p className="text-ink/75 mb-5">Still growing. Mark one finished and it blooms.</p>
+      <p className="text-ink/75 mb-5">Mark one finished and it joins the garden.</p>
       <div className="flex gap-4 overflow-x-auto pb-2 snap-x snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {books.map((book) => {
           const bookKey = bookProgressKey(book);

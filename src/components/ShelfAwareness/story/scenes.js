@@ -88,7 +88,7 @@ const butterfly = (x, y, s, r, c, c2) =>
 const cloud = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})">${P('M-34,10 q-14,-2 -10,-14 q5,-9 15,-6 q6,-16 24,-13 q12,2 14,13 q16,-6 22,6 q3,12 -10,14z', '#fff', 'opacity=".85"')}</g>`;
 const grass = (x, y, s = 1, c = G2) => L(`M${x},${y} q${-1 * s},${-9 * s} ${-6 * s},${-13 * s} M${x},${y} v${-15 * s} M${x},${y} q${1 * s},${-9 * s} ${6 * s},${-12 * s}`, c, 2.6 * s);
 
-const songbird = (x, y, k = 1) => `<g transform="translate(${x},${y}) scale(${k})">${L('M-5,-6 V-1 M4,-6 V-1 M-9,-1 H-3 M0,-1 H6', '#B9772F', 2.4)}${P('M-20,-41 C-26,-41 -30,-39 -32,-36 C-28,-35 -24,-35 -20,-35z', '#F5BE3E')}${P('M-20,-36 C-25,-35 -27,-34 -28,-31 C-25,-30 -22,-30 -19,-32z', '#E5A42B')}${P('M-23,-35 C-23,-45 -15,-50 -7,-49 C2,-48 6,-41 12,-35 C20,-28 27,-21 33,-17 L52,-11 C55,-9 54,-5 50,-5 L30,-6 C22,-3 12,-2 2,-3 C-12,-4 -22,-12 -23,-23 C-23.6,-28 -23,-31 -23,-35z', '#5B8FC7')}${P('M-23.2,-26 C-16,-30 -9,-26 -5,-18 C-2,-11 4,-6 12,-3.2 C8,-2.6 5,-2.7 2,-3 C-12,-4 -22.6,-12 -23.2,-26z', '#FBE3C0')}${P('M-1,-27 C8,-29 16,-22 24,-15 C29,-11 34,-10 38,-9 C25,-5 9,-7 2,-14 C-3,-18 -4,-24 -1,-27z', '#3F6EA3')}<circle cx="-12.5" cy="-39" r="2.9" fill="${INK}"/><circle cx="-13.5" cy="-40" r="1" fill="#fff"/><ellipse cx="-9" cy="-32.5" rx="3" ry="2" fill="#F28CA9"/></g>`;
+const songbird = (x, y, k = 1) => `<g transform="translate(${x},${y}) scale(${k})">${L('M-5,-6 V-1 M4,-6 V-1 M-9,-1 H-3 M0,-1 H6', '#B9772F', 2.4)}${P('M-20,-41 C-26,-41 -30,-39 -32,-36 C-28,-35 -24,-35 -20,-35z', '#F5BE3E')}${P('M-20,-36 C-25,-35 -27,-34 -28,-31 C-25,-30 -22,-30 -19,-32z', '#E5A42B')}${P('M-23,-35 C-23,-45 -15,-50 -7,-49 C2,-48 6,-41 12,-35 C20,-28 27,-21 33,-17 L52,-11 C55,-9 54,-5 50,-5 L30,-6 C22,-3 12,-2 2,-3 C-12,-4 -22,-12 -23,-23 C-23.6,-28 -23,-31 -23,-35z', '#5B8FC7')}${P('M-23.2,-26 C-16,-30 -9,-26 -5,-18 C-2,-11 4,-6 12,-3.2 C8,-2.6 5,-2.7 2,-3 C-12,-4 -22.6,-12 -23.2,-26z', '#FBE3C0')}${P('M-1,-27 C8,-29 16,-22 24,-15 C29,-11 34,-10 38,-9 C25,-5 9,-7 2,-14 C-3,-18 -4,-24 -1,-27z', '#3F6EA3')}<circle cx="-12.5" cy="-39" r="2.9" fill="${INK}"/><circle cx="-13.5" cy="-40" r="1" fill="#fff"/></g>`;
 
 const frame = (inner, label, h = 340) => `<svg viewBox="0 0 400 ${h}" width="100%" style="display:block" role="img" aria-label="${e(label)}">${inner}</svg>`;
 
@@ -102,7 +102,7 @@ export function bingeScene(b) {
   const step = n > 1 ? (rx - lx) / (n - 1) : 0;
   const sz = n > 1 ? Math.max(26, Math.min(48, step * 1.4)) : 60;
   const stagger = n > 1 && step < sz * 0.85;
-  let s = R(0, 0, 400, H, 0, '#BFE3EE') + mo('slide', 300, 2500, '<circle cx="352" cy="46" r="24" fill="#FFC557"/>', `${move(-330)}--e:linear;`) + cloud(284, 40, 0.8) + P('M0,150 q100,-34 210,-12 q110,18 190,-8 V262 H0z', G4);
+  let s = R(0, 0, 400, H, 0, '#BFE3EE') + mo('slide', 300, 2500, '<circle cx="352" cy="46" r="24" fill="#FFC557"/>', `${move(-330)}--e:linear;`) + P('M0,150 q100,-34 210,-12 q110,18 190,-8 V262 H0z', G4);
   for (let x = 6; x < 400; x += 32) s += P(`M${x},214 v-62 l10,-11 l10,11 v62z`, CR);
   s += R(0, 166, 400, 8, 0, '#F1EAD6') + R(0, 194, 400, 8, 0, '#F1EAD6');
   s += R(0, 206, 400, 56, 0, '#8A5F3E') + R(0, 206, 400, 7, 0, '#A2754F');
@@ -142,7 +142,6 @@ export function snailScene(rows) {
     s += L(`M22,${gy} H${f1(end - 14)}`, 'rgba(255,255,255,.62)', 7, drawn(400, t, '--e:linear;'));
     s += mo('slide', 400, t, `${mo('crawl', 400, 375, snail(end, gy + 3, 0.95, 0, shells[i % 5][0], shells[i % 5][1]), `--n:${Math.max(1, Math.round(t / 375))};${from(end + 30, gy)}`)}${T(end + 36, gy - 2, parseInt(r.count, 10), 17, 800, INK, 'start', 'd', count(400, t, 1))}`, `${move(x0 - end)}--e:linear;`);
     s += T(22, y + 24, r.label, 16, 800, INK, 'start', 'd');
-    s += grass(384, y + 26 + (i % 2) * 30, 0.7, G1);
   });
   return frame(s, `A snail race. ${rows.map((r) => `${r.label}: ${r.count}`).join('. ')}`, H);
 }
@@ -219,20 +218,19 @@ export function pumpkinScene(b) {
   let s = R(0, 0, 400, 340, 0, '#FBE7BE') + P('M0,176 q110,-44 220,-14 q100,24 180,-10 V340 H0z', '#C9D79A') + P('M0,238 q130,-20 230,-6 q90,12 170,-6 V340 H0z', '#A5C27C');
   // show bunting
   const flags = ['#D6477A', '#5B8FC7', '#F5BE3E', '#5E9A74', '#D6477A', '#5B8FC7', '#F5BE3E', '#5E9A74'];
-  s += L('M-4,14 Q200,66 404,14', '#8A5F3E', 2.4);
+  s += L('M-4,6 Q200,36 404,6', '#8A5F3E', 2.4);
   flags.forEach((c, i) => {
     const t = (i + 0.5) / 8;
     const x = -4 + t * 408;
-    const y = 14 + 2 * t * (1 - t) * 52;
+    const y = 6 + 2 * t * (1 - t) * 30;
     s += mo('hang', 150 + i * 70, 420, P(`M${f1(x - 12)},${f1(y)} h24 l-12,25z`, c), from(x, y));
   });
   const by = 262;
-  s += L(`M330,262 q34,10 40,-8 q2,-14 -10,-14 q-8,2 -4,10`, G1, 4) + leaf(350, 262, 40, 16, 20);
   // Both start the same size. One stops, and the other keeps on swelling.
-  s += mo('swell', 500, 1700, pumpkin(246, by, R0), `--s:${(r1 / R0).toFixed(3)};${from(246, by)}`);
+  s += mo('swell', 500, 1700, pumpkin(246, by, R0) + L('M252,72 C282,58 316,70 334,96 C346,114 362,120 374,112 q8,-8 0,-14 q-8,-2 -8,6', G1, 4) + leaf(296, 66, 42, 17, -34) + leaf(338, 102, 38, 15, 62), `--s:${(r1 / R0).toFixed(3)};${from(246, by)}`);
   // rosette
   s += mo('stamp', 2250, 420, `<g transform="translate(300,170)">${P('M-10,10 l-10,42 l13,-8 l7,12 l5,-46z', '#A82D5B')}${P('M10,10 l10,42 l-13,-8 l-7,12 l-5,-46z', '#C23668')}${P(Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * Math.PI * 2; const k = i % 2 ? 22 : 28; return `${i ? 'L' : 'M'}${f1(Math.cos(a) * k)},${f1(Math.sin(a) * k)}`; }).join('') + 'z', PK)}<circle r="18" fill="${CR}"/>${T(0, 6.5, '1st', 17, 800, PK, 'middle', 'd')}</g>`, from(300, 170));
-  s += mo('bloom', 300, 400, pumpkin(72, by, r1) + leaf(72 + r1, by - 2, 24, 9, -12), from(72, by));
+  s += mo('bloom', 300, 400, pumpkin(72, by, r1), from(72, by));
   const sg = (x, it, ms) => {
     const ft = fit(it.title, 150, 2, 14, 9.5);
     const w = Math.max(100, ...ft.ls.map((l) => wide(l, ft.sz))) + 28;
@@ -255,9 +253,9 @@ export function benchScene(f) {
   const two = books.map((b) => wide(b.title || '', 9) > 128);
   const raw = books.map((b, i) => Math.max(15 + (b.pages / mx) * 17, two[i] ? 23 : 0));
   const k = Math.min(1.12, 196 / raw.reduce((a, x) => a + x, 0));
-  let s = R(0, 0, 400, 340, 0, '#D3EBDD') + `<circle cx="336" cy="62" r="30" fill="#FFD27A"/>` + cloud(262, 44, 0.75) + P('M0,196 q100,-34 210,-10 q110,20 190,-8 V340 H0z', G4) + P('M0,284 q200,-14 400,0 v56 H0z', G3);
+  let s = R(0, 0, 400, 340, 0, '#D3EBDD') + P('M0,196 q100,-34 210,-10 q110,20 190,-8 V340 H0z', G4) + P('M0,284 q200,-14 400,0 v56 H0z', G3);
   // a tree leaning over the bench
-  s += P('M-6,300 C10,220 6,130 -10,60 L22,60 C28,130 30,220 46,300z', '#8A5F3E') + P('M-20,-10 H150 q14,26 -10,42 q4,30 -28,34 q-14,22 -42,12 q-22,18 -46,6 q-14,8 -24,4z', '#4E8F6B') + P('M-20,-10 H112 q8,20 -14,30 q-2,22 -28,22 q-16,16 -38,8 q-16,10 -32,2z', '#69AB82');
+  s += P('M-30,306 C2,292 8,220 4,150 C2,110 -4,80 -10,60 L22,60 C28,130 26,220 36,274 C42,292 56,298 72,303 C40,300 10,302 -30,306z', '#8A5F3E') + P('M-20,-10 H150 q14,26 -10,42 q4,30 -28,34 q-14,22 -42,12 q-22,18 -46,6 q-14,8 -24,4z', '#4E8F6B') + P('M-20,-10 H112 q8,20 -14,30 q-2,22 -28,22 q-16,16 -38,8 q-16,10 -32,2z', '#69AB82');
   // the bench
   const wood = (y, h, c) => R(56, y, 316, h, 5, c);
   s += R(76, 166, 11, 134, 3, '#7A4E34') + R(341, 166, 11, 134, 3, '#7A4E34');
@@ -287,28 +285,42 @@ export function benchScene(f) {
   s += mo('drift', piled + 800, 900, T(338, 178, 'z', 16, 800, INK, 'middle', 'd', 'opacity=".55"'), move(-12, 22)) + mo('drift', piled + 1150, 900, T(350, 164, 'z', 12, 800, INK, 'middle', 'd', 'opacity=".55"'), move(-18, 30));
   // the brass plate on the front of the seat
   s += mo('swing', 150, 1500, L('M120,258 v12 M300,258 v12', '#7A4E34', 2.4) + R(116, 268, 188, 40, 8, '#D9A33A') + R(119, 271, 182, 34, 6, '#F5CF6B') + lines(nm, 210, 282) + T(210, 300, 'reserved', 11.5, 700, SOFT), from(210, 256));
-  s += grass(24, 326, 1.1, G1) + grass(92, 332, 0.9, G1) + grass(332, 330, 1.1, G1) + grass(384, 322, 0.9, G1);
   return frame(s, `A garden bench reserved for ${f.author}, with a pile of their books on the seat: ${books.map((b) => b.title).join(', ')}. Pink spines were rated 5 out of 5.`);
 }
 
-// ---------------------------------------------------------------- comeback: a bulb that waited out the winter
-export function bulbScene(c) {
-  let s = R(0, 0, 400, 340, 0, '#CFE4EC') + P('M0,84 q70,-30 150,-10 q120,28 250,-8 v60 H0z', '#E3F0F3');
-  s += L('M44,92 V44 M44,66 l-14,-14 M44,58 l13,-14 M78,86 V54 M78,72 l11,-11 M78,66 l-9,-10', '#9DB6BE', 3.4);
-  const flake = (x, y, r) => [0, 60, 120].map((a) => `<path d="M${-r},0 H${r}" transform="translate(${x},${y}) rotate(${a})" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`).join('');
-  // Snow falls while the days count up. Nothing shows above ground until they have all passed.
-  s += [[118, 30, 7], [368, 40, 7], [18, 26, 5.5], [232, 18, 5.5]].map(([x, y, q], i) => mo('slide', 1500 + i * 130, 900, flake(x, y, q), `${move(-8, -y - 20)}--e:linear;`)).join('');
-  s += [[60, 0], [150, 260], [262, 90], [336, 400], [96, 620], [212, 760], [300, 940], [28, 1050], [180, 1200]].map(([x, t]) => mo('snow', 100 + t, 1100, flake(x, 0, 6))).join('');
+// ---------------------------------------------------------------- comeback: a seed that waited for the right day
+// The weather matches the month the book was really finished: snow in winter, falling leaves in autumn, rain otherwise.
+export function seedScene(c) {
+  const when = [11, 0, 1].includes(c.month) ? 'snow' : [8, 9, 10].includes(c.month) ? 'leaves' : 'rain';
+  const snowy = when === 'snow';
+  const sky = { snow: ['#CFE4EC', '#E3F0F3'], leaves: ['#FBE3C4', '#FDF0DC'], rain: ['#C9E3EE', '#DDEFF4'] }[when];
+  let s = R(0, 0, 400, 340, 0, sky[0]) + P('M0,84 q70,-30 150,-10 q120,28 250,-8 v60 H0z', sky[1]);
+  if (snowy) s += L('M44,92 V44 M44,66 l-14,-14 M44,58 l13,-14 M78,86 V54 M78,72 l11,-11 M78,66 l-9,-10', '#9DB6BE', 3.4);
+  if (when === 'rain') s += cloud(66, 34, 0.95) + cloud(214, 26, 0.8);
+  if (when === 'leaves') s += L('M40,112 V54 M40,82 l-15,-15 M40,72 l15,-17', '#8A5F3E', 5) + leaf(40, 56, 24, 8, -92, '#D9713A', '#E8925A') + leaf(26, 68, 22, 8, -140, '#E0A03A', '#EDBB62') + leaf(54, 56, 22, 8, -44, '#C9542F', '#DE7A54');
+  const bit = {
+    snow: (x, y, r) => [0, 60, 120].map((a) => `<path d="M${-r},0 H${r}" transform="translate(${x},${y}) rotate(${a})" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`).join(''),
+    leaves: (x, y, r, i) => leaf(x, y, r * 2.8, r * 0.8, [35, -20, 70, 10][i % 4], ['#D9713A', '#E0A03A', '#C9542F'][i % 3], ['#E8925A', '#EDBB62', '#DE7A54'][i % 3]),
+    rain: (x, y, r) => L(`M${x},${y - r} l-3,${r * 2}`, '#6FA9C4', 3),
+  }[when];
+  // It keeps falling while the days count up. Nothing shows above ground until they have all passed.
+  s += [[60, 0], [150, 260], [262, 90], [336, 400], [96, 620], [212, 760], [300, 940], [28, 1050], [180, 1200]].map(([x, t], i) => mo('snow', 100 + t, when === 'rain' ? 700 : 1100, bit(x, 0, 6, i))).join('');
+  // a few last ones, still in the air when the sign goes up
+  s += [[118, 34, 7], [372, 40, 7], [18, 26, 5.5], [232, 20, 5.5]].map(([x, y, q], i) => mo('slide', 1500 + i * 130, 900, bit(x, y + (when === 'rain' ? 44 : 0), q, i), `${move(-8, -y - 60)}--e:linear;`)).join('');
   s += mo('slide', 3000, 500, tag(196, 90, fit(c.title, 116, 4, 14, 10), '', -5), `${move(0, 74)}--e:cubic-bezier(.3,1.4,.5,1);`);
   s += P('M0,122 q100,-14 200,0 q100,12 200,-4 V340 H0z', '#7A4E34') + P('M0,232 q110,-16 210,2 q100,16 190,-4 V340 H0z', '#694027') + P('M0,300 q120,-12 220,2 q90,12 180,-4 V340 H0z', '#573319');
-  s += P('M0,112 q40,-12 90,-4 q60,-12 110,2 q50,-8 90,-2 q14,2 26,-4 q40,-8 84,2 v22 q-30,12 -60,3 q-30,14 -64,3 q-34,12 -72,2 q-38,12 -76,1 q-40,11 -76,0 q-30,6 -52,-1z', '#fff');
+  s += snowy
+    ? P('M0,112 q40,-12 90,-4 q60,-12 110,2 q50,-8 90,-2 q14,2 26,-4 q40,-8 84,2 v22 q-30,12 -60,3 q-30,14 -64,3 q-34,12 -72,2 q-38,12 -76,1 q-40,11 -76,0 q-30,6 -52,-1z', '#fff')
+    : P('M0,114 q100,-14 200,0 q100,12 200,-4 v18 q-100,16 -200,4 q-100,-14 -200,0z', G2) + [18, 104, 150, 246, 352, 384].map((x, i) => grass(x, 119 + (i % 2) * 2, 0.8, G1)).join('');
   s += P('M26,270 q6,-14 22,-11 q16,3 13,14 q-4,9 -20,8 q-16,-1 -15,-11z', '#8F6A50') + P('M204,312 q8,-11 24,-7 q12,5 7,13 q-7,7 -20,5 q-13,-3 -11,-11z', '#7D5A42') + P('M352,208 q7,-9 19,-5 q9,5 5,12 q-6,6 -16,4 q-10,-4 -8,-11z', '#96715A');
   s += T(128, 224, c.big, 100, 800, '#FBE3C0', 'middle', 'd', `letter-spacing="-3" ${count(200, 1900, 1)}`) + T(128, 252, c.unit, 19, 800, '#F0CDA2', 'middle', 'd');
   s += mo('nudge', 2200, 900, L('M52,314 q16,-16 32,0 q16,14 32,0 q10,-9 20,-4', '#E79A93', 11) + L('M92,319 q3,3 8,3', '#C9756E', 2.4) + L('M130,309 q3,3 6,1', INK, 2.2));
-  s += ['M296,266 q-4,20 -20,32', 'M302,268 q-2,26 -6,44', 'M309,268 q4,24 10,38', 'M315,265 q8,18 24,26'].map((d, i) => L(d, '#EBD3AE', 3, drawn(300 + i * 250, 1400))).join('');
-  s += P('M305,176 C301,198 268,206 268,238 C268,262 286,270 305,270 C324,270 342,262 342,238 C342,206 309,198 305,176z', '#D98A4E') + P('M305,176 C303,204 288,214 288,240 C288,258 295,268 305,270 C286,270 268,262 268,238 C268,206 301,198 305,176z', '#EDA868') + L('M311,206 q15,16 14,38', '#B86C36', 2.6);
-  s += `${mo('grow', 2150, 700, P('M299,196 C296,150 298,110 301,66 h8 C311,110 314,150 311,196z', G2), from(305, 196))}${mo('sprout', 2600, 450, leaf(303, 142, 78, 15, -116), from(303, 142))}${mo('sprout', 2700, 450, leaf(307, 138, 82, 15, -60), from(307, 138))}${mo('bloom', 2700, 650, head(c.flower, 305, 44, 78))}`;
-  return frame(s, `A bulb spent ${c.big} ${c.unit}, then broke through the snow as a flower marked ${c.title}.`);
+  // roots first, then the shoot
+  s += [['M305,226 C303,250 309,272 304,306', 4.4], ['M304,244 C292,254 284,262 268,268', 3.2], ['M306,250 C320,258 330,264 344,280', 3.2], ['M305,268 C294,278 290,288 280,298', 2.6], ['M306,276 C316,284 320,294 330,304', 2.6]].map(([d, w], i) => L(d, '#EBD3AE', w, drawn(300 + i * 300, 1300))).join('');
+  s += mo('grow', 2150, 700, P('M301,214 C298,160 299,110 302,66 h6 C311,110 312,160 309,214z', G2), from(305, 214)) + mo('sprout', 2600, 450, leaf(304, 106, 40, 13, -150), from(304, 106)) + mo('sprout', 2700, 450, leaf(306, 100, 42, 13, -32), from(306, 100)) + mo('bloom', 2700, 650, head(c.flower, 305, 44, 78));
+  // the seed itself, split open where the shoot came out
+  s += P('M305,204 C288,206 280,217 284,227 C288,236 298,236 304,229 C300,221 301,212 305,204z', '#D98A4E') + P('M305,204 C322,206 330,217 326,227 C322,236 312,236 306,229 C310,221 309,212 305,204z', '#EDA868') + L('M317,212 q5,6 3,13', '#B86C36', 2);
+  return frame(s, `A seed spent ${c.big} ${c.unit}, then came up as a flower marked ${c.title}.`);
 }
 
 // ---------------------------------------------------------------- time jump: a frog leaping between two lily pads
@@ -344,8 +356,8 @@ export function frogScene(j, coverOf) {
   s += L(`M${xa},${ya - 18} Q200,${f1(2 * peak - (ya + yb) / 2 + 18)} ${xb},${yb - 18}`, 'rgba(255,255,255,.8)', 5, drawn(T0, LEAP, '--e:linear;'));
   const leg = '#4E8F55';
   const eye = (x, y) => `<circle cx="${x}" cy="${y}" r="9.5" fill="#6DB55F"/><circle cx="${x + 1}" cy="${y - 1}" r="6" fill="#fff"/><circle cx="${x + 3}" cy="${y - 1}" r="3.2" fill="${INK}"/>`;
-  const leaping = `<g transform="translate(0,-18)">${L('M-22,6 L-52,2 L-40,18 L-64,28', leg, 9)}${L('M-64,28 l-10,-3 M-64,28 l-8,6', leg, 4)}${P('M-34,8 C-34,-16 -8,-24 14,-22 C36,-20 44,-6 38,4 C30,18 -28,24 -34,8z', '#6DB55F')}${P('M-26,12 C-8,20 24,16 38,4 C34,18 -14,26 -26,12z', '#E6EFB4')}${L('M16,10 L34,24 L46,18', leg, 7)}${L('M46,18 l8,-3 M46,18 l7,4', leg, 3.6)}${eye(22, -23)}${L('M24,-2 q9,2 14,-5', INK, 2.4)}<ellipse cx="17" cy="-5" rx="5" ry="3" fill="#F2A0A9" opacity=".8"/></g>`;
-  const sitting = `${P('M-27,-3 C-34,-26 -12,-41 10,-40 C31,-39 36,-24 25,-14 L20,-2z', '#6DB55F')}${P('M8,-14 C18,-12 27,-16 29,-23 C30,-14 24,-6 19,-2 H4z', '#E6EFB4')}${L('M15,-15 L18,-3 h9', leg, 6)}<ellipse cx="-11" cy="-12" rx="17" ry="11.5" fill="${leg}"/>${L('M-22,-3 H4', leg, 6.5)}${eye(13, -42)}${L('M17,-24 q8,2 13,-4', INK, 2.4)}<ellipse cx="11" cy="-26" rx="5" ry="3" fill="#F2A0A9" opacity=".8"/>`;
+  const leaping = `<g transform="translate(0,-18)">${L('M-22,6 L-52,2 L-40,18 L-64,28', leg, 9)}${L('M-64,28 l-10,-3 M-64,28 l-8,6', leg, 4)}${P('M-34,8 C-34,-16 -8,-24 14,-22 C36,-20 44,-6 38,4 C30,18 -28,24 -34,8z', '#6DB55F')}${P('M-26,12 C-8,20 24,16 38,4 C34,18 -14,26 -26,12z', '#E6EFB4')}${L('M16,10 L34,24 L46,18', leg, 7)}${L('M46,18 l8,-3 M46,18 l7,4', leg, 3.6)}${eye(22, -23)}${L('M24,-2 q9,2 14,-5', INK, 2.4)}</g>`;
+  const sitting = `${P('M-27,-3 C-34,-26 -12,-41 10,-40 C31,-39 36,-24 25,-14 L20,-2z', '#6DB55F')}${P('M8,-14 C18,-12 27,-16 29,-23 C30,-14 24,-6 19,-2 H4z', '#E6EFB4')}${L('M15,-15 L18,-3 h9', leg, 6)}<ellipse cx="-11" cy="-12" rx="17" ry="11.5" fill="${leg}"/>${L('M-22,-3 H4', leg, 6.5)}${eye(13, -42)}${L('M17,-24 q8,2 13,-4', INK, 2.4)}`;
   // across (steady), up and over (gravity), nose up then nose down; and two poses that swap at take-off and landing
   s += `<g transform="translate(${xb},${yb})">${mo('slide', T0, LEAP, mo('arc', T0, LEAP, `<g transform="scale(${back ? -1 : 1},1)">${mo('hide', T0, LEAP, mo('crouch', T0 - 330, 330, mo('crouch', land, 420, sitting, from(0, 0)), from(0, 0)))}${mo('show', T0, LEAP, mo('pitch', T0, LEAP, leaping))}</g>`, `--ya:${f1(ya - yb)}px;--yp:${f1(peak - yb + 18)}px;`), `${move(xa - xb)}--e:linear;`)}</g>`;
   const lift = Math.min(perch(j.from), perch(j.to)) < 172 && !both ? 24 : 0; // tall signs: the number moves up out of their way
@@ -356,7 +368,7 @@ export function frogScene(j, coverOf) {
 // ---------------------------------------------------------------- page to screen: movie night in the garden
 export function movieScene(sc) {
   const H = 226;
-  let s = R(0, 0, 400, H, 0, '#23405A') + mo('slide', 100, 1400, P('M352,22 a18,18 0 1 0 18,25 a15,15 0 0 1 -18,-25z', '#F7DE9A'), move(-14, 46)) + P('M0,150 q100,-22 200,-8 q110,14 200,-8 V226 H0z', '#1F5A4A');
+  let s = R(0, 0, 400, H, 0, '#23405A') + mo('slide', 100, 1400, P('M203,6 a14,14 0 1 0 14,19 a11.500,11.500 0 0 1 -14,-19z', '#F7DE9A'), move(0, 40)) + P('M0,150 q100,-22 200,-8 q110,14 200,-8 V226 H0z', '#1F5A4A');
   const tree = (x) => L(`M${x},196 V52`, '#6B4A33', 11) + P(`M${x - 44},66 q-8,-30 22,-36 q6,-26 32,-20 q28,0 28,26 q22,12 6,34 q-16,18 -44,12 q-34,8 -44,-16z`, '#2F7A5B') + P(`M${x - 28},50 q6,-20 26,-22`, 'none', 'stroke="#4E9A78" stroke-width="4" stroke-linecap="round"');
   s += tree(54) + tree(346);
   // The sheet unrolls, the projector flickers on, and the count appears in the light.
@@ -364,9 +376,9 @@ export function movieScene(sc) {
   s += mo('flicker', 1400, 600, P('M200,198 L96,160 Q200,168 304,160z', '#FFF3C2', 'opacity=".16"'));
   s += mo('flicker', 1500, 600, T(200, 118, sc.count, 62, 800, PK, 'middle', 'd', `letter-spacing="-1.5" ${count(1600, 900)}`) + T(200, 141, `of ${sc.total} books hit the screen`, 14, 800, INK, 'middle', 'd'));
   s += R(182, 194, 34, 18, 4, '#D9794F') + R(176, 212, 46, 5, 2, '#8A5F3E') + R(193, 187, 13, 9, 3, '#F5BE3E');
-  // two garden chairs and a picnic basket
-  const chair = (x, c) => P(`M${x},206 l-9,-30 h26 l5,30z`, c) + L(`M${x - 4},206 l-6,14 M${x + 20},206 l6,14 M${x - 12},200 h38`, '#B98552', 4);
-  s += chair(98, '#F28CA9') + chair(284, '#7FC4B8') + grass(30, 216, 1, '#3E8A6B') + grass(372, 214, 1, '#3E8A6B') + grass(148, 218, 0.8, '#3E8A6B') + grass(252, 218, 0.8, '#3E8A6B');
+  // deckchairs from behind, turned to the screen
+  const chair = (x, c, c2) => L(`M${x - 17},172 L${x - 21},220 M${x + 17},172 L${x + 21},220`, '#B98552', 4) + P(`M${x - 15},175 h30 l2.500,30 q-17.500,7 -35,0z`, c) + P(`M${x - 5},175 h10 l1,33 h-12z`, c2) + L(`M${x - 19},174 H${x + 19}`, '#D3A06C', 4.5);
+  s += chair(120, '#F28CA9', '#FFF6E4') + chair(280, '#7FC4B8', '#FFF6E4');
   return frame(s, `An outdoor cinema in a garden. ${sc.count} of ${sc.total} books have been adapted.`, H);
 }
 
@@ -399,7 +411,7 @@ export function markerScene(word, score, points) {
   const slot = Math.min(50, 372 / n);
   const w = slot - 5;
   const x0 = 200 - (n * slot) / 2;
-  let s = R(0, 0, 400, H, 0, '#CBE6F2') + cloud(338, 44, 0.8) + P('M0,150 q110,-32 210,-12 q110,18 190,-8 V250 H0z', G4);
+  let s = R(0, 0, 400, H, 0, '#CBE6F2') + P('M0,150 q110,-32 210,-12 q110,18 190,-8 V250 H0z', G4);
   s += R(0, 194, 400, 56, 0, '#8A5F3E') + P('M0,196 q25,-12 50,0 q25,-12 50,0 q25,-12 50,0 q25,-12 50,0 q25,-12 50,0 q25,-12 50,0 q25,-12 50,0 q25,-12 50,0 v10 H0z', '#A2754F');
   // Each marker is knocked in, and its points go on the score as it lands.
   const beat = Math.min(230, 1900 / n);
@@ -417,25 +429,24 @@ export function markerScene(word, score, points) {
     const h = Math.min(54, w * 1.25);
     s += mo('knock', 300 + i * beat, 380, `<g transform="rotate(${[-3, 2, -1.5, 3][i % 4]} ${f1(cx)} ${y + h})">${P(`M${f1(cx - 4)},${f1(y + h - 2)} h8 v36 l-4,8 l-4,-8z`, '#B98552')}${R(cx - w / 2, y + 3, w, h, 6, '#D9A871')}${R(cx - w / 2, y, w, h, 6, '#F3D3A0')}${T(cx - w * 0.06, y + h * 0.66, c, f1(w * 0.68), 800, INK, 'middle', 'd')}${T(cx + w / 2 - 4, y + h - 5, points[c.toLowerCase()] || 0, f1(Math.max(8.5, w * 0.24)), 800, SOFT, 'end')}</g>`);
   });
-  s += grass(20, 238, 0.9, G3) + grass(380, 236, 0.9, G3);
   return frame(s, `The word ${word} spelled out in wooden garden markers, worth ${score} points.`, H);
 }
 
 // ---------------------------------------------------------------- reading era: a picnic radio tuned to your decade
 export function radioScene(d) {
   const n = d.bins.length;
-  let s = R(0, 0, 400, 340, 0, '#CDE9F3') + cloud(70, 52, 0.9) + cloud(196, 30, 0.6) + P('M0,170 q110,-40 220,-12 q100,22 180,-10 V340 H0z', G4) + P('M0,230 q200,-26 400,0 v110 H0z', G3);
+  let s = R(0, 0, 400, 340, 0, '#CDE9F3') + cloud(84, 40, 0.9) + P('M0,170 q110,-40 220,-12 q100,22 180,-10 V340 H0z', G4) + P('M0,230 q200,-26 400,0 v110 H0z', G3);
   // the blanket, in broad stripes
   s += P('M22,282 H378 L400,332 V340 H0 V332z', '#FFF6E4');
   for (let i = 0; i < 5; i++) s += P(`M${f1(22 + i * 79)},282 h40 L${f1(45 + i * 88)},340 h-45z`, '#F28CA9');
   // The needle sweeps the whole band before it settles, then the bird on top joins in.
   const TUNED = 2450;
-  const bird = songbird(326, 97);
+  const bird = songbird(322, 97);
   // notes, floating up out of its beak
   const note = (x, y, c, k, r) => `<g transform="translate(${x},${y}) scale(${k}) rotate(${r})">${L('M7,0 V-26 q11,3 12,13', c, 3.6)}<ellipse cx="1" cy="1" rx="7.5" ry="5.6" transform="rotate(-18 1 1)" fill="${c}"/></g>`;
-  s += mo('drift', TUNED + 100, 900, note(226, 84, INK, 0.75, 8), move(62, -22)) + mo('drift', TUNED + 300, 900, note(252, 62, PK, 1, -8), move(36, 0)) + mo('drift', TUNED + 500, 900, note(280, 36, INK, 0.7, 4), move(8, 24));
+  s += mo('drift', TUNED + 100, 900, note(222, 66, INK, 0.75, 8), move(62, -4)) + mo('drift', TUNED + 300, 900, note(252, 62, PK, 1, -8), move(36, 0)) + mo('drift', TUNED + 500, 900, note(280, 36, INK, 0.7, 4), move(8, 24));
   // the radio
-  s += `<ellipse cx="200" cy="302" rx="176" ry="11" fill="rgba(37,56,47,.2)"/>` + L('M92,104 V84 q0,-14 14,-14 H190 q14,0 14,14 V104', '#B98552', 9) + R(30, 100, 340, 200, 26, '#C23668') + R(30, 96, 340, 196, 26, '#EF6A97') + R(42, 108, 316, 172, 18, '#F791B2');
+  s += `<ellipse cx="200" cy="302" rx="176" ry="11" fill="rgba(37,56,47,.2)"/>` + L('M118,100 V91 q0,-9 10,-9 H272 q10,0 10,9 V100', '#B98552', 9) + R(30, 100, 340, 200, 26, '#C23668') + R(30, 96, 340, 196, 26, '#EF6A97') + R(42, 108, 316, 172, 18, '#F791B2');
   s += mo('hop', TUNED + 100, 500, bird);
   // tuning window
   const wx = 54;
@@ -461,7 +472,6 @@ export function radioScene(d) {
   for (let y = 206; y < 258; y += 11.5) s += R(66, y, 152, 5.5, 2.7, '#F791B2');
   const knob = (x, r, a) => `<circle cx="${x}" cy="233" r="${r}" fill="#C23668"/><circle cx="${x}" cy="230" r="${r}" fill="#FFF9E8"/><g transform="rotate(${a} ${x} 230)">${L(`M${x},${230 - r + 5} v${r * 0.45}`, INK, 4)}</g>`;
   s += knob(268, 24, -40) + mo('dial', 350, TUNED - 450, knob(324, 24, -70 + (d.peak / (n - 1)) * 140), `--a:${f1((-d.peak / (n - 1)) * 140)}deg;--b:${f1((1 - d.peak / (n - 1)) * 140)}deg;${from(324, 230)}`);
-  s += grass(16, 268, 1, G1) + grass(386, 262, 1, G1) + grass(12, 236, 0.8, G2);
   return frame(s, `A garden radio with a tuner marked in decades, set to ${d.bins[d.peak].label}. ${d.bins.map((b) => `${b.label}: ${b.n}`).join('. ')}`);
 }
 
@@ -669,7 +679,7 @@ export function pothosScene(p) {
 // Same sky, hills, planks, pots, book spines and faces as the cards before them. The subject always sits in the middle
 // 190 units, so the summary poster can crop the same drawing.
 const FIR = '#235C40';
-const face = (x, y, k = 1) => `<g transform="translate(${x},${y}) scale(${k})"><circle cx="-7.5" cy="0" r="3.4" fill="${INK}"/><circle cx="7.5" cy="0" r="3.4" fill="${INK}"/><circle cx="-8.6" cy="-1.2" r="1.2" fill="#fff"/><circle cx="6.4" cy="-1.2" r="1.2" fill="#fff"/><ellipse cx="-13.5" cy="6.5" rx="3.6" ry="2.4" fill="#F28CA9"/><ellipse cx="13.5" cy="6.5" rx="3.6" ry="2.4" fill="#F28CA9"/>${L('M-4,6 q4,4 8,0', INK, 2)}</g>`;
+const face = (x, y, k = 1) => `<g transform="translate(${x},${y}) scale(${k})"><circle cx="-7.5" cy="0" r="3.4" fill="${INK}"/><circle cx="7.5" cy="0" r="3.4" fill="${INK}"/><circle cx="-8.6" cy="-1.2" r="1.2" fill="#fff"/><circle cx="6.4" cy="-1.2" r="1.2" fill="#fff"/>${L('M-4,6 q4,4 8,0', INK, 2)}</g>`;
 const spine = (x, y, w, h, c) => R(x, y, w, h, 4, c) + R(x + 9, y, 5, h, 0, 'rgba(37,56,47,.18)') + R(x + w - 14, y, 5, h, 0, 'rgba(37,56,47,.18)');
 const shade = (cx, cy, rx) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="7" fill="rgba(37,56,47,.16)"/>`;
 const hills = (sky) => R(0, 0, 400, 250, 0, sky) + P('M0,150 q110,-36 220,-12 q100,20 180,-10 V250 H0z', G4) + P('M0,196 q200,-24 400,0 V250 H0z', G3);
@@ -728,17 +738,29 @@ const WORM = (() => {
   return { d: segs.map((p, i) => `${i ? '' : `M${p[0]}`} C${p[1]} ${p[2]} ${p[3]}`).join(''), css: `@keyframes m-wormhead{${head}}@keyframes m-wormbody{${body}}` };
 })();
 
+// backdrops, so each reader type has a place of its own
+const blades = (list, c) => list.map(([x, top, lean]) => P(`M${x - 9},236 Q${x - 5 + lean * 0.2},${(236 + 250 - top) / 2} ${x + lean * 1.6},${250 - top} Q${x + 7 + lean * 0.5},${(236 + 250 - top) / 2} ${x + 9},236z`, c)).join('');
+const trunks = (list, c) => list.map(([x, w]) => P(`M${x - w / 2},-4 H${x + w / 2} Q${x + w / 2 - 1},130 ${x + w * 0.85},206 H${x - w * 0.85} Q${x - w / 2 + 1},130 ${x - w / 2},-4z`, c)).join('');
+const bricks = (c) => {
+  let d = '';
+  for (let y = 24, r = 0; y < 210; y += 26, r++) {
+    d += `M0,${y} H400 `;
+    for (let x = r % 2 ? 30 : 0; x <= 400; x += 60) d += `M${x},${y - 26} V${y} `;
+  }
+  return L(d, c, 2.4);
+};
+
 const TYPE_ART = {
   // a door in the hedge, left ajar, with books waiting on the other side
   secret() {
-    let s = R(0, 0, 400, 250, 0, '#CDE9F3') + cloud(70, 30, 0.8) + cloud(338, 24, 0.6);
+    let s = R(0, 0, 400, 250, 0, '#CDE9F3');
     s += P('M0,62 q24,-16 50,-4 q28,-18 56,-2 q22,-30 94,-34 q72,4 94,34 q28,-16 56,2 q26,-12 50,4 V220 H0z', G2) + P('M0,128 q26,-20 56,-6 q30,-10 50,14 q26,10 24,44 V220 H0z M400,128 q-26,-20 -56,-6 q-30,-10 -50,14 q-26,10 -24,44 V220 H400z', G1, 'opacity=".5"');
     [[34, 84, -30], [82, 108, 24], [28, 150, 12], [96, 74, -50], [108, 160, -20], [318, 78, -40], [366, 100, 20], [302, 116, 30], [350, 152, -24], [124, 48, -20], [262, 44, 24]].forEach(([x, y, a], i) => { s += leaf(x, y, 24, 8, a, i % 2 ? G1 : G2, i % 2 ? G2 : G3); });
     s += P('M0,206 q200,-18 400,0 V250 H0z', G3) + P('M168,206 H232 L262,250 H138z', '#F1DDB8');
     s += P('M146,212 V108 C146,70 168,50 200,50 C232,50 254,70 254,108 V212z', CR) + P('M156,212 V110 C156,78 174,61 200,61 C226,61 244,78 244,110 V212z', '#FDE7B4') + P('M156,176 q44,-22 88,-6 V212 H156z', G4);
     s += spine(203, 198, 40, 13, PK) + spine(207, 185, 33, 13, '#8CC7E8') + spine(204, 172, 37, 13, '#F7C65B');
     s += `<clipPath id="ty-door"><path d="M150,230 V110 C150,76 174,61 200,61 C226,61 244,78 244,110 V230z"/></clipPath><g clip-path="url(#ty-door)">` + mo('door', 500, 1300, P('M156,212 V110 C156,84 168,68 186,63 L198,72 V222z', '#B97F4E') + P('M156,212 V110 C156,84 168,68 186,63 V218z', '#C98F5E') + L('M171,76 V214', '#B97F4E', 2.4) + P('M156,112 l42,-3 v9 l-42,2z M156,184 l42,6 v9 l-42,-7z', '#8A5F3E') + `<circle cx="190" cy="152" r="4" fill="#F7C65B"/>`, from(156, 150)) + '</g>';
-    return s + grass(60, 236, 1, G1) + grass(334, 240, 1, G1) + grass(300, 224, 0.8, G2);
+    return s;
   },
   // a cactus in reading glasses, on the potting bench beside the books it was not sure about
   prickly() {
@@ -750,25 +772,25 @@ const TYPE_ART = {
     s += mo('sprout', 250, 700, g, from(200, 168));
     // glasses, eyes and one raised eyebrow
     s += fall(1050, 480, -44, `<rect x="171" y="70" width="26" height="23" rx="9" fill="#FFFDF4" stroke="#B9245F" stroke-width="3.6"/><rect x="204" y="70" width="26" height="23" rx="9" fill="#FFFDF4" stroke="#B9245F" stroke-width="3.6"/>` + L('M197,79 q3.5,-3 7,0', '#B9245F', 3.6));
-    s += mo('fade', 820, 160, `<circle cx="186" cy="83" r="4" fill="${INK}"/><circle cx="219" cy="83" r="4" fill="${INK}"/><circle cx="184.8" cy="81.6" r="1.3" fill="#fff"/><circle cx="217.8" cy="81.6" r="1.3" fill="#fff"/><ellipse cx="176" cy="102" rx="4.4" ry="2.8" fill="#F28CA9"/><ellipse cx="225" cy="102" rx="4.4" ry="2.8" fill="#F28CA9"/>` + L('M175,62 l17,3', FIR, 3.6) + L('M195,107 q6,-4 11,1', INK, 2.6) + mo('slide', 1750, 320, L('M208,58 q9,-8 18,-2', FIR, 3.6), move(0, 6)));
+    s += mo('fade', 820, 160, `<circle cx="186" cy="83" r="4" fill="${INK}"/><circle cx="219" cy="83" r="4" fill="${INK}"/><circle cx="184.8" cy="81.6" r="1.3" fill="#fff"/><circle cx="217.8" cy="81.6" r="1.3" fill="#fff"/>` + L('M175,62 l17,3', FIR, 3.6) + L('M195,107 q6,-4 11,1', INK, 2.6) + mo('slide', 1750, 320, L('M208,58 q9,-8 18,-2', FIR, 3.6), move(0, 6)));
     s += P('M158,164 H242 L232,206 q-1,6 -7,6 H175 q-6,0 -7,-6z', '#E8825A') + P('M158,164 H176 L186,212 H175 q-6,0 -7,-6z', '#F29B74') + R(152, 156, 96, 16, 6, '#F29B74') + P('M158,172 H242 L240.6,178 q-20,8 -40,0 t-40.6,0z', 'rgba(37,56,47,.12)');
     return s + spine(304, 190, 80, 18, '#8CC7E8') + spine(310, 173, 68, 17, '#F6EAD2') + spine(306, 155, 74, 18, '#C3AFE6') + spine(14, 189, 80, 19, '#F28CA9');
   },
   // a caterpillar that has eaten its way through the reading pile
   worm() {
     const [a, b] = ['#A5CF6B', '#86B552'];
-    let s = hills('#CDE9F3') + `<circle cx="336" cy="44" r="22" fill="#FFC557"/>` + cloud(74, 42, 0.8) + shade(200, 226, 92);
+    let s = R(0, 0, 400, 250, 0, '#E3F1CF') + blades([[-6, 200, 24], [34, 150, -10], [62, 216, 14], [98, 120, -16], [300, 132, 18], [330, 212, -12], [366, 160, 14], [404, 220, -22]], '#BFDFA8') + blades([[8, 128, 20], [50, 92, -14], [84, 62, 12], [318, 74, 16], [350, 116, -16], [390, 140, -14]], '#93C68B') + P('M0,214 q200,-12 400,0 V250 H0z', G3) + shade(200, 226, 92);
     s += L('M134,176 C108,178 104,152 116,142', b, 22) + L('M133,173 C113,174 109,154 118,143', a, 13);
     s += spine(122, 192, 160, 32, '#8E77C2') + spine(130, 160, 146, 32, '#F7C65B') + spine(124, 128, 152, 32, PK) + `<ellipse cx="228" cy="129" rx="31" ry="7.5" fill="#8F1D49"/>`;
     // It comes out head first and the body follows the same curve, so head and body share one set of keyframes.
     const line = (cls, c, w) => `<path class="m ${cls}" pathLength="1" style="--t:500ms;--d:2300ms" d="${WORM.d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
     const headUp = mo('swing', 2500, 1100, L('M184,42 q-2,-12 -10,-15 M206,40 q3,-11 11,-13', b, 3.4), from(195, 44)) + `<circle cx="195" cy="64" r="27" fill="${b}"/><circle cx="193" cy="62" r="25" fill="${a}"/>${face(191, 62, 1.25)}`;
     s += `<style>${WORM.css}</style><clipPath id="ty-hole"><path d="M60,-40 H340 V129 H259 C255,139 201,139 197,129 H60z"/></clipPath><g clip-path="url(#ty-hole)">${line('m-wormbody', b, 30)}${line('m-wormbody', a, 18)}${mo('fade', 2500, 500, L('M218,113 q10,-3 21,3 M245,99 q10,-1 16,6 M243,72 q4,-7 3,-14', '#6F9C40', 2.4))}<g class="m m-wormhead" style="--t:500ms;--d:2300ms">${headUp}</g></g>`;
-    return s + leaf(150, 124, 30, 10, -28) + grass(46, 236, 1, G1) + grass(350, 232, 1.1, G1) + grass(318, 242, 0.8, G2);
+    return s + leaf(150, 124, 30, 10, -28);
   },
   // a rabbit in a burrow, with the next book in the series always waiting
   rabbit() {
-    let s = R(0, 0, 400, 250, 0, '#CFEBE3') + cloud(66, 36, 0.8) + `<circle cx="340" cy="46" r="22" fill="#FFC557"/>` + P('M0,150 q110,-36 220,-12 q100,20 180,-10 V250 H0z', G4);
+    let s = R(0, 0, 400, 250, 0, '#CFEBE3') + P('M0,150 q110,-36 220,-12 q100,20 180,-10 V250 H0z', G4);
     s += P('M20,250 C40,150 110,92 196,92 C284,92 356,152 380,250z', G2) + P('M20,250 C40,150 110,92 196,92 C130,110 84,160 76,250z', G3) + P('M0,226 q200,-14 400,0 V250 H0z', G3);
     s += P('M128,228 V176 C128,134 158,112 194,112 C230,112 260,134 260,176 V228z', '#A2754F') + P('M138,228 V178 C138,142 164,122 194,122 C224,122 250,142 250,178 V228z', '#4E3526');
     const [f, d, pink] = ['#F3E3CB', '#DFC7A4', '#F5B3C4'];
@@ -778,11 +800,11 @@ const TYPE_ART = {
     s += P('M120,228 q74,-12 148,0 v10 H120z', G3) + `<g>${P('M158,226 q-2,-13 10,-13 q12,0 11,13z', f)}${P('M209,226 q-1,-13 11,-13 q12,0 10,13z', f)}</g>`;
     // the rest of the series
     [['1', 24, '#8CC7E8', 56], ['2', 24, '#F7C65B', 50], ['3', 24, PK, 54]].forEach(([t, h, c, w], i) => { const y = 208 - i * 24; s += fall(1700 + i * 260, 420, -60, spine(275 - w / 2 + (i % 2 ? 2 : 0), y, w, h, c) + T(276, y + 17.5, t, 15, 800, i === 1 ? INK : '#fff', 'middle', 'd')); });
-    return s + grass(60, 240, 1, G1) + grass(350, 242, 1, G1) + grass(108, 244, 0.8, G1);
+    return s + grass(108, 243, 1, G1) + grass(92, 245, 0.8, G1);
   },
   // a basket after a good day out: a little of everything, books included
   forager() {
-    let s = hills('#FBE6C6') + `<circle cx="70" cy="50" r="24" fill="#FFC557"/>` + cloud(340, 40, 0.8) + shade(200, 226, 80);
+    let s = R(0, 0, 400, 250, 0, '#E9EFCB') + trunks([[52, 13], [126, 10], [262, 11], [350, 13]], '#CBD9AE') + trunks([[14, 26], [92, 18], [306, 20], [384, 28]], '#A98A66') + P('M0,190 q90,-12 200,-4 q110,8 200,-6 V250 H0z', '#8FB673') + P('M0,214 q200,-14 400,0 V250 H0z', '#7AA563') + shade(200, 226, 80);
     s += L('M134,158 C134,54 266,54 266,158', '#8A5F3E', 11) + L('M134,158 C134,54 266,54 266,158', '#B97F4E', 5);
     const cap = (x, y, k, c, c2) => `<g transform="translate(${x},${y}) scale(${k})">${P('M-9,0 C-8,-16 8,-16 9,0 L11,34 H-11z', '#FBEBD2')}${P('M-9,0 C-8,-10 -3,-12 -1,-12 L0,34 H-11z', '#EAD5B2')}${P('M-32,-6 C-30,-36 30,-36 32,-6 C22,3 -22,3 -32,-6z', c)}${P('M-32,-6 C-30,-32 6,-38 12,-27 C-8,-26 -20,-16 -20,-1 C-26,-2 -30,-4 -32,-6z', c2)}</g>`;
     const stood = (x, y, w, h, rot, c) => `<g transform="translate(${x},${y}) rotate(${rot})">${R(-w / 2, -h, w, h, 4, c)}${R(-w / 2, -h + 9, w, 5, 0, 'rgba(37,56,47,.18)')}${R(-w / 2, -h + 22, w, 5, 0, 'rgba(37,56,47,.18)')}</g>`;
@@ -790,11 +812,11 @@ const TYPE_ART = {
     s += fall(960, 480, -120, cap(236, 136, 1, '#D9794F', '#E8956B')) + fall(1180, 480, -120, `<g transform="translate(172,146)">${P('M0,-16 C-22,-26 -34,-4 -26,14 C-20,30 -8,30 0,26 C8,30 20,30 26,14 C34,-4 22,-26 0,-16z', '#D6477A')}${P('M0,-16 C-22,-26 -34,-4 -26,14 C-22,25 -16,28 -10,28 C-20,12 -18,-8 0,-16z', '#EF6A97')}${L('M0,-15 q1,-9 7,-13', '#8A5F3E', 3.4)}</g>` + leaf(176, 124, 20, 7, -8)) + fall(1400, 480, -120, cap(212, 152, 0.72, '#E3A93C', '#F7C65B'));
     s += P('M118,160 H282 L266,218 q-2,8 -11,8 H145 q-9,0 -11,-8z', '#C98F5E') + P('M118,160 H146 L158,226 H145 q-9,0 -11,-8z', '#DBA673');
     s += L('M126,182 H274 M131,202 H269', '#A9703F', 3) + L('M164,166 L170,224 M200,166 V224 M236,166 L230,224', '#A9703F', 3) + R(110, 152, 180, 15, 7, '#DBA673') + R(110, 160, 180, 7, 3.5, '#C98F5E');
-    return s + grass(84, 236, 1.1, G1) + grass(322, 238, 1, G1) + grass(352, 230, 0.8, G2);
+    return s + leaf(66, 232, 24, 9, 14, '#C9773E', '#DE9A5C') + leaf(330, 238, 26, 9, -18, '#C9773E', '#DE9A5C');
   },
   // first light, first post: the new book has only just arrived
   early() {
-    let s = R(0, 0, 400, 250, 0, '#FFD9C7') + P('M0,96 q200,-40 400,0 V250 H0z', '#FFE6CF') + mo('slide', 200, 2600, '<circle cx="96" cy="126" r="34" fill="#FFC557"/><circle cx="96" cy="126" r="50" fill="#FFC557" opacity=".25"/>', `${move(0, 74)}--e:cubic-bezier(.2,.6,.3,1);`) + cloud(322, 46, 0.9);
+    let s = R(0, 0, 400, 250, 0, '#FFD9C7') + P('M0,96 q200,-40 400,0 V250 H0z', '#FFE6CF') + mo('slide', 200, 2600, '<circle cx="96" cy="126" r="34" fill="#FFC557"/><circle cx="96" cy="126" r="50" fill="#FFC557" opacity=".25"/>', `${move(0, 74)}--e:cubic-bezier(.2,.6,.3,1);`);
     s += P('M0,150 q110,-36 220,-12 q100,20 180,-10 V250 H0z', G4) + P('M0,196 q200,-24 400,0 V250 H0z', G3) + shade(212, 230, 40);
     s += P('M203,178 H223 V230 q-10,4 -20,0z', '#8A5F3E') + P('M203,178 H210 V232 q-4,0 -7,-2z', '#A2754F');
     // the postbox, door down, with a parcelled book poking out
@@ -802,11 +824,13 @@ const TYPE_ART = {
     s += '<clipPath id="ty-box"><path d="M60,100 H162 Q182,127 182,147 V200 H60z"/></clipPath><g clip-path="url(#ty-box)">' + mo('slide', 1500, 700, `${R(112, 152, 66, 26, 4, PK)}${R(112, 172, 66, 6, 2, '#FFF6E4')}${R(136, 152, 7, 26, 0, '#F7C65B')}`, move(72)) + '</g>' + P('M136,180 H188 V186 H136z', '#4A86B5') + P('M136,184 h52 l-7,13 h-38z', '#5B98C6');
     s += mo('swing', 2100, 700, R(252, 128, 5, 30, 2, '#FFF6E4') + R(252, 126, 20, 13, 2.5, '#F7C65B'), from(254, 158)) + `<circle cx="254" cy="158" r="3.6" fill="${INK}"/>`;
     s += mo('land', 500, 1100, songbird(222, 121, 1.5), move(150, -90));
-    return s + grass(70, 238, 1, G1) + grass(300, 240, 1, G1) + grass(350, 230, 0.8, G2) + grass(156, 240, 0.9, G1);
+    return s + grass(196, 236, 1, G1) + grass(232, 236, 0.9, G1);
   },
-  // a leaf for a quill, on a table in the garden
+  // a leaf for a quill, at a writing desk by candlelight
   soul(small) {
-    let s = hills('#E9E1F5') + cloud(340, 40, 0.8) + `<circle cx="66" cy="50" r="22" fill="#FFD98A"/>` + planks(186);
+    let s = R(0, 0, 400, 250, 0, '#D9CDEB') + `<circle cx="66" cy="92" r="86" fill="#F3E3D9" opacity=".55"/><circle cx="66" cy="92" r="52" fill="#FBE9C8" opacity=".8"/>` + planks(186);
+    // the candle
+    s += shade(66, 210, 34) + P('M34,200 H98 q-2,10 -12,10 H46 q-10,0 -12,-10z', '#D9A33A') + R(32, 196, 68, 6, 3, '#F0C45A') + R(55, 118, 22, 79, 3, '#FFF6E4') + R(69, 118, 8, 79, 3, '#EADFC8') + P('M55,122 q0,-5 11,-5 q11,0 11,5 v5 q-2,14 -5,1 q-6,3 -8,0 q-4,12 -9,-1z', '#FFFDF6') + L('M66,117 V109', INK, 2.4) + mo('swing', 200, 1600, P('M66,76 C76,90 79,98 74,106 q-8,8 -16,0 C53,98 57,90 66,76z', '#FFB43E') + P('M66,90 C71,98 72,102 69,106 q-3,3 -6,0 C60,102 61,98 66,90z', '#FFF0B8'), from(66, 108));
     s += shade(170, 210, 48);
     s += fall(350, 700, -70, `<g transform="translate(166,148) rotate(-58)">${P('M10,0 C38,-34 96,-34 146,-4 C100,30 40,30 10,0z', G1)}${P('M10,0 C38,-34 96,-34 146,-4z', G2)}${L('M-26,2 C30,2 90,0 138,-3', '#FFF6E4', 3.6)}${L('M48,0 l14,-16 M76,0 l14,-17 M104,-2 l12,-13 M42,1 l16,14 M70,0 l16,15 M98,-1 l14,12', 'rgba(255,255,255,.35)', 2)}</g>`);
     s += P('M146,162 H184 V172 C206,176 214,190 212,208 H118 C116,190 124,176 146,172z', '#3F6EA3') + P('M146,172 C124,176 116,190 118,208 H140 C136,192 142,180 158,172z', '#5B8FC7') + R(139, 154, 52, 13, 5, '#8E5D3A') + R(139, 154, 52, 5, 2.5, '#A9703F') + R(146, 184, 46, 16, 4, CR) + L('M154,192 H184', '#C9B89A', 2.4);
@@ -837,16 +861,42 @@ const TYPE_ART = {
     s += fall(1720, 480, -70, P(`M200,${y - 30} L214,${y} H186z`, '#FFF6E4') + L(`M200,${y - 20} V${y - 3}`, '#DCCDAE', 1.4) + P(`M200,${y - 41} q3,0 4,3 L222,${y - 3} q1,4 -3,4 l-5,0 L200,${y - 29}z`, '#235C40') + P(`M200,${y - 41} q-3,0 -4,3 L178,${y - 3} q-1,4 3,4 l5,0 L200,${y - 29}z`, '#4E9268'));
     // a ribbon bookmark
     s += mo('unroll', 2250, 420, P('M230,169 h9 v26 l-4.500,-5 l-4.500,5z', PK), from(234, 169));
-    return s + grass(112, 238, 1, G1) + grass(290, 240, 1, G1) + grass(346, 228, 0.8, G2);
+    return s;
   },
   // a bud taking its time, with a snail for company
   slow() {
-    let s = hills('#FBE6C6') + `<circle cx="326" cy="52" r="24" fill="#FFC557"/>` + cloud(70, 40, 0.8) + shade(200, 224, 46);
+    // a bare spring bed in front of a brick wall
+    let s = R(0, 0, 400, 250, 0, '#E9B79C') + bricks('#DDA386') + P('M0,204 q50,-10 100,-3 q50,-9 100,-1 q50,-8 100,1 q50,-8 100,1 V250 H0z', '#8A5F3E') + P('M0,232 q100,-8 200,0 q100,8 200,-2 V250 H0z', '#744D33') + shade(200, 224, 46);
     s += L('M200,222 C204,180 194,150 200,104', G1, 9, drawn(300, 1500)) + mo('sprout', 900, 600, leaf(200, 188, 62, 19, -28), from(200, 188)) + mo('sprout', 1200, 600, leaf(199, 168, 56, 17, -150), from(199, 168));
     s += mo('sprout', 1700, 1100, P('M200,112 C176,104 172,70 200,34 C228,70 224,104 200,112z', '#EF6A97') + P('M200,112 C186,100 188,64 200,34 C172,70 176,104 200,112z', '#F791B2') + P('M200,116 C178,114 170,96 174,80 C184,90 192,98 200,112 C208,98 216,90 226,80 C230,96 222,114 200,116z', G2) + P('M200,116 C178,114 170,96 174,80 C184,90 192,98 200,112z', G3), from(200, 112));
-    return s + mo('slide', 0, 5200, mo('crawl', 0, 650, snail(262, 224, 0.95, 1), `--n:8;${from(236, 224)}`), `${move(170)}--e:linear;`) + grass(64, 234, 1.1, G1) + grass(342, 236, 1, G1) + grass(128, 240, 0.8, G2);
+    return s + mo('slide', 0, 5200, mo('crawl', 0, 650, snail(262, 224, 0.95, 1), `--n:8;${from(236, 224)}`), `${move(170)}--e:linear;`);
   },
 };
 export const typeScene = (id, name) => frame(TYPE_ART[id](), `${name}, your reader type`, 250);
 /** The same scene, filling whatever box it is given. */
 export const typeCrop = (id) => `<svg viewBox="100 0 200 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${TYPE_ART[id](true).replace(/class="m m-[a-z]+"/g, '').replace(/<style>.*?<\/style>/, '').replace(/ty-(door|hole|den|box)/g, 'tc-$1')}</svg>`;
+
+// ---------------------------------------------------------------- the pictures at the top of the Year and Words pages
+/** Three of the deck's own drawings, fanned like cards on a table. */
+export function rowScene() {
+  const card = (id, x, y, a) => `<g transform="translate(${x},${y}) rotate(${a})">${R(-52, -70, 112, 150, 12, 'rgba(37,56,47,.14)')}${R(-56, -75, 112, 150, 12, '#fff')}${typeCrop(id).replace('<svg ', '<svg x="-49" y="-68" width="98" height="136" ')}</g>`;
+  return frame(R(0, 0, 400, 210, 0, '#CFEBE3') + card('rabbit', 98, 112, -8) + card('forager', 302, 112, 8) + card('worm', 200, 102, 0), 'Three illustrated cards from Year in Bloom: a rabbit, a bookworm and a forager.', 210);
+}
+
+/** An open book with your newest saved word marked on the page. */
+export function wordsScene(word) {
+  let s = R(0, 0, 400, 210, 0, '#FBD0DF');
+  s += P('M44,182 L56,40 Q130,20 200,44 Q270,20 344,40 L356,182 Q276,164 200,188 Q124,164 44,182z', '#B9245F');
+  s += P('M200,50 Q134,24 64,42 L54,170 Q130,152 200,176z', '#FFFDF6') + P('M200,50 Q266,24 336,42 L346,170 Q270,152 200,176z', '#FFFDF6') + P('M200,50 Q190,46 180,43 L178,169 Q190,172 200,176z', 'rgba(37,56,47,.08)') + L('M200,50 V176', 'rgba(37,56,47,.22)', 2);
+  // lines of print follow the curve of the page
+  s += [62, 78, 94, 110, 126, 142].map((y, i) => L(`M${80 - i * 1.4},${y} Q132,${y - 12} ${i === 5 ? 140 : 180},${y + (i === 5 ? -8 : 2)}`, '#D8D5C8', 4)).join('');
+  const f = word ? fit(word, 104, 1, 23, 10) : null;
+  s += [62, 126, 142].map((y, i) => L(`M220,${y + 2} Q268,${y - 12} ${i === 2 ? 292 : 320 + i},${y + (i === 2 ? -7 : 0)}`, '#D8D5C8', 4)).join('');
+  if (f) {
+    const w = Math.max(...f.ls.map((l) => wide(l, f.sz))) + 18;
+    s += `<g transform="rotate(-1 270 92)">${P(`M${270 - w / 2},79 q${w / 2},-5 ${w},0 l-3,28 q${-w / 2},4 ${3 - w},1z`, '#FFD65C')}${lines(f, 270, 92)}</g>`;
+  } else s += [78, 94, 110].map((y) => L(`M220,${y + 2} Q268,${y - 12} 321,${y}`, '#D8D5C8', 4)).join('');
+  // the pencil that marked it
+  s += `<g transform="translate(318,172) rotate(-24)">${R(-46, -6, 74, 12, 2, G2)}${R(-46, -2, 74, 4, 0, G1)}${R(-58, -6, 12, 12, 3, PK)}${P('M28,-6 L46,0 L28,6z', '#F3D3A4')}${P('M40,-2 L46,0 L40,2z', INK)}</g>`;
+  return frame(s, word ? `An open book with the word ${word} highlighted.` : 'An open book and a pencil.', 210);
+}

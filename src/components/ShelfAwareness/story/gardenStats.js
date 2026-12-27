@@ -59,6 +59,7 @@ export function comebackBook(sorted, clean) {
     book: b,
     title: clean(b.title),
     date: b.dateRead.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+    month: b.dateRead.getMonth(),
     year: b.dateRead.getFullYear(),
     after,
   };
@@ -80,7 +81,7 @@ export function olderThanYou(read, birth, clean) {
     share: older / by.length,
     oldest: fmtYear(by[0].originalPublicationYear),
     newest: fmtYear(by[by.length - 1].originalPublicationYear),
-    headline: pct >= 50 ? 'Your shelf has deep roots' : pct >= 15 ? 'Your shelf keeps growing new rings' : 'Your shelf is all fresh growth',
+    headline: pct >= 50 ? 'Most of your shelf is older than you' : pct >= 15 ? 'Some of your shelf is older than you' : 'You\u2019re older than most of your shelf',
     stat: `${pct >= 15 ? pct : 100 - pct}%`,
     statLabel: pct >= 15 ? 'of your books were here before you were' : 'of your books are younger than you',
     body: gap === 0 ? `${clean(near.title)} arrived the same year you did.` : `Nearest in age: ${clean(near.title)}, ${fmtYear(near.originalPublicationYear)}.`,
@@ -105,10 +106,10 @@ export function tuner(read) {
   return {
     bins,
     peak: bins.indexOf(peak),
-    headline: early ? 'You\u2019re tuned to the classics' : `You\u2019re tuned to ${peak.label}`,
+    headline: early ? 'You read the classics most' : `You read ${peak.label} most`,
     stat: `${peak.n} of ${years.length}`,
     statLabel: `books came out ${early ? `before ${cut}` : `in ${peak.label}`}`,
-    body: `Your second station: ${say(second.label)}, with ${second.n}.`,
+    body: `Next is ${say(second.label)}, with ${second.n}.`,
   };
 }
 

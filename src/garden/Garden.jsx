@@ -190,18 +190,20 @@ export default function Garden({ library, choices, onChoicesChange, onEditBook }
           <h1 className="text-[32px] sm:text-[44px] leading-[1.05]">
             {books.length === 0
               ? year === 'all'
-                ? 'Nothing planted yet.'
-                : `${year} is still bare soil.`
+                ? 'Nothing planted yet'
+                : `Nothing planted in ${year} yet`
               : year === 'all'
-                ? view === 'bouquets' ? 'Every bouquet so far.' : 'Every flower so far.'
-                : `${year} was a garden.`}
+                ? view === 'bouquets' ? 'All your bouquets' : 'Your whole garden'
+                : view === 'bouquets' ? `Your ${year} bouquets` : `Your ${year} garden`}
           </h1>
           <p className="mt-2 text-[16px] text-ink/75">
             {books.length === 0
-              ? 'Finish a book and the first flower comes up.'
-              : `${plural(books.length - seeds.length, 'book', 'books')} in bloom${
-                  top ? `, mostly ${top.label.toLowerCase()} (${PLURAL[top.flower] || top.flower})` : ''
-                }${seeds.length ? `, ${plural(seeds.length, 'seed', 'seeds')} waiting to be sorted` : ''}${growing ? `, ${growing} still growing` : ''}.`}
+              ? 'Your first finished book will show up here as a flower.'
+              : [
+                  top ? `Mostly ${top.label.toLowerCase()} (${PLURAL[top.flower] || top.flower}).` : '',
+                  seeds.length ? `${plural(seeds.length, 'book', 'books')} still ${seeds.length === 1 ? 'needs' : 'need'} a genre.` : '',
+                  growing ? `${growing === 1 ? 'One book' : `${growing} books`} in progress.` : '',
+                ].filter(Boolean).join(' ')}
           </p>
           {sorting && (
             <p className="mt-1 text-[13px] text-ink/60" role="status">
@@ -261,10 +263,10 @@ export default function Garden({ library, choices, onChoicesChange, onEditBook }
         ))}
       <p className="mt-2 text-[13px] text-ink/65 leading-snug">
         {view === 'bouquets'
-          ? 'One bunch for each season, with a bud vase when there are only one or two. Bigger blooms are higher ratings, out of 5. Tap a bouquet to see its books.'
+          ? 'One bouquet per season. Bigger flowers are higher ratings. Tap a bouquet to see its books.'
           : year === 'all'
-            ? 'Every flower is a book you have finished, with the kinds mixed together. Bigger blooms are higher ratings, out of 5. Tap a flower to see its book.'
-            : 'Every flower is a book you finished, with the kinds mixed together. Bigger blooms are higher ratings, out of 5. Slide the watering can to watch the year grow, and tap a flower to see its book.'}
+            ? 'Each flower is a book you finished. Bigger flowers are higher ratings. Tap one to see which book it is.'
+            : 'Each flower is a book you finished. Bigger flowers are higher ratings. Tap one to see which book it is, or slide the watering can to go back through the year.'}
       </p>
 
       {selected && (
@@ -284,7 +286,7 @@ export default function Garden({ library, choices, onChoicesChange, onEditBook }
                   {GENRE_BY_ID[selectedGenre].label} · grows as {/^[aeiou]/.test(speciesName(choices[selectedGenre])) ? 'an' : 'a'} {speciesName(choices[selectedGenre])}
                 </>
               ) : (
-                'Still a seed. Choose its genre below and it blooms.'
+                'No genre yet. Pick one below and it gets a flower.'
               )}
               <br />
               {selected.dateRead ? `Finished ${fmtDate(selected.dateRead)}` : 'No finish date'}
@@ -356,7 +358,7 @@ export default function Garden({ library, choices, onChoicesChange, onEditBook }
             <p className="text-[14px] text-ink/70 leading-snug">
               {editing
                 ? 'Pick a genre, then pick the flower you want for it.'
-                : 'Each genre has its own flower.' + (year !== 'all' && counts.length > 0 ? ' Tap one to see its books' + (year !== 'all' ? ' and find them in the garden.' : '.') : '')}
+                : 'Tap a genre to see its books.'}
             </p>
           </div>
           <button
@@ -377,30 +379,25 @@ export default function Garden({ library, choices, onChoicesChange, onEditBook }
             <Sprout className="w-5 h-5 text-moss shrink-0" aria-hidden="true" /> No flowers yet.
           </p>
         ) : (
-          <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
+          <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 border-t border-line">
             {counts.map((g) => {
               const on = focus === g.id;
               const body = (
                 <>
-                  <FlowerIcon id={g.flower} size={48} className="shrink-0 bg-tint rounded-lg" />
+                  <FlowerIcon id={g.flower} size={46} className="shrink-0" />
                   <span className="min-w-0 flex-1 text-left">
                     <span className="flex justify-between items-baseline gap-3">
                       <span className="font-display font-semibold text-[15px] leading-tight break-words min-w-0">{g.label}</span>
                       <span className="font-display font-bold text-[15px] shrink-0">{g.n}</span>
                     </span>
                     <span className="block text-[13px] text-ink/65 leading-tight">{speciesName(g.flower)}</span>
-                    <span className="block h-1.5 rounded-full bg-tint overflow-hidden mt-1.5">
-                      <span className="block h-full rounded-full bg-moss" style={{ width: `${(g.n / counts[0].n) * 100}%` }} />
-                    </span>
                   </span>
                 </>
               );
-              const cls = `w-full flex items-center gap-3 rounded-xl border p-2.5 min-w-0 transition-colors ${
-                on ? 'border-ink bg-surface shadow-sm' : 'border-line bg-surface'
-              }`;
+              const cls = `w-full flex items-center gap-3 border-b px-1 py-2 min-w-0 transition-colors ${on ? 'border-ink bg-tint' : 'border-line hover:bg-tint/60'}`;
               return (
                 <li key={g.id} className="min-w-0">
-                  <button type="button" aria-pressed={on} onClick={() => setFocus(on ? null : g.id)} className={`${cls} hover:border-ink/50`}>
+                  <button type="button" aria-pressed={on} onClick={() => setFocus(on ? null : g.id)} className={cls}>
                     {body}
                   </button>
                 </li>
@@ -408,13 +405,13 @@ export default function Garden({ library, choices, onChoicesChange, onEditBook }
             })}
             {seeds.length > 0 && (
               <li className="min-w-0">
-                <div className="w-full flex items-center gap-3 rounded-xl border border-dashed border-line bg-surface p-2.5">
-                  <span className="shrink-0 w-[38px] h-12 rounded-lg bg-tint grid place-items-center text-moss">
+                <div className="w-full flex items-center gap-3 border-b border-line px-1 py-2">
+                  <span className="shrink-0 w-[38px] h-[46px] grid place-items-center text-moss">
                     <Sprout className="w-5 h-5" aria-hidden="true" />
                   </span>
                   <span className="flex-1 min-w-0">
-                    <span className="block font-display font-semibold text-[15px] leading-tight">Seeds</span>
-                    <span className="block text-[13px] text-ink/65 leading-tight">Genre not found yet</span>
+                    <span className="block font-display font-semibold text-[15px] leading-tight">No genre yet</span>
+                    <span className="block text-[13px] text-ink/65 leading-tight">Tap a sprout in the garden to choose one</span>
                   </span>
                   <span className="font-display font-bold text-[15px]">{seeds.length}</span>
                 </div>
@@ -449,7 +446,7 @@ export default function Garden({ library, choices, onChoicesChange, onEditBook }
                     </span>
                     <span className="shrink-0 text-right text-[13px] text-ink/65 leading-snug">
                       {b.dateRead ? fmtDate(b.dateRead) : 'No finish date'}
-                      {b.myRating ? <span className="block">{b.myRating} of 5</span> : null}
+                      {b.myRating ? <span className="block">{b.myRating} out of 5</span> : null}
                     </span>
                   </button>
                 </li>
@@ -461,12 +458,12 @@ export default function Garden({ library, choices, onChoicesChange, onEditBook }
 
       {onEditBook && gaps.length > 0 && (
         <section className="mt-8" aria-labelledby="gaps-h">
-          <h2 id="gaps-h" className="text-[22px]">Fill in the blanks</h2>
+          <h2 id="gaps-h" className="text-[22px]">Add missing details</h2>
           <p className="text-[14px] text-ink/70 mt-1 mb-3 max-w-prose leading-snug">
             {undated > 0
               ? `${plural(undated, 'finished book has', 'finished books have')} no finish date, so ${undated === 1 ? 'it only appears' : 'they only appear'} under All time. `
               : ''}
-            Add what you know and it grows in the right spot. Details stay in this browser.
+            Anything you add stays in this browser.
           </p>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {(showAllGaps ? gaps : gaps.slice(0, 6)).map((b) => {
@@ -516,7 +513,7 @@ export default function Garden({ library, choices, onChoicesChange, onEditBook }
 
       {seeds.length > 0 && (
         <section className="mt-8" aria-labelledby="seeds-h">
-          <h2 id="seeds-h" className="text-[22px]">Sort your seeds</h2>
+          <h2 id="seeds-h" className="text-[22px]">Books without a genre</h2>
           <p className="text-[14px] text-ink/70 mt-1 mb-3 max-w-prose leading-snug">
             {sorting ? 'These are still being looked up. ' : 'These could not be matched. '}
             Pick a genre and it blooms. Other books by the same author follow.

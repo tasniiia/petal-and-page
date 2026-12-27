@@ -873,3 +873,7 @@
 .sc .rc.rcn .sm-tiles b{font-size:5.4cqw}
 .sc .rc.rcn .sm-tiles em{margin-top:.9cqw;line-height:1.22;font-size:3cqw}
 .sc .rc.rcn .sm-type p{margin-top:1.6cqw}
+
+.sc .gb1 .gbq{position:relative}
+.sc .gb1 .gbq .jar{position:absolute;left:50%;bottom:0;width:40%;transform:translateX(-50%);display:block}
+.sc .gb1 .gbq:not(:has(.jar)){margin-bottom:-7px}

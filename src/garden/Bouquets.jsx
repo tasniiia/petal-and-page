@@ -518,7 +518,7 @@ function Bouquet({ title, books, genreOf, choices, onOpen }) {
       <p className="mt-2 font-display font-semibold text-[15px] leading-tight">{title}</p>
       <p className="text-[13px] text-ink/65 leading-snug px-1">
         {plural(n, 'book', 'books')}
-        {avg ? ` \u00b7 ${avg.toFixed(1)} out of 5 on average` : ''}
+        {avg ? <span className="block">{avg.toFixed(1)} out of 5 on average</span> : null}
       </p>
     </div>
   );
@@ -559,7 +559,7 @@ function BunchSheet({ group, genreOf, choices, onClose }) {
             <h3 className="font-serif text-[22px] leading-tight">{group.title}</h3>
             <p className="text-[13.5px] text-ink/65">
               {plural(group.books.length, 'book', 'books')}
-              {avg ? ` \u00b7 ${avg.toFixed(1)} out of 5 on average` : ''}
+              {avg ? `, ${avg.toFixed(1)} out of 5 on average` : ''}
             </p>
           </div>
           <button onClick={onClose} className="shrink-0 -mr-1 p-1.5 rounded-full text-ink/60 hover:text-ink hover:bg-tint" aria-label="Close">

@@ -399,7 +399,7 @@ export function buildSlides({ metrics, insights = {}, library, year = 'all' }) {
       kind: 'stat',
       flower: 'sunflower',
       eyebrow: 'The devoted fan',
-      headline: isTie ? `${tiedAuthors.length}-way tie for your loyalty` : `${author} has your loyalty`,
+      headline: isTie ? `A ${tiedAuthors.length}-way tie for your favorite author` : `You keep going back to ${author}`,
       hero: {
         type: 'bouquet',
         big: String(count),

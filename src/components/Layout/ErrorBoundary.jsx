@@ -16,9 +16,9 @@ export default class ErrorBoundary extends Component {
     if (!this.state.failed) return this.props.children;
     return (
       <div className="max-w-xl mx-auto px-4 py-16 text-center" role="alert">
-        <h2 className="text-[26px] mb-2">Something wilted.</h2>
+        <h2 className="text-[26px] mb-2">This screen didn't load</h2>
         <p className="text-[16px] text-ink/75 mb-5">
-          This screen hit a problem. Your library is safe in this browser. Reloading usually fixes it.
+          Your library is still saved in this browser. Reloading usually fixes it.
         </p>
         <button
           onClick={() => window.location.reload()}

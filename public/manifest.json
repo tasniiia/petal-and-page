@@ -1,7 +1,7 @@
 {
   "name": "Petal & Page",
   "short_name": "Petal & Page",
-  "description": "A garden for every year you read, grown from your Goodreads export.",
+  "description": "See the books you've read as a garden, from your Goodreads export.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FBF8EC",

@@ -106,7 +106,7 @@ export default function App() {
       {library?.sample && (
         <div className="bg-tint border-b border-line">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-            <p className="text-[14px] leading-snug">This is a sample garden. Add your own Goodreads file to plant your real books.</p>
+            <p className="text-[14px] leading-snug">You're looking at a made-up library.</p>
             <button onClick={handleNewUpload} className="font-display font-bold text-[14px] text-moss underline underline-offset-4">
               Use my own file
             </button>
@@ -133,10 +133,10 @@ export default function App() {
       </main>
 
       {library && (
-        <footer className="mt-10 border-t-2 border-dashed border-ink/40">
+        <footer className="mt-10 border-t border-line">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-3 text-[14px] leading-relaxed">
             <p>
-              Your library stays in this browser and is saved automatically, so a refresh won't ask for the file again.
+              Your library is saved in this browser, so you won't have to upload it again.
               Only book titles and author names are sent out, to Open Library, Google Books and Wikidata, to look up genres and authors.
             </p>
             <p className="flex flex-wrap gap-x-5 gap-y-2 font-display font-bold">
@@ -147,7 +147,7 @@ export default function App() {
                 onClick={clearMetadataCache}
                 className="underline underline-offset-4 decoration-2 decoration-ink/30 hover:decoration-ink"
               >
-                Clear cached genre data
+                Clear saved genre lookups
               </button>
             </p>
           </div>
